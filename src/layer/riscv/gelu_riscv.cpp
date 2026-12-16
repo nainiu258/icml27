@@ -11,6 +11,20 @@
 #include "cpu.h"
 #include "riscv_usability.h"
 
+// register-aware gelu: tanh_ps / erfc_ps keep several vectors live at once.
+// With the real 32-vector-register budget (K230/C908: VLEN=128, packn=4),
+// LMUL=4 allows up to 8 groups in flight while LMUL=8 allows only 4.
+// NCNN_RVV_ELEMWISE_LMUL=8 selects the wide variant; any other value
+// (including 1) restores the m4 baseline.  xtheadvector keeps the baseline.
+#ifndef NCNN_RVV_ELEMWISE_LMUL
+#define NCNN_RVV_ELEMWISE_LMUL 4
+#endif
+#if __riscv_vector && !defined(__riscv_xtheadvector) && NCNN_RVV_ELEMWISE_LMUL == 8
+#define NCNN_RVV_GELU_M8 1
+#else
+#define NCNN_RVV_GELU_M8 0
+#endif
+
 namespace ncnn {
 
 #if NCNN_BF16
@@ -68,6 +82,22 @@ int GELU_riscv::forward_inplace(Mat& bottom_top_blob, const Option& opt) const
             int n = size;
             while (n > 0)
             {
+#if NCNN_RVV_GELU_M8
+                size_t vl = __riscv_vsetvl_e32m8(n);
+
+                vfloat32m8_t _p = __riscv_vle32_v_f32m8(ptr, vl);
+
+                vfloat32m8_t _arg = __riscv_vfmul_vf_f32m8(
+                                        __riscv_vfmul_vv_f32m8(__riscv_vfmul_vv_f32m8(_p, _p, vl), _p, vl), 0.044715f, vl);
+
+                _arg = __riscv_vfadd_vv_f32m8(_p, _arg, vl);
+                _arg = __riscv_vfmul_vf_f32m8(_arg, 0.79788452f, vl);
+                vfloat32m8_t _tanharg = tanh_ps(_arg, vl);
+                _p = __riscv_vfmul_vf_f32m8(
+                         __riscv_vfmul_vv_f32m8(_p, __riscv_vfadd_vf_f32m8(_tanharg, 1.f, vl), vl), .5f, vl);
+
+                __riscv_vse32_v_f32m8(ptr, _p, vl);
+#else
                 size_t vl = __riscv_vsetvl_e32m4(n);
 
                 vfloat32m4_t _p = __riscv_vle32_v_f32m4(ptr, vl);
@@ -82,6 +112,7 @@ int GELU_riscv::forward_inplace(Mat& bottom_top_blob, const Option& opt) const
                          __riscv_vfmul_vv_f32m4(_p, __riscv_vfadd_vf_f32m4(_tanharg, 1.f, vl), vl), .5f, vl);
 
                 __riscv_vse32_v_f32m4(ptr, _p, vl);
+#endif
                 n -= vl;
                 ptr += vl;
             }
@@ -97,6 +128,18 @@ int GELU_riscv::forward_inplace(Mat& bottom_top_blob, const Option& opt) const
             int n = size;
             while (n > 0)
             {
+#if NCNN_RVV_GELU_M8
+                size_t vl = __riscv_vsetvl_e32m8(n);
+                auto _p = __riscv_vle32_v_f32m8(ptr, vl);
+                auto _perfc = __riscv_vfmul_vf_f32m8(_p, -.70710678f, vl);
+                _p = __riscv_vfmul_vf_f32m8(_p, .5f, vl);
+                // y = x * P(X <= x) where X ~ N(0, 1)
+
+                _perfc = erfc_ps(_perfc, vl);
+
+                _p = __riscv_vfmul_vv_f32m8(_p, _perfc, vl);
+                __riscv_vse32_v_f32m8(ptr, _p, vl);
+#else
                 size_t vl = __riscv_vsetvl_e32m4(n);
                 auto _p = __riscv_vle32_v_f32m4(ptr, vl);
                 auto _perfc = __riscv_vfmul_vf_f32m4(_p, -.70710678f, vl);
@@ -107,6 +150,7 @@ int GELU_riscv::forward_inplace(Mat& bottom_top_blob, const Option& opt) const
 
                 _p = __riscv_vfmul_vv_f32m4(_p, _perfc, vl);
                 __riscv_vse32_v_f32m4(ptr, _p, vl);
+#endif
 
                 n -= vl;
                 ptr += vl;

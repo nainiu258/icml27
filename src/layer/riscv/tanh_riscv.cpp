@@ -11,6 +11,13 @@
 #include "cpu.h"
 #include "riscv_usability.h"
 
+// register-aware (LMUL, NR) trade for fp32 activation kernels, keeping the
+// data budget at 8 registers: 8 = (L=8,NR=1) baseline, 4 = (L=4,NR=2),
+// 2 = (L=2,NR=4).  1 = baseline fallback.
+#ifndef NCNN_RVV_EL2_F32_LMUL
+#define NCNN_RVV_EL2_F32_LMUL 4
+#endif
+
 namespace ncnn {
 
 #if NCNN_BF16
@@ -69,6 +76,41 @@ int TanH_riscv::forward_inplace(Mat& bottom_top_blob, const Option& opt) const
 
 #if __riscv_vector
         int n = size;
+#if __riscv_vector && !defined(__riscv_xtheadvector) && NCNN_RVV_EL2_F32_LMUL == 4
+        // (L=4, NR=2): 2 interleaved chains over consecutive chunks
+        while (n >= 32)
+        {
+            size_t vl = __riscv_vsetvl_e32m4(n / 2);
+            vfloat32m4_t _p0 = __riscv_vle32_v_f32m4(ptr, vl);
+            vfloat32m4_t _p1 = __riscv_vle32_v_f32m4(ptr + vl, vl);
+            _p0 = tanh_ps(_p0, vl);
+            _p1 = tanh_ps(_p1, vl);
+            __riscv_vse32_v_f32m4(ptr, _p0, vl);
+            __riscv_vse32_v_f32m4(ptr + vl, _p1, vl);
+            ptr += vl * 2;
+            n -= vl * 2;
+        }
+#elif __riscv_vector && !defined(__riscv_xtheadvector) && NCNN_RVV_EL2_F32_LMUL == 2
+        // (L=2, NR=4): 4 interleaved chains over consecutive chunks
+        while (n >= 32)
+        {
+            size_t vl = __riscv_vsetvl_e32m2(n / 4);
+            vfloat32m2_t _p0 = __riscv_vle32_v_f32m2(ptr, vl);
+            vfloat32m2_t _p1 = __riscv_vle32_v_f32m2(ptr + vl, vl);
+            vfloat32m2_t _p2 = __riscv_vle32_v_f32m2(ptr + vl * 2, vl);
+            vfloat32m2_t _p3 = __riscv_vle32_v_f32m2(ptr + vl * 3, vl);
+            _p0 = tanh_ps(_p0, vl);
+            _p1 = tanh_ps(_p1, vl);
+            _p2 = tanh_ps(_p2, vl);
+            _p3 = tanh_ps(_p3, vl);
+            __riscv_vse32_v_f32m2(ptr, _p0, vl);
+            __riscv_vse32_v_f32m2(ptr + vl, _p1, vl);
+            __riscv_vse32_v_f32m2(ptr + vl * 2, _p2, vl);
+            __riscv_vse32_v_f32m2(ptr + vl * 3, _p3, vl);
+            ptr += vl * 4;
+            n -= vl * 4;
+        }
+#endif
         while (n > 0)
         {
             size_t vl = __riscv_vsetvl_e32m8(n);

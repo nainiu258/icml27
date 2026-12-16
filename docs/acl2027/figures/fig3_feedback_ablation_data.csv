@@ -1,0 +1,9 @@
+condition,speedup,median
+fb-on,1.343,1.496
+fb-on,1.511,1.496
+fb-on,1.496,1.496
+fb-off,1.084,1.183
+fb-off,1.176,1.183
+fb-off,1.183,1.183
+fb-off,1.192,1.183
+fb-off,1.607,1.183

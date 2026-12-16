@@ -1,0 +1,97 @@
+        // 4-way blocking over packed output groups: one input scalar is reused
+        // by 4 independent vector accumulators, removing the single-accumulator
+        // dependency chain and 3/4 of the scalar input loads. Every output is
+        // still accumulated in the original order, so the result is unchanged.
+        const int num_output_pack = num_output / out_elempack;
+        const int nn_num_output = num_output_pack / 4;
+        const int remain_num_output_start = nn_num_output * 4;
+
+        #pragma omp parallel for num_threads(opt.num_threads)
+        for (int pp = 0; pp < nn_num_output; pp++)
+        {
+            const int p = pp * 4;
+            const size_t vl = __riscv_vsetvl_e32m1(packn);
+
+            vfloat32m1_t _sum0 = __riscv_vfmv_v_f_f32m1(0.f, vl);
+            vfloat32m1_t _sum1 = __riscv_vfmv_v_f_f32m1(0.f, vl);
+            vfloat32m1_t _sum2 = __riscv_vfmv_v_f_f32m1(0.f, vl);
+            vfloat32m1_t _sum3 = __riscv_vfmv_v_f_f32m1(0.f, vl);
+
+            if (bias_term)
+            {
+                const float* biasptr = (const float*)bias_data + p * packn;
+                _sum0 = __riscv_vle32_v_f32m1(biasptr + 0 * packn, vl);
+                _sum1 = __riscv_vle32_v_f32m1(biasptr + 1 * packn, vl);
+                _sum2 = __riscv_vle32_v_f32m1(biasptr + 2 * packn, vl);
+                _sum3 = __riscv_vle32_v_f32m1(biasptr + 3 * packn, vl);
+            }
+
+            const float* k0 = weight_data_tm.row(p + 0);
+            const float* k1 = weight_data_tm.row(p + 1);
+            const float* k2 = weight_data_tm.row(p + 2);
+            const float* k3 = weight_data_tm.row(p + 3);
+
+            const float* sptr = bottom_blob_flattened;
+
+            int n = num_input;
+            while (n > 0)
+            {
+                const float sval = *sptr;
+
+                _sum0 = __riscv_vfmacc_vf_f32m1(_sum0, sval, __riscv_vle32_v_f32m1(k0, vl), vl);
+                _sum1 = __riscv_vfmacc_vf_f32m1(_sum1, sval, __riscv_vle32_v_f32m1(k1, vl), vl);
+                _sum2 = __riscv_vfmacc_vf_f32m1(_sum2, sval, __riscv_vle32_v_f32m1(k2, vl), vl);
+                _sum3 = __riscv_vfmacc_vf_f32m1(_sum3, sval, __riscv_vle32_v_f32m1(k3, vl), vl);
+
+                sptr += 1;
+                k0 += packn;
+                k1 += packn;
+                k2 += packn;
+                k3 += packn;
+                n -= 1;
+            }
+
+            _sum0 = activation_ps(_sum0, activation_type, activation_params, vl);
+            _sum1 = activation_ps(_sum1, activation_type, activation_params, vl);
+            _sum2 = activation_ps(_sum2, activation_type, activation_params, vl);
+            _sum3 = activation_ps(_sum3, activation_type, activation_params, vl);
+
+            float* outptr = top_blob;
+            __riscv_vse32_v_f32m1(outptr + (p + 0) * packn, _sum0, vl);
+            __riscv_vse32_v_f32m1(outptr + (p + 1) * packn, _sum1, vl);
+            __riscv_vse32_v_f32m1(outptr + (p + 2) * packn, _sum2, vl);
+            __riscv_vse32_v_f32m1(outptr + (p + 3) * packn, _sum3, vl);
+        }
+
+        // remaining output groups, original single-group loop
+        #pragma omp parallel for num_threads(opt.num_threads)
+        for (int p = remain_num_output_start; p < num_output_pack; p++)
+        {
+            const size_t vl = __riscv_vsetvl_e32m1(packn);
+            vfloat32m1_t _sum = __riscv_vfmv_v_f_f32m1(0.f, vl);
+
+            if (bias_term)
+            {
+                _sum = __riscv_vle32_v_f32m1((const float*)bias_data + p * packn, vl);
+            }
+
+            const float* kptr = weight_data_tm.row(p);
+
+            const float* sptr = bottom_blob_flattened;
+
+            int n = num_input;
+            while (n > 0)
+            {
+                vfloat32m1_t _w = __riscv_vle32_v_f32m1(kptr, vl);
+                _sum = __riscv_vfmacc_vf_f32m1(_sum, *sptr, _w, vl);
+
+                sptr += 1;
+                kptr += packn;
+                n -= 1;
+            }
+
+            _sum = activation_ps(_sum, activation_type, activation_params, vl);
+
+            float* outptr = top_blob;
+            __riscv_vse32_v_f32m1(outptr + p * packn, _sum, vl);
+        }

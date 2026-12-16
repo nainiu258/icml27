@@ -31,9 +31,88 @@ Crop_riscv::Crop_riscv()
 #endif
 }
 
+#if __riscv_vector && NCNN_RVV_MISC_LMULX
+// register-aware packed crop. A packed row is a contiguous [x][packn] stream,
+// so widening LMUL to L keeps L vregs in flight with plain contiguous vle/vse
+// instead of one m1 vector per pixel. When the crop is full-width (left==right
+// ==0) the rows are adjacent in the source too, so the layout can be flattened
+// into a single wide copy with no row bookkeeping. L * NR + R_op = L <= 32.
+#if NCNN_RVV_MISC_LMUL == 8
+#define NCNN_RVV_CROP_SEG_LMUL  8
+#define NCNN_RVV_CROP_VLM       __riscv_vsetvl_e32m8
+#define NCNN_RVV_CROP_VLE       __riscv_vle32_v_f32m8
+#define NCNN_RVV_CROP_VSE       __riscv_vse32_v_f32m8
+#define NCNN_RVV_CROP_VT32      vfloat32m8_t
+#define NCNN_RVV_CROP_SEG_LMUL16 8
+#define NCNN_RVV_CROP_VLM16     __riscv_vsetvl_e16m8
+#define NCNN_RVV_CROP_VLE16     __riscv_vle16_v_u16m8
+#define NCNN_RVV_CROP_VSE16     __riscv_vse16_v_u16m8
+#define NCNN_RVV_CROP_VT16      vuint16m8_t
+#else  // NCNN_RVV_MISC_LMUL == 4
+#define NCNN_RVV_CROP_SEG_LMUL  4
+#define NCNN_RVV_CROP_VLM       __riscv_vsetvl_e32m4
+#define NCNN_RVV_CROP_VLE       __riscv_vle32_v_f32m4
+#define NCNN_RVV_CROP_VSE       __riscv_vse32_v_f32m4
+#define NCNN_RVV_CROP_VT32      vfloat32m4_t
+#define NCNN_RVV_CROP_SEG_LMUL16 4
+#define NCNN_RVV_CROP_VLM16     __riscv_vsetvl_e16m4
+#define NCNN_RVV_CROP_VLE16     __riscv_vle16_v_u16m4
+#define NCNN_RVV_CROP_VSE16     __riscv_vse16_v_u16m4
+#define NCNN_RVV_CROP_VT16      vuint16m4_t
+#endif // NCNN_RVV_MISC_LMUL
+
+#define CROP_PACKN_LMUL_FUNC(FUNC, VLM, VLE, VSE, VTYPE, PTRTYPE)              \
+    static void FUNC(const Mat& src, Mat& dst, int top, int left, int packn)    \
+    {                                                                            \
+        const int w = dst.w;                                                     \
+        const int h = dst.h;                                                     \
+        const int right = src.w - dst.w - left;                                  \
+        const PTRTYPE* ptr = (const PTRTYPE*)src.row(top) + left * packn;        \
+        PTRTYPE* outptr = (PTRTYPE*)dst;                                         \
+        if (left == 0 && right == 0)                                             \
+        {                                                                        \
+            int n = w * h * packn;                                               \
+            while (n > 0)                                                        \
+            {                                                                    \
+                size_t vl = VLM(n);                                              \
+                VTYPE _p = VLE(ptr, vl);                                         \
+                VSE(outptr, _p, vl);                                             \
+                ptr += vl;                                                       \
+                outptr += vl;                                                    \
+                n -= vl;                                                         \
+            }                                                                    \
+            return;                                                              \
+        }                                                                        \
+        for (int y = 0; y < h; y++)                                              \
+        {                                                                        \
+            int n = w * packn;                                                   \
+            const PTRTYPE* p = ptr;                                              \
+            PTRTYPE* o = outptr;                                                 \
+            while (n > 0)                                                        \
+            {                                                                    \
+                size_t vl = VLM(n);                                              \
+                VTYPE _q = VLE(p, vl);                                           \
+                VSE(o, _q, vl);                                                  \
+                p += vl;                                                         \
+                o += vl;                                                         \
+                n -= vl;                                                         \
+            }                                                                    \
+            ptr += (w + left + right) * packn;                                   \
+            outptr += w * packn;                                                 \
+        }                                                                        \
+    }
+
+CROP_PACKN_LMUL_FUNC(crop_packn_rvv_lmul, NCNN_RVV_CROP_VLM, NCNN_RVV_CROP_VLE, NCNN_RVV_CROP_VSE, NCNN_RVV_CROP_VT32, float)
+CROP_PACKN_LMUL_FUNC(crop_packn_bf16_fp16s_rvv_lmul, NCNN_RVV_CROP_VLM16, NCNN_RVV_CROP_VLE16, NCNN_RVV_CROP_VSE16, NCNN_RVV_CROP_VT16, unsigned short)
+#endif // __riscv_vector && NCNN_RVV_MISC_LMULX
+
 #if __riscv_vector
 static void crop_packn_rvv(const Mat& src, Mat& dst, int top, int left, int packn)
 {
+#if NCNN_RVV_MISC_LMULX
+    crop_packn_rvv_lmul(src, dst, top, left, packn);
+    return;
+#endif
     int w = dst.w;
     int h = dst.h;
     int right = src.w - dst.w - left;
@@ -60,6 +139,10 @@ static void crop_packn_rvv(const Mat& src, Mat& dst, int top, int left, int pack
 
 static void crop_packn_bf16_fp16s_rvv(const Mat& src, Mat& dst, int top, int left, int packn)
 {
+#if NCNN_RVV_MISC_LMULX
+    crop_packn_bf16_fp16s_rvv_lmul(src, dst, top, left, packn);
+    return;
+#endif
     int w = dst.w;
     int h = dst.h;
     int right = src.w - dst.w - left;

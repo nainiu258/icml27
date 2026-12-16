@@ -1,0 +1,6 @@
+src/layer/riscv/interp_riscv.cpp
+src/layer/riscv/interp_riscv.h
+src/layer/riscv/interp_riscv_zfh.cpp
+src/layer/riscv/interp_bilinear_packn.h
+src/layer/riscv/interp_bicubic_packn.h
+src/layer/riscv/interp_bilinear_packn_fp16s.h

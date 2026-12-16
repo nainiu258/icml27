@@ -1,6 +1,90 @@
 // Copyright 2026 Tencent
 // SPDX-License-Identifier: BSD-3-Clause
 
+// register-aware gemm tile shape
+// keep the number of accumulator vector registers constant (16) while trading
+// the number of live accumulator columns NR against the LMUL of each vector:
+//   LMUL=1 NR=16 -> 16 accumulator registers, 16 fma per k step  (fallback)
+//   LMUL=2 NR=8  -> 16 accumulator registers,  8 fma per k step  (experiment)
+//   LMUL=4 NR=4  -> 16 accumulator registers,  4 fma per k step  (implemented)
+// the A tile is packed so that LMUL channel groups are interleaved per k step,
+// which keeps the wider vector load contiguous and avoids register shuffles.
+// supported values: 1 (baseline layout) and 4 (interleaved wide lmul layout)
+#ifndef NCNN_RVV_IM2COL_GEMM_LMUL
+#define NCNN_RVV_IM2COL_GEMM_LMUL 4
+#endif
+
+// vlmul_ext / vslideup based group join is only enabled for rvv 1.0
+#if __riscv_vector && !defined(__riscv_xtheadvector) && NCNN_RVV_IM2COL_GEMM_LMUL == 4
+#define NCNN_RVV_IM2COL_GEMM_LMUL4 1
+#else
+#define NCNN_RVV_IM2COL_GEMM_LMUL4 0
+#endif
+
+#if NCNN_RVV_IM2COL_GEMM_LMUL4
+static inline vfloat32m4_t rvv_join4_f32m1_m4(vfloat32m1_t v0, vfloat32m1_t v1, vfloat32m1_t v2, vfloat32m1_t v3, size_t vl1)
+{
+    vfloat32m2_t a = __riscv_vlmul_ext_v_f32m1_f32m2(v0);
+    vfloat32m2_t b = __riscv_vlmul_ext_v_f32m1_f32m2(v1);
+    a = __riscv_vslideup_vx_f32m2(a, b, vl1, vl1 * 2);
+
+    vfloat32m2_t c = __riscv_vlmul_ext_v_f32m1_f32m2(v2);
+    vfloat32m2_t d = __riscv_vlmul_ext_v_f32m1_f32m2(v3);
+    c = __riscv_vslideup_vx_f32m2(c, d, vl1, vl1 * 2);
+
+    vfloat32m4_t e = __riscv_vlmul_ext_v_f32m2_f32m4(a);
+    vfloat32m4_t f = __riscv_vlmul_ext_v_f32m2_f32m4(c);
+    e = __riscv_vslideup_vx_f32m4(e, f, vl1 * 2, vl1 * 4);
+    return e;
+}
+
+// store one m4 accumulator that spans 4 output-channel groups of packn lanes
+// col is the column index inside the tile
+static inline void rvv_store4_f32m4(vfloat32m4_t v, int col, float* outptr_t, size_t group_step,
+                                    float* outptr00, float* outptr01, float* outptr02, float* outptr03,
+                                    int out_elempack, int packn, size_t out_hstep, bool k_end,
+                                    const float* pC, size_t vl)
+{
+    vfloat32m1_t p0 = __riscv_vget_v_f32m4_f32m1(v, 0);
+    vfloat32m1_t p1 = __riscv_vget_v_f32m4_f32m1(v, 1);
+    vfloat32m1_t p2 = __riscv_vget_v_f32m4_f32m1(v, 2);
+    vfloat32m1_t p3 = __riscv_vget_v_f32m4_f32m1(v, 3);
+
+    if (k_end)
+    {
+        if (pC)
+        {
+            p0 = __riscv_vfadd_vv_f32m1(p0, __riscv_vle32_v_f32m1(pC, vl), vl);
+            p1 = __riscv_vfadd_vv_f32m1(p1, __riscv_vle32_v_f32m1(pC + packn, vl), vl);
+            p2 = __riscv_vfadd_vv_f32m1(p2, __riscv_vle32_v_f32m1(pC + packn * 2, vl), vl);
+            p3 = __riscv_vfadd_vv_f32m1(p3, __riscv_vle32_v_f32m1(pC + packn * 3, vl), vl);
+        }
+
+        if (out_elempack == packn)
+        {
+            __riscv_vse32_v_f32m1(outptr00 + (size_t)col * packn, p0, vl);
+            __riscv_vse32_v_f32m1(outptr01 + (size_t)col * packn, p1, vl);
+            __riscv_vse32_v_f32m1(outptr02 + (size_t)col * packn, p2, vl);
+            __riscv_vse32_v_f32m1(outptr03 + (size_t)col * packn, p3, vl);
+        }
+        else
+        {
+            __riscv_vsse32_v_f32m1(outptr00 + col, out_hstep * sizeof(float), p0, vl);
+            __riscv_vsse32_v_f32m1(outptr01 + col, out_hstep * sizeof(float), p1, vl);
+            __riscv_vsse32_v_f32m1(outptr02 + col, out_hstep * sizeof(float), p2, vl);
+            __riscv_vsse32_v_f32m1(outptr03 + col, out_hstep * sizeof(float), p3, vl);
+        }
+    }
+    else
+    {
+        __riscv_vse32_v_f32m1(outptr_t + (size_t)col * packn, p0, vl);
+        __riscv_vse32_v_f32m1(outptr_t + group_step + (size_t)col * packn, p1, vl);
+        __riscv_vse32_v_f32m1(outptr_t + group_step * 2 + (size_t)col * packn, p2, vl);
+        __riscv_vse32_v_f32m1(outptr_t + group_step * 3 + (size_t)col * packn, p3, vl);
+    }
+}
+#endif // NCNN_RVV_IM2COL_GEMM_LMUL4
+
 static void convolution_im2col_pack_A_tile_rvv(const Mat& kernel, Mat& AT, int i, int max_ii, int k, int max_kk, int maxk, int K, int elempack)
 {
     const float* kernel_ptr = kernel;
@@ -10,6 +94,30 @@ static void convolution_im2col_pack_A_tile_rvv(const Mat& kernel, Mat& AT, int i
 #if __riscv_vector
     const int packn = csrr_vlenb() / 4;
     const size_t vl = __riscv_vsetvl_e32m1(packn);
+
+#if NCNN_RVV_IM2COL_GEMM_LMUL4
+    // interleave 4 channel groups per k step: [kk][group0 packn][group1 packn][group2 packn][group3 packn]
+    for (; ii + (4 * packn - 1) < max_ii; ii += 4 * packn)
+    {
+        for (int kk = 0; kk < max_kk; kk++)
+        {
+            const int kk_global = k + kk;
+            const int p = kk_global / (maxk * elempack) * elempack + kk_global % elempack;
+            const int uv = (kk_global / elempack) % maxk;
+
+            for (int q = 0; q < 4; q++)
+            {
+                const float* kptr = kernel_ptr + (i + ii + q * packn) * K;
+                const float* k00 = kptr + p * maxk + uv;
+
+                vfloat32m1_t _r0 = __riscv_vlse32_v_f32m1(k00, K * sizeof(float), vl);
+                __riscv_vse32_v_f32m1(pp + q * packn, _r0, vl);
+            }
+
+            pp += 4 * packn;
+        }
+    }
+#endif // NCNN_RVV_IM2COL_GEMM_LMUL4
 
     for (; ii + (packn - 1) < max_ii; ii += packn)
     {
@@ -104,6 +212,138 @@ static void convolution_gemm_transB_packed_tile_rvv(const Mat& AT_tile, const Ma
 #if __riscv_vector
     const int packn = csrr_vlenb() / 4;
     const size_t vl = __riscv_vsetvl_e32m1(packn);
+
+#if NCNN_RVV_IM2COL_GEMM_LMUL4
+    // register budget: 4 accumulators * lmull4 = 16 vector registers
+    // one m4 a-load feeds 4 output-channel groups, 4 columns per step
+    const int lw = 4 * packn;
+    const size_t vlw = __riscv_vsetvl_e32m4(lw);
+    const size_t group_step = (size_t)max_jj * packn;
+
+    for (; ii + (lw - 1) < max_ii; ii += lw)
+    {
+        float* outptr00;
+        float* outptr01;
+        float* outptr02;
+        float* outptr03;
+        if (out_elempack == packn)
+        {
+            outptr00 = (float*)top_blob.channel((i + ii) / packn) + j * packn;
+            outptr01 = (float*)top_blob.channel((i + ii + packn) / packn) + j * packn;
+            outptr02 = (float*)top_blob.channel((i + ii + packn * 2) / packn) + j * packn;
+            outptr03 = (float*)top_blob.channel((i + ii + packn * 3) / packn) + j * packn;
+        }
+        else // if (out_elempack == 1)
+        {
+            outptr00 = (float*)top_blob.channel(i + ii) + j;
+            outptr01 = (float*)top_blob.channel(i + ii + packn) + j;
+            outptr02 = (float*)top_blob.channel(i + ii + packn * 2) + j;
+            outptr03 = (float*)top_blob.channel(i + ii + packn * 3) + j;
+        }
+
+        const float* pC = biasptr ? biasptr + i + ii : 0;
+        const float* pB = pBT;
+        float* outptr_t = outptr;
+
+        int jj = 0;
+        for (; jj + 15 < max_jj; jj += 16)
+        {
+            for (int s = 0; s < 16; s += 4)
+            {
+                vfloat32m4_t _sum0;
+                vfloat32m4_t _sum1;
+                vfloat32m4_t _sum2;
+                vfloat32m4_t _sum3;
+
+                if (k == 0)
+                {
+                    _sum0 = __riscv_vfmv_v_f_f32m4(0.f, vlw);
+                    _sum1 = _sum0;
+                    _sum2 = _sum0;
+                    _sum3 = _sum0;
+                }
+                else
+                {
+                    _sum0 = rvv_join4_f32m1_m4(
+                                __riscv_vle32_v_f32m1(outptr_t + (size_t)(jj + s) * packn, vl),
+                                __riscv_vle32_v_f32m1(outptr_t + group_step + (size_t)(jj + s) * packn, vl),
+                                __riscv_vle32_v_f32m1(outptr_t + group_step * 2 + (size_t)(jj + s) * packn, vl),
+                                __riscv_vle32_v_f32m1(outptr_t + group_step * 3 + (size_t)(jj + s) * packn, vl), vl);
+                    _sum1 = rvv_join4_f32m1_m4(
+                                __riscv_vle32_v_f32m1(outptr_t + (size_t)(jj + s + 1) * packn, vl),
+                                __riscv_vle32_v_f32m1(outptr_t + group_step + (size_t)(jj + s + 1) * packn, vl),
+                                __riscv_vle32_v_f32m1(outptr_t + group_step * 2 + (size_t)(jj + s + 1) * packn, vl),
+                                __riscv_vle32_v_f32m1(outptr_t + group_step * 3 + (size_t)(jj + s + 1) * packn, vl), vl);
+                    _sum2 = rvv_join4_f32m1_m4(
+                                __riscv_vle32_v_f32m1(outptr_t + (size_t)(jj + s + 2) * packn, vl),
+                                __riscv_vle32_v_f32m1(outptr_t + group_step + (size_t)(jj + s + 2) * packn, vl),
+                                __riscv_vle32_v_f32m1(outptr_t + group_step * 2 + (size_t)(jj + s + 2) * packn, vl),
+                                __riscv_vle32_v_f32m1(outptr_t + group_step * 3 + (size_t)(jj + s + 2) * packn, vl), vl);
+                    _sum3 = rvv_join4_f32m1_m4(
+                                __riscv_vle32_v_f32m1(outptr_t + (size_t)(jj + s + 3) * packn, vl),
+                                __riscv_vle32_v_f32m1(outptr_t + group_step + (size_t)(jj + s + 3) * packn, vl),
+                                __riscv_vle32_v_f32m1(outptr_t + group_step * 2 + (size_t)(jj + s + 3) * packn, vl),
+                                __riscv_vle32_v_f32m1(outptr_t + group_step * 3 + (size_t)(jj + s + 3) * packn, vl), vl);
+                }
+
+                for (int kk = 0; kk < max_kk; kk++)
+                {
+                    vfloat32m4_t _w = __riscv_vle32_v_f32m4(pAT + (size_t)kk * lw, vlw);
+                    const float* pb = pB + (size_t)kk * 16 + s;
+
+                    _sum0 = __riscv_vfmacc_vf_f32m4(_sum0, pb[0], _w, vlw);
+                    _sum1 = __riscv_vfmacc_vf_f32m4(_sum1, pb[1], _w, vlw);
+                    _sum2 = __riscv_vfmacc_vf_f32m4(_sum2, pb[2], _w, vlw);
+                    _sum3 = __riscv_vfmacc_vf_f32m4(_sum3, pb[3], _w, vlw);
+                }
+
+                rvv_store4_f32m4(_sum0, jj + s, outptr_t, group_step, outptr00, outptr01, outptr02, outptr03, out_elempack, packn, out_hstep, k_end, pC, vl);
+                rvv_store4_f32m4(_sum1, jj + s + 1, outptr_t, group_step, outptr00, outptr01, outptr02, outptr03, out_elempack, packn, out_hstep, k_end, pC, vl);
+                rvv_store4_f32m4(_sum2, jj + s + 2, outptr_t, group_step, outptr00, outptr01, outptr02, outptr03, out_elempack, packn, out_hstep, k_end, pC, vl);
+                rvv_store4_f32m4(_sum3, jj + s + 3, outptr_t, group_step, outptr00, outptr01, outptr02, outptr03, out_elempack, packn, out_hstep, k_end, pC, vl);
+            }
+
+            pB += (size_t)max_kk * 16;
+        }
+
+        // remaining columns follow the same block widths as the bt tile layout
+        for (int w = 8; w >= 1; w >>= 1)
+        {
+            for (; jj + w - 1 < max_jj; jj += w)
+            {
+                for (int c = 0; c < w; c++)
+                {
+                    vfloat32m4_t _sum;
+                    if (k == 0)
+                    {
+                        _sum = __riscv_vfmv_v_f_f32m4(0.f, vlw);
+                    }
+                    else
+                    {
+                        _sum = rvv_join4_f32m1_m4(
+                                    __riscv_vle32_v_f32m1(outptr_t + (size_t)(jj + c) * packn, vl),
+                                    __riscv_vle32_v_f32m1(outptr_t + group_step + (size_t)(jj + c) * packn, vl),
+                                    __riscv_vle32_v_f32m1(outptr_t + group_step * 2 + (size_t)(jj + c) * packn, vl),
+                                    __riscv_vle32_v_f32m1(outptr_t + group_step * 3 + (size_t)(jj + c) * packn, vl), vl);
+                    }
+
+                    for (int kk = 0; kk < max_kk; kk++)
+                    {
+                        vfloat32m4_t _w = __riscv_vle32_v_f32m4(pAT + (size_t)kk * lw, vlw);
+                        _sum = __riscv_vfmacc_vf_f32m4(_sum, pB[(size_t)kk * w + c], _w, vlw);
+                    }
+
+                    rvv_store4_f32m4(_sum, jj + c, outptr_t, group_step, outptr00, outptr01, outptr02, outptr03, out_elempack, packn, out_hstep, k_end, pC, vl);
+                }
+
+                pB += (size_t)max_kk * w;
+            }
+        }
+
+        outptr += 4 * group_step;
+        pAT += (size_t)max_kk * lw;
+    }
+#endif // NCNN_RVV_IM2COL_GEMM_LMUL4
 
     for (; ii + (packn - 1) < max_ii; ii += packn)
     {

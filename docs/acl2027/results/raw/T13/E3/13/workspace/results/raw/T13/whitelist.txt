@@ -1,0 +1,5 @@
+src/layer/riscv/gemm_riscv.cpp
+src/layer/riscv/gemm_riscv.h
+src/layer/riscv/gemm_bf16s.h
+src/layer/riscv/gemm_bf16s_fp16s.h
+src/layer/riscv/gemm_wq_int8.h

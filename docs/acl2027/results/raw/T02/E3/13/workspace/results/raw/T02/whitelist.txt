@@ -1,0 +1,3 @@
+src/layer/riscv/convolution_3x3_winograd.h
+src/layer/riscv/convolution_3x3_winograd_fp16s.h
+src/layer/riscv/convolution_3x3_winograd_int8.h

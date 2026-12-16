@@ -1,0 +1,776 @@
+[
+ {
+  "agent_id": "agent-12e85621-a0a8-4888-9c9b-6fe95f528fbd",
+  "records": 20,
+  "reasoning": 3,
+  "tool_calls": 6,
+  "tools": {
+   "TaskList": 1,
+   "Read": 5
+  },
+  "prompt_tokens": 95729,
+  "completion_tokens": 2245,
+  "turn_count": 0,
+  "token_delta": 0,
+  "duration_ms": 0,
+  "models": {
+   "hy4-ioa": 18
+  },
+  "wall_ms": 65599
+ },
+ {
+  "agent_id": "agent-22f49029-0495-48e4-a7b2-a9c65705e957",
+  "records": 39,
+  "reasoning": 6,
+  "tool_calls": 13,
+  "tools": {
+   "TaskList": 1,
+   "Read": 8,
+   "Bash": 2,
+   "Grep": 1,
+   "SendMessage": 1
+  },
+  "prompt_tokens": 252138,
+  "completion_tokens": 12934,
+  "turn_count": 0,
+  "token_delta": 0,
+  "duration_ms": 0,
+  "models": {
+   "hy4-flash-ioa": 35
+  },
+  "wall_ms": 204001
+ },
+ {
+  "agent_id": "agent-2d684fb9-c4c1-4438-bc6f-37114c2057cb",
+  "records": 14,
+  "reasoning": 2,
+  "tool_calls": 6,
+  "tools": {
+   "TaskList": 1,
+   "TaskUpdate": 1,
+   "Bash": 2,
+   "Read": 2
+  },
+  "prompt_tokens": 65679,
+  "completion_tokens": 736,
+  "turn_count": 0,
+  "token_delta": 0,
+  "duration_ms": 0,
+  "models": {
+   "hy4-flash-ioa": 12
+  },
+  "wall_ms": 53243
+ },
+ {
+  "agent_id": "agent-39628dae-34d9-499c-a6be-cafa69b5f21b",
+  "records": 402,
+  "reasoning": 108,
+  "tool_calls": 141,
+  "tools": {
+   "TaskList": 3,
+   "TaskGet": 1,
+   "TaskCreate": 1,
+   "TaskUpdate": 2,
+   "Read": 5,
+   "Bash": 99,
+   "TaskOutput": 1,
+   "Edit": 25,
+   "Write": 2,
+   "SendMessage": 2
+  },
+  "prompt_tokens": 18927801,
+  "completion_tokens": 83243,
+  "turn_count": 2,
+  "token_delta": 0,
+  "duration_ms": 55235,
+  "models": {
+   "hy4-ioa": 394
+  },
+  "wall_ms": 9308662
+ },
+ {
+  "agent_id": "agent-4849a444-3a35-4179-b567-81096563ef10",
+  "records": 267,
+  "reasoning": 61,
+  "tool_calls": 94,
+  "tools": {
+   "TaskList": 1,
+   "Read": 15,
+   "Bash": 55,
+   "TaskCreate": 4,
+   "TaskUpdate": 6,
+   "Edit": 6,
+   "Write": 2,
+   "TaskOutput": 1,
+   "SendMessage": 4
+  },
+  "prompt_tokens": 9217325,
+  "completion_tokens": 52970,
+  "turn_count": 1,
+  "token_delta": 0,
+  "duration_ms": 31467,
+  "models": {
+   "hy4-ioa": 258
+  },
+  "wall_ms": 4588630
+ },
+ {
+  "agent_id": "agent-60765810-beb5-401c-b248-ddcba1d6e8f4",
+  "records": 379,
+  "reasoning": 96,
+  "tool_calls": 134,
+  "tools": {
+   "TaskList": 1,
+   "TaskGet": 3,
+   "Bash": 77,
+   "Read": 6,
+   "TaskOutput": 1,
+   "SendMessage": 3,
+   "Write": 6,
+   "Edit": 31,
+   "TaskUpdate": 6
+  },
+  "prompt_tokens": 13033559,
+  "completion_tokens": 60659,
+  "turn_count": 1,
+  "token_delta": 0,
+  "duration_ms": 19062,
+  "models": {
+   "hy4-ioa": 371
+  },
+  "wall_ms": 9068649
+ },
+ {
+  "agent_id": "agent-6d2bc53c-c120-4d93-a2f6-d007c16c7afc",
+  "records": 254,
+  "reasoning": 60,
+  "tool_calls": 91,
+  "tools": {
+   "TaskList": 1,
+   "TaskCreate": 3,
+   "TaskUpdate": 4,
+   "Read": 10,
+   "Bash": 58,
+   "Write": 2,
+   "Edit": 11,
+   "SendMessage": 2
+  },
+  "prompt_tokens": 7828257,
+  "completion_tokens": 42127,
+  "turn_count": 0,
+  "token_delta": 0,
+  "duration_ms": 0,
+  "models": {
+   "hy4-ioa": 248
+  },
+  "wall_ms": 4335708
+ },
+ {
+  "agent_id": "agent-71738e2a-ff3e-43e7-a850-71d4e7dc23cd",
+  "records": 231,
+  "reasoning": 52,
+  "tool_calls": 84,
+  "tools": {
+   "TaskList": 1,
+   "Bash": 64,
+   "Read": 4,
+   "TaskCreate": 3,
+   "Edit": 7,
+   "Write": 1,
+   "TaskUpdate": 3,
+   "SendMessage": 1
+  },
+  "prompt_tokens": 5215755,
+  "completion_tokens": 23328,
+  "turn_count": 0,
+  "token_delta": 0,
+  "duration_ms": 0,
+  "models": {
+   "hy4-ioa": 225
+  },
+  "wall_ms": 4176989
+ },
+ {
+  "agent_id": "agent-7bcfd4a9-3996-42bb-b666-3559afa7b573",
+  "records": 5,
+  "reasoning": 0,
+  "tool_calls": 1,
+  "tools": {
+   "TaskList": 1
+  },
+  "prompt_tokens": 21949,
+  "completion_tokens": 21,
+  "turn_count": 0,
+  "token_delta": 0,
+  "duration_ms": 0,
+  "models": {
+   "hy4-ioa": 3
+  },
+  "wall_ms": 6355
+ },
+ {
+  "agent_id": "agent-8229e881-0a7d-441e-8dfb-245ab88ccb3a",
+  "records": 25,
+  "reasoning": 5,
+  "tool_calls": 8,
+  "tools": {
+   "TaskList": 1,
+   "Read": 3,
+   "Bash": 2,
+   "Write": 2
+  },
+  "prompt_tokens": 164298,
+  "completion_tokens": 18789,
+  "turn_count": 0,
+  "token_delta": 0,
+  "duration_ms": 0,
+  "models": {
+   "hy4-ioa": 23
+  },
+  "wall_ms": 408719
+ },
+ {
+  "agent_id": "agent-8622ec9c-9dac-4b36-a241-cd533d53459a",
+  "records": 22,
+  "reasoning": 6,
+  "tool_calls": 6,
+  "tools": {
+   "TaskList": 1,
+   "Read": 4,
+   "Bash": 1
+  },
+  "prompt_tokens": 156177,
+  "completion_tokens": 654,
+  "turn_count": 0,
+  "token_delta": 0,
+  "duration_ms": 0,
+  "models": {
+   "hy4-ioa": 20
+  },
+  "wall_ms": 396968
+ },
+ {
+  "agent_id": "agent-8d3117d3-feba-4b06-b98a-2f76b28f582d",
+  "records": 442,
+  "reasoning": 107,
+  "tool_calls": 161,
+  "tools": {
+   "TaskList": 2,
+   "Bash": 116,
+   "TaskCreate": 5,
+   "TaskUpdate": 7,
+   "Read": 7,
+   "TaskOutput": 2,
+   "Edit": 15,
+   "Write": 5,
+   "SendMessage": 2
+  },
+  "prompt_tokens": 16842332,
+  "completion_tokens": 58534,
+  "turn_count": 2,
+  "token_delta": 0,
+  "duration_ms": 57747,
+  "models": {
+   "hy4-ioa": 431
+  },
+  "wall_ms": 10574944
+ },
+ {
+  "agent_id": "agent-8e03e3a1-2c30-4dca-99ba-563cc94ecb90",
+  "records": 20,
+  "reasoning": 5,
+  "tool_calls": 5,
+  "tools": {
+   "TaskList": 1,
+   "Bash": 3,
+   "Read": 1
+  },
+  "prompt_tokens": 110601,
+  "completion_tokens": 759,
+  "turn_count": 0,
+  "token_delta": 0,
+  "duration_ms": 0,
+  "models": {
+   "hy4-flash-ioa": 18
+  },
+  "wall_ms": 95505
+ },
+ {
+  "agent_id": "agent-908fbce8-cba3-4097-94eb-d59568d20f4d",
+  "records": 36,
+  "reasoning": 7,
+  "tool_calls": 10,
+  "tools": {
+   "TaskList": 1,
+   "Read": 6,
+   "Bash": 2,
+   "SendMessage": 1
+  },
+  "prompt_tokens": 399327,
+  "completion_tokens": 24141,
+  "turn_count": 0,
+  "token_delta": 0,
+  "duration_ms": 0,
+  "models": {
+   "hy4-flash-ioa": 32
+  },
+  "wall_ms": 304366
+ },
+ {
+  "agent_id": "agent-913c58b7-c93c-401b-aef9-617a3030bb90",
+  "records": 451,
+  "reasoning": 120,
+  "tool_calls": 158,
+  "tools": {
+   "TaskList": 1,
+   "TaskGet": 2,
+   "SendMessage": 4,
+   "Bash": 119,
+   "Write": 1,
+   "TaskOutput": 4,
+   "Edit": 26,
+   "Read": 1
+  },
+  "prompt_tokens": 16691651,
+  "completion_tokens": 67886,
+  "turn_count": 4,
+  "token_delta": 0,
+  "duration_ms": 178552,
+  "models": {
+   "hy4-ioa": 437
+  },
+  "wall_ms": 10175956
+ },
+ {
+  "agent_id": "agent-9145e5ff-9d83-4194-b4fd-0e49f75bb1b5",
+  "records": 239,
+  "reasoning": 60,
+  "tool_calls": 83,
+  "tools": {
+   "TaskList": 1,
+   "Bash": 65,
+   "TaskCreate": 4,
+   "TaskUpdate": 5,
+   "Edit": 2,
+   "Write": 1,
+   "TaskOutput": 3,
+   "SendMessage": 2
+  },
+  "prompt_tokens": 6680577,
+  "completion_tokens": 34840,
+  "turn_count": 4,
+  "token_delta": 0,
+  "duration_ms": 123969,
+  "models": {
+   "hy4-ioa": 229
+  },
+  "wall_ms": 3551207
+ },
+ {
+  "agent_id": "agent-96467520-da7c-433c-9c51-78d777f93116",
+  "records": 22,
+  "reasoning": 2,
+  "tool_calls": 8,
+  "tools": {
+   "TaskList": 1,
+   "TaskGet": 4,
+   "Read": 3
+  },
+  "prompt_tokens": 65472,
+  "completion_tokens": 828,
+  "turn_count": 0,
+  "token_delta": 0,
+  "duration_ms": 0,
+  "models": {
+   "hy4-flash-ioa": 20
+  },
+  "wall_ms": 69785
+ },
+ {
+  "agent_id": "agent-9abca77d-b815-4d27-b198-12ba8fa3ea20",
+  "records": 476,
+  "reasoning": 121,
+  "tool_calls": 165,
+  "tools": {
+   "TaskList": 2,
+   "TaskGet": 2,
+   "Bash": 116,
+   "Read": 16,
+   "Edit": 24,
+   "SendMessage": 3,
+   "Write": 2
+  },
+  "prompt_tokens": 24572887,
+  "completion_tokens": 91479,
+  "turn_count": 0,
+  "token_delta": 0,
+  "duration_ms": 0,
+  "models": {
+   "hy4-ioa": 464
+  },
+  "wall_ms": 11205692
+ },
+ {
+  "agent_id": "agent-9b89f8eb-3f67-4e87-8648-9212fc146419",
+  "records": 500,
+  "reasoning": 119,
+  "tool_calls": 180,
+  "tools": {
+   "TaskList": 1,
+   "TaskGet": 2,
+   "Bash": 119,
+   "Read": 8,
+   "Edit": 37,
+   "Write": 8,
+   "SendMessage": 5
+  },
+  "prompt_tokens": 24316010,
+  "completion_tokens": 88423,
+  "turn_count": 0,
+  "token_delta": 0,
+  "duration_ms": 0,
+  "models": {
+   "hy4-ioa": 487
+  },
+  "wall_ms": 11707407
+ },
+ {
+  "agent_id": "agent-a83bd8db-f03c-4fae-8d60-bcd4e68f58b7",
+  "records": 289,
+  "reasoning": 78,
+  "tool_calls": 98,
+  "tools": {
+   "TaskList": 2,
+   "TaskGet": 2,
+   "Bash": 74,
+   "Read": 8,
+   "TaskOutput": 1,
+   "Write": 1,
+   "Edit": 8,
+   "SendMessage": 2
+  },
+  "prompt_tokens": 9682304,
+  "completion_tokens": 35122,
+  "turn_count": 2,
+  "token_delta": 0,
+  "duration_ms": 477708,
+  "models": {
+   "hy4-ioa": 280
+  },
+  "wall_ms": 4851789
+ },
+ {
+  "agent_id": "agent-af668cdd-833f-401b-8754-475f2b1522ff",
+  "records": 375,
+  "reasoning": 100,
+  "tool_calls": 124,
+  "tools": {
+   "TaskList": 2,
+   "Read": 13,
+   "Bash": 94,
+   "Write": 4,
+   "TaskOutput": 8,
+   "SendMessage": 3
+  },
+  "prompt_tokens": 18394033,
+  "completion_tokens": 78166,
+  "turn_count": 10,
+  "token_delta": 0,
+  "duration_ms": 403239,
+  "models": {
+   "hy4-ioa": 357
+  },
+  "wall_ms": 10204974
+ },
+ {
+  "agent_id": "agent-b66ca1ca-1e3b-4cc6-b4a3-0c7d8b96db09",
+  "records": 537,
+  "reasoning": 134,
+  "tool_calls": 189,
+  "tools": {
+   "TaskList": 2,
+   "Bash": 118,
+   "Read": 16,
+   "TaskOutput": 8,
+   "Edit": 28,
+   "Write": 5,
+   "SendMessage": 4,
+   "TaskGet": 3,
+   "TaskUpdate": 5
+  },
+  "prompt_tokens": 22007876,
+  "completion_tokens": 85532,
+  "turn_count": 8,
+  "token_delta": 0,
+  "duration_ms": 308322,
+  "models": {
+   "hy4-ioa": 520
+  },
+  "wall_ms": 11412612
+ },
+ {
+  "agent_id": "agent-b712d3e4-3ce1-435c-8502-3e09cb232d46",
+  "records": 19,
+  "reasoning": 3,
+  "tool_calls": 6,
+  "tools": {
+   "TaskList": 1,
+   "Read": 3,
+   "Bash": 1,
+   "SendMessage": 1
+  },
+  "prompt_tokens": 95218,
+  "completion_tokens": 9977,
+  "turn_count": 0,
+  "token_delta": 0,
+  "duration_ms": 0,
+  "models": {
+   "hy4-ioa": 17
+  },
+  "wall_ms": 341284
+ },
+ {
+  "agent_id": "agent-baa0da57-1a0f-4084-b371-29dea22bc605",
+  "records": 45,
+  "reasoning": 9,
+  "tool_calls": 13,
+  "tools": {
+   "TaskList": 1,
+   "Read": 8,
+   "Bash": 3,
+   "SendMessage": 1
+  },
+  "prompt_tokens": 637793,
+  "completion_tokens": 9226,
+  "turn_count": 0,
+  "token_delta": 0,
+  "duration_ms": 0,
+  "models": {
+   "hy4-flash-ioa": 41
+  },
+  "wall_ms": 197654
+ },
+ {
+  "agent_id": "agent-ccc59ede-80ec-463e-86f8-84116ef22540",
+  "records": 29,
+  "reasoning": 5,
+  "tool_calls": 10,
+  "tools": {
+   "TaskList": 1,
+   "TaskGet": 2,
+   "TaskCreate": 6,
+   "TaskUpdate": 1
+  },
+  "prompt_tokens": 113545,
+  "completion_tokens": 1783,
+  "turn_count": 0,
+  "token_delta": 0,
+  "duration_ms": 0,
+  "models": {
+   "hy4-flash-ioa": 27
+  },
+  "wall_ms": 80887
+ },
+ {
+  "agent_id": "agent-cce23fa8-6a1b-441c-b75f-5423b3a738c4",
+  "records": 11,
+  "reasoning": 2,
+  "tool_calls": 3,
+  "tools": {
+   "TaskList": 1,
+   "Bash": 1,
+   "Read": 1
+  },
+  "prompt_tokens": 44984,
+  "completion_tokens": 313,
+  "turn_count": 0,
+  "token_delta": 0,
+  "duration_ms": 0,
+  "models": {
+   "hy4-ioa": 9
+  },
+  "wall_ms": 16503
+ },
+ {
+  "agent_id": "agent-cff67e7a-bdd5-4954-9c0e-6645ce7f342a",
+  "records": 294,
+  "reasoning": 67,
+  "tool_calls": 104,
+  "tools": {
+   "TaskList": 2,
+   "Bash": 73,
+   "Read": 10,
+   "Write": 3,
+   "TaskOutput": 8,
+   "Edit": 3,
+   "SendMessage": 3,
+   "TaskCreate": 1,
+   "TaskUpdate": 1
+  },
+  "prompt_tokens": 9510687,
+  "completion_tokens": 39416,
+  "turn_count": 10,
+  "token_delta": 0,
+  "duration_ms": 422021,
+  "models": {
+   "hy4-ioa": 276
+  },
+  "wall_ms": 4690379
+ },
+ {
+  "agent_id": "agent-d7967d80-1829-4eb1-bb5f-454b1799dff8",
+  "records": 18,
+  "reasoning": 4,
+  "tool_calls": 5,
+  "tools": {
+   "TaskList": 1,
+   "TaskGet": 1,
+   "Read": 2,
+   "Bash": 1
+  },
+  "prompt_tokens": 103512,
+  "completion_tokens": 397,
+  "turn_count": 0,
+  "token_delta": 0,
+  "duration_ms": 0,
+  "models": {
+   "hy4-ioa": 16
+  },
+  "wall_ms": 30062
+ },
+ {
+  "agent_id": "agent-db191e90-6ddd-4caf-add0-fb9b4841f45d",
+  "records": 42,
+  "reasoning": 9,
+  "tool_calls": 10,
+  "tools": {
+   "TaskList": 1,
+   "Read": 5,
+   "Grep": 1,
+   "Bash": 2,
+   "SendMessage": 1
+  },
+  "prompt_tokens": 659116,
+  "completion_tokens": 16189,
+  "turn_count": 0,
+  "token_delta": 0,
+  "duration_ms": 0,
+  "models": {
+   "hy4-flash-ioa": 38
+  },
+  "wall_ms": 275593
+ },
+ {
+  "agent_id": "agent-e275b5e8-1d04-4bbd-97a1-1d09b9b06a60",
+  "records": 18,
+  "reasoning": 5,
+  "tool_calls": 5,
+  "tools": {
+   "TaskList": 1,
+   "Bash": 4
+  },
+  "prompt_tokens": 111665,
+  "completion_tokens": 688,
+  "turn_count": 0,
+  "token_delta": 0,
+  "duration_ms": 0,
+  "models": {
+   "hy4-flash-ioa": 16
+  },
+  "wall_ms": 127755
+ },
+ {
+  "agent_id": "agent-ea954847-d0dc-412a-9b30-be5ce56fbf22",
+  "records": 55,
+  "reasoning": 9,
+  "tool_calls": 18,
+  "tools": {
+   "TaskList": 1,
+   "TaskCreate": 5,
+   "TaskUpdate": 2,
+   "Bash": 3,
+   "Read": 6,
+   "SendMessage": 1
+  },
+  "prompt_tokens": 533387,
+  "completion_tokens": 7664,
+  "turn_count": 0,
+  "token_delta": 0,
+  "duration_ms": 0,
+  "models": {
+   "hy4-flash-ioa": 51
+  },
+  "wall_ms": 293791
+ },
+ {
+  "agent_id": "agent-ebaa7eb7-c97d-4c07-aa2b-4979743c53b0",
+  "records": 28,
+  "reasoning": 5,
+  "tool_calls": 10,
+  "tools": {
+   "Read": 2,
+   "TaskList": 1,
+   "TaskCreate": 1,
+   "TaskUpdate": 1,
+   "Bash": 5
+  },
+  "prompt_tokens": 194982,
+  "completion_tokens": 710,
+  "turn_count": 0,
+  "token_delta": 0,
+  "duration_ms": 0,
+  "models": {
+   "hy4-ioa": 26
+  },
+  "wall_ms": 467160
+ },
+ {
+  "agent_id": "agent-ef89c5a2-e3de-49e1-aee6-0db705c755eb",
+  "records": 22,
+  "reasoning": 4,
+  "tool_calls": 9,
+  "tools": {
+   "TaskList": 1,
+   "TaskCreate": 1,
+   "TaskUpdate": 1,
+   "Read": 4,
+   "Bash": 1,
+   "Grep": 1
+  },
+  "prompt_tokens": 209992,
+  "completion_tokens": 800,
+  "turn_count": 0,
+  "token_delta": 0,
+  "duration_ms": 0,
+  "models": {
+   "hy4-ioa": 20
+  },
+  "wall_ms": 55436
+ },
+ {
+  "agent_id": "agent-f01ddfb0-a506-49e1-99fd-4c46e0b12020",
+  "records": 456,
+  "reasoning": 112,
+  "tool_calls": 158,
+  "tools": {
+   "TaskList": 1,
+   "TaskCreate": 1,
+   "TaskUpdate": 2,
+   "Bash": 121,
+   "Read": 12,
+   "TaskOutput": 5,
+   "Write": 1,
+   "Edit": 11,
+   "SendMessage": 4
+  },
+  "prompt_tokens": 18635618,
+  "completion_tokens": 78183,
+  "turn_count": 5,
+  "token_delta": 0,
+  "duration_ms": 287380,
+  "models": {
+   "hy4-ioa": 440
+  },
+  "wall_ms": 10579560
+ }
+]

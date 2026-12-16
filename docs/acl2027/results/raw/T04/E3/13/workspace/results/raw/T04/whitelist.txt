@@ -1,0 +1,3 @@
+src/layer/riscv/instancenorm_riscv.cpp
+src/layer/riscv/instancenorm_riscv.h
+src/layer/riscv/instancenorm_riscv_zfh.cpp

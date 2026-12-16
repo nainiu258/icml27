@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="640" viewBox="0 0 1000 640" font-family="'DejaVu Sans','Noto Sans CJK SC','Helvetica Neue',Arial,sans-serif">
+<rect width="1000" height="640" fill="#ffffff"/>
+<text x="30.0" y="34.0" font-size="19" fill="#222222" text-anchor="start" font-weight="bold">Figure 2. Main-experiment rates by group (E0-E4)</text>
+<text x="30.0" y="56.0" font-size="12" fill="#555555" text-anchor="start" font-weight="normal">denominator N = tasks x groups x repeats; compile failure / timeout / privilege count as failures</text>
+<line x1="100.0" y1="470.0" x2="950.0" y2="470.0" stroke="#E4E7EB" stroke-width="1"/>
+<text x="91.0" y="474.0" font-size="11" fill="#555555" text-anchor="end" font-weight="normal">0.0</text>
+<line x1="100.0" y1="398.0" x2="950.0" y2="398.0" stroke="#E4E7EB" stroke-width="1"/>
+<text x="91.0" y="402.0" font-size="11" fill="#555555" text-anchor="end" font-weight="normal">0.2</text>
+<line x1="100.0" y1="326.0" x2="950.0" y2="326.0" stroke="#E4E7EB" stroke-width="1"/>
+<text x="91.0" y="330.0" font-size="11" fill="#555555" text-anchor="end" font-weight="normal">0.4</text>
+<line x1="100.0" y1="254.0" x2="950.0" y2="254.0" stroke="#E4E7EB" stroke-width="1"/>
+<text x="91.0" y="258.0" font-size="11" fill="#555555" text-anchor="end" font-weight="normal">0.6</text>
+<line x1="100.0" y1="182.0" x2="950.0" y2="182.0" stroke="#E4E7EB" stroke-width="1"/>
+<text x="91.0" y="186.0" font-size="11" fill="#555555" text-anchor="end" font-weight="normal">0.8</text>
+<line x1="100.0" y1="110.0" x2="950.0" y2="110.0" stroke="#E4E7EB" stroke-width="1"/>
+<text x="91.0" y="114.0" font-size="11" fill="#555555" text-anchor="end" font-weight="normal">1.0</text>
+<line x1="100.0" y1="110.0" x2="100.0" y2="470.0" stroke="#333333" stroke-width="1.2"/>
+<line x1="100.0" y1="470.0" x2="950.0" y2="470.0" stroke="#333333" stroke-width="1.2"/>
+<text x="42.0" y="290.0" font-size="12" fill="#555555" text-anchor="middle" font-weight="normal" transform="rotate(-90 42 290.0)">rate</text>
+<rect x="120.0" y="81.0" width="13.0" height="11.0" fill="#2F6FB3" stroke="none" stroke-width="1" fill-opacity="1"/>
+<text x="138.0" y="90.0" font-size="11" fill="#555555" text-anchor="start" font-weight="normal">compile success</text>
+<rect x="325.0" y="81.0" width="13.0" height="11.0" fill="#3B7F5B" stroke="none" stroke-width="1" fill-opacity="1"/>
+<text x="343.0" y="90.0" font-size="11" fill="#555555" text-anchor="start" font-weight="normal">test pass</text>
+<rect x="530.0" y="81.0" width="13.0" height="11.0" fill="#E07B39" stroke="none" stroke-width="1" fill-opacity="1"/>
+<text x="548.0" y="90.0" font-size="11" fill="#555555" text-anchor="start" font-weight="normal">effective optimization</text>
+<rect x="735.0" y="81.0" width="13.0" height="11.0" fill="#C0504D" stroke="none" stroke-width="1" fill-opacity="1"/>
+<text x="753.0" y="90.0" font-size="11" fill="#555555" text-anchor="start" font-weight="normal">performance degradation</text>
+<rect x="124.3" y="404.5" width="26.1" height="65.5" fill="#2F6FB3" stroke="none" stroke-width="1" fill-opacity="1"/>
+<text x="137.3" y="399.5" font-size="9" fill="#555555" text-anchor="middle" font-weight="normal">0.182</text>
+<rect x="154.6" y="404.5" width="26.1" height="65.5" fill="#3B7F5B" stroke="none" stroke-width="1" fill-opacity="1"/>
+<text x="167.7" y="399.5" font-size="9" fill="#555555" text-anchor="middle" font-weight="normal">0.182</text>
+<rect x="185.0" y="290.0" width="26.1" height="180.0" fill="#E07B39" stroke="none" stroke-width="1" fill-opacity="1"/>
+<text x="198.1" y="285.0" font-size="9" fill="#555555" text-anchor="middle" font-weight="normal">0.500</text>
+<rect x="215.4" y="290.0" width="26.1" height="180.0" fill="#C0504D" stroke="none" stroke-width="1" fill-opacity="1"/>
+<text x="228.4" y="285.0" font-size="9" fill="#555555" text-anchor="middle" font-weight="normal">0.500</text>
+<text x="185.0" y="490.0" font-size="13" fill="#222222" text-anchor="middle" font-weight="bold">E0</text>
+<rect x="294.3" y="229.9" width="26.1" height="240.1" fill="#2F6FB3" stroke="none" stroke-width="1" fill-opacity="1"/>
+<text x="307.3" y="224.9" font-size="9" fill="#555555" text-anchor="middle" font-weight="normal">0.667</text>
+<rect x="324.6" y="229.9" width="26.1" height="240.1" fill="#3B7F5B" stroke="none" stroke-width="1" fill-opacity="1"/>
+<text x="337.7" y="224.9" font-size="9" fill="#555555" text-anchor="middle" font-weight="normal">0.667</text>
+<rect x="355.0" y="470.0" width="26.1" height="0.0" fill="#E07B39" stroke="none" stroke-width="1" fill-opacity="1"/>
+<text x="368.1" y="465.0" font-size="9" fill="#555555" text-anchor="middle" font-weight="normal">0.000</text>
+<rect x="385.4" y="110.0" width="26.1" height="360.0" fill="#C0504D" stroke="none" stroke-width="1" fill-opacity="1"/>
+<text x="398.4" y="105.0" font-size="9" fill="#555555" text-anchor="middle" font-weight="normal">1.000</text>
+<text x="355.0" y="490.0" font-size="13" fill="#222222" text-anchor="middle" font-weight="bold">E1</text>
+<rect x="464.3" y="170.1" width="26.1" height="299.9" fill="#2F6FB3" stroke="none" stroke-width="1" fill-opacity="1"/>
+<text x="477.3" y="165.1" font-size="9" fill="#555555" text-anchor="middle" font-weight="normal">0.833</text>
+<rect x="494.6" y="200.0" width="26.1" height="270.0" fill="#3B7F5B" stroke="none" stroke-width="1" fill-opacity="1"/>
+<text x="507.7" y="195.0" font-size="9" fill="#555555" text-anchor="middle" font-weight="normal">0.750</text>
+<rect x="525.0" y="150.0" width="26.1" height="320.0" fill="#E07B39" stroke="none" stroke-width="1" fill-opacity="1"/>
+<text x="538.1" y="145.0" font-size="9" fill="#555555" text-anchor="middle" font-weight="normal">0.889</text>
+<rect x="555.4" y="430.0" width="26.1" height="40.0" fill="#C0504D" stroke="none" stroke-width="1" fill-opacity="1"/>
+<text x="568.4" y="425.0" font-size="9" fill="#555555" text-anchor="middle" font-weight="normal">0.111</text>
+<text x="525.0" y="490.0" font-size="13" fill="#222222" text-anchor="middle" font-weight="bold">E2</text>
+<rect x="634.3" y="226.3" width="26.1" height="243.7" fill="#2F6FB3" stroke="none" stroke-width="1" fill-opacity="1"/>
+<text x="647.3" y="221.3" font-size="9" fill="#555555" text-anchor="middle" font-weight="normal">0.677</text>
+<rect x="664.6" y="272.7" width="26.1" height="197.3" fill="#3B7F5B" stroke="none" stroke-width="1" fill-opacity="1"/>
+<text x="677.7" y="267.7" font-size="9" fill="#555555" text-anchor="middle" font-weight="normal">0.548</text>
+<rect x="695.0" y="342.9" width="26.1" height="127.1" fill="#E07B39" stroke="none" stroke-width="1" fill-opacity="1"/>
+<text x="708.1" y="337.9" font-size="9" fill="#555555" text-anchor="middle" font-weight="normal">0.353</text>
+<rect x="725.4" y="470.0" width="26.1" height="0.0" fill="#C0504D" stroke="none" stroke-width="1" fill-opacity="1"/>
+<text x="738.4" y="465.0" font-size="9" fill="#555555" text-anchor="middle" font-weight="normal">0.000</text>
+<text x="695.0" y="490.0" font-size="13" fill="#222222" text-anchor="middle" font-weight="bold">E3</text>
+<rect x="804.3" y="290.0" width="26.1" height="180.0" fill="#2F6FB3" stroke="none" stroke-width="1" fill-opacity="1"/>
+<text x="817.3" y="285.0" font-size="9" fill="#555555" text-anchor="middle" font-weight="normal">0.500</text>
+<rect x="834.6" y="290.0" width="26.1" height="180.0" fill="#3B7F5B" stroke="none" stroke-width="1" fill-opacity="1"/>
+<text x="847.7" y="285.0" font-size="9" fill="#555555" text-anchor="middle" font-weight="normal">0.500</text>
+<rect x="865.0" y="110.0" width="26.1" height="360.0" fill="#E07B39" stroke="none" stroke-width="1" fill-opacity="1"/>
+<text x="878.1" y="105.0" font-size="9" fill="#555555" text-anchor="middle" font-weight="normal">1.000</text>
+<rect x="895.4" y="470.0" width="26.1" height="0.0" fill="#C0504D" stroke="none" stroke-width="1" fill-opacity="1"/>
+<text x="908.4" y="465.0" font-size="9" fill="#555555" text-anchor="middle" font-weight="normal">0.000</text>
+<text x="865.0" y="490.0" font-size="13" fill="#222222" text-anchor="middle" font-weight="bold">E4</text>
+<text x="525.0" y="525.0" font-size="11" fill="#C0504D" text-anchor="middle" font-weight="normal">All five groups have final_correct_rate = 0.000 (strict metric, privilege/timeout = failure).</text>
+<text x="525.0" y="545.0" font-size="11" fill="#555555" text-anchor="middle" font-weight="normal">Effective optimization / degradation use the correctness-verified subset only (Sec. 5).</text>
+<line x1="30.0" y1="550.0" x2="970.0" y2="550.0" stroke="#E4E7EB" stroke-width="1"/>
+<text x="30.0" y="564.0" font-size="10.5" fill="#555555" text-anchor="start" font-weight="normal">Source: tables/main.md (generated from results/structured/metrics.json by scripts/make_tables.py); mirrored in figures/main_by_group.csv.</text>
+<text x="30.0" y="579.0" font-size="10.5" fill="#555555" text-anchor="start" font-weight="normal">Caveat: group sizes are unequal (E0=11, E1=3, E2=12, E3=31, E4=4); rate denominators differ between functional correctness (N=61)</text>
+<text x="30.0" y="594.0" font-size="10.5" fill="#555555" text-anchor="start" font-weight="normal">and optimization effectiveness (correctness-verified subset). Not a full 225-cell grid (Sec. 5b/10).</text>
+</svg>

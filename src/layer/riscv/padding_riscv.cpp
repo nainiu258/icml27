@@ -8,6 +8,7 @@
 #endif // __riscv_vector
 
 #include "riscv_usability.h"
+#include "layout_lmul.h"
 
 #include "cpu.h"
 
@@ -15,6 +16,11 @@ namespace ncnn {
 
 #if __riscv_vector
 #include "padding_packn.h"
+#if NCNN_RVV_LAYOUT_LMULX
+#define padding_constant_packn_float32_rvv padding_constant_packn_float32_rvv_wide
+#define padding_constant_packn_uint16_rvv padding_constant_packn_uint16_rvv_wide
+#define padding_constant_packn_int8_rvv padding_constant_packn_int8_rvv_wide
+#endif // NCNN_RVV_LAYOUT_LMULX
 #endif // __riscv_vector
 
 Padding_riscv::Padding_riscv()

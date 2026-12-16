@@ -1,0 +1,6 @@
+src/layer/riscv/selu_riscv.cpp
+src/layer/riscv/relu_riscv.cpp
+src/layer/riscv/gelu_riscv.cpp
+src/layer/riscv/erf_riscv.cpp
+src/layer/riscv/selu_bf16s.h
+src/layer/riscv/relu_bf16s.h

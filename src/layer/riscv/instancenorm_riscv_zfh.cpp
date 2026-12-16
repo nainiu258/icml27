@@ -9,6 +9,74 @@
 
 #include "riscv_usability.h"
 
+// register-aware flattened fp16 packed reduction: 1 = upstream lane-wise
+// baseline (m1/m2), 2/4/8 = LMUL of the f32 accumulator; folded back to f32m2
+#ifndef NCNN_RVV_INZFH_LMUL
+#define NCNN_RVV_INZFH_LMUL 8
+#endif
+
+#if __riscv_zvfh && !defined(__riscv_xtheadvector) && NCNN_RVV_INZFH_LMUL != 1
+namespace {
+template<int M>
+struct nm2_inzfh_f32;
+
+template<>
+struct nm2_inzfh_f32<2>
+{
+    typedef vfloat32m2_t V;
+    static inline size_t setvl(int n) { return __riscv_vsetvl_e16m1(n); }
+    static inline V vle(const __fp16* p, size_t vl) { return __riscv_vfwcvt_f_f_v_f32m2(__riscv_vle16_v_f16m1(p, vl), vl); }
+    static inline void vse(__fp16* p, V v, size_t vl) { __riscv_vse16_v_f16m1(p, __riscv_vfncvt_f_f_w_f16m1(v, vl), vl); }
+    static inline V bcast(vfloat32m2_t s) { return s; }
+    static inline vfloat32m2_t fold(V v) { return v; }
+    static inline V acc(V a, V b, size_t vl) { return __riscv_vfadd_vv_f32m2_tu(a, a, b, vl); }
+    static inline V mul(V a, V b, size_t vl) { return __riscv_vfmul_vv_f32m2(a, b, vl); }
+    static inline V sub(V a, V b, size_t vl) { return __riscv_vfsub_vv_f32m2(a, b, vl); }
+    static inline V madd(V a, V b, V c, size_t vl) { return __riscv_vfmadd_vv_f32m2(a, b, c, vl); }
+    static inline V zero(size_t vl) { return __riscv_vfmv_v_f_f32m2(0.f, vl); }
+    static inline size_t vlmax() { return __riscv_vsetvlmax_e32m2(); }
+};
+
+template<>
+struct nm2_inzfh_f32<4>
+{
+    typedef vfloat32m4_t V;
+    static inline size_t setvl(int n) { return __riscv_vsetvl_e16m2(n); }
+    static inline V vle(const __fp16* p, size_t vl) { return __riscv_vfwcvt_f_f_v_f32m4(__riscv_vle16_v_f16m2(p, vl), vl); }
+    static inline void vse(__fp16* p, V v, size_t vl) { __riscv_vse16_v_f16m2(p, __riscv_vfncvt_f_f_w_f16m2(v, vl), vl); }
+    static inline V bcast(vfloat32m2_t s) { return __riscv_vcreate_v_f32m2_f32m4(s, s); }
+    static inline vfloat32m2_t fold(V v) { return __riscv_vfadd_vv_f32m2(__riscv_vget_v_f32m4_f32m2(v, 0), __riscv_vget_v_f32m4_f32m2(v, 1), __riscv_vsetvlmax_e32m2()); }
+    static inline V acc(V a, V b, size_t vl) { return __riscv_vfadd_vv_f32m4_tu(a, a, b, vl); }
+    static inline V mul(V a, V b, size_t vl) { return __riscv_vfmul_vv_f32m4(a, b, vl); }
+    static inline V sub(V a, V b, size_t vl) { return __riscv_vfsub_vv_f32m4(a, b, vl); }
+    static inline V madd(V a, V b, V c, size_t vl) { return __riscv_vfmadd_vv_f32m4(a, b, c, vl); }
+    static inline V zero(size_t vl) { return __riscv_vfmv_v_f_f32m4(0.f, vl); }
+    static inline size_t vlmax() { return __riscv_vsetvlmax_e32m4(); }
+};
+
+template<>
+struct nm2_inzfh_f32<8>
+{
+    typedef vfloat32m8_t V;
+    static inline size_t setvl(int n) { return __riscv_vsetvl_e16m4(n); }
+    static inline V vle(const __fp16* p, size_t vl) { return __riscv_vfwcvt_f_f_v_f32m8(__riscv_vle16_v_f16m4(p, vl), vl); }
+    static inline void vse(__fp16* p, V v, size_t vl) { __riscv_vse16_v_f16m4(p, __riscv_vfncvt_f_f_w_f16m4(v, vl), vl); }
+    static inline V bcast(vfloat32m2_t s) { return __riscv_vcreate_v_f32m2_f32m8(s, s, s, s); }
+    static inline vfloat32m2_t fold(V v)
+    {
+        vfloat32m4_t v4 = __riscv_vfadd_vv_f32m4(__riscv_vget_v_f32m8_f32m4(v, 0), __riscv_vget_v_f32m8_f32m4(v, 1), __riscv_vsetvlmax_e32m4());
+        return __riscv_vfadd_vv_f32m2(__riscv_vget_v_f32m4_f32m2(v4, 0), __riscv_vget_v_f32m4_f32m2(v4, 1), __riscv_vsetvlmax_e32m2());
+    }
+    static inline V acc(V a, V b, size_t vl) { return __riscv_vfadd_vv_f32m8_tu(a, a, b, vl); }
+    static inline V mul(V a, V b, size_t vl) { return __riscv_vfmul_vv_f32m8(a, b, vl); }
+    static inline V sub(V a, V b, size_t vl) { return __riscv_vfsub_vv_f32m8(a, b, vl); }
+    static inline V madd(V a, V b, V c, size_t vl) { return __riscv_vfmadd_vv_f32m8(a, b, c, vl); }
+    static inline V zero(size_t vl) { return __riscv_vfmv_v_f_f32m8(0.f, vl); }
+    static inline size_t vlmax() { return __riscv_vsetvlmax_e32m8(); }
+};
+} // namespace
+#endif
+
 namespace ncnn {
 
 #if NCNN_ZFH
@@ -129,6 +197,71 @@ int InstanceNorm_riscv::forward_inplace_fp16s(Mat& bottom_top_blob, const Option
 
 #if __riscv_zvfh
     const int packn = csrr_vlenb() / 2;
+#if !defined(__riscv_xtheadvector) && NCNN_RVV_INZFH_LMUL != 1
+    // data is [size][packn] interleaved: a flat wide reduction keeps only two
+    // vectors live, so L register groups fit the budget and the loop count drops Lx
+    if (elempack == packn)
+    {
+        typedef nm2_inzfh_f32<NCNN_RVV_INZFH_LMUL> L;
+        const size_t vl2 = __riscv_vsetvl_e16m1(packn);
+        const int total = size * packn;
+        #pragma omp parallel for num_threads(opt.num_threads)
+        for (int q = 0; q < c; q++)
+        {
+            __fp16* ptr = bottom_top_blob.channel(q);
+
+            typename L::V _sum = L::zero(L::vlmax());
+            int n = total;
+            while (n > 0)
+            {
+                size_t vl = L::setvl(n);
+                _sum = L::acc(_sum, L::vle(ptr + total - n, vl), vl);
+                n -= vl;
+            }
+            vfloat32m2_t _mean = __riscv_vfdiv_vf_f32m2(L::fold(_sum), size, vl2);
+            typename L::V _meanv = L::bcast(_mean);
+
+            typename L::V _sqsum = L::zero(L::vlmax());
+            n = total;
+            while (n > 0)
+            {
+                size_t vl = L::setvl(n);
+                typename L::V _p = L::sub(L::vle(ptr + total - n, vl), _meanv, vl);
+                _sqsum = L::acc(_sqsum, L::mul(_p, _p, vl), vl);
+                n -= vl;
+            }
+            vfloat32m2_t _var = __riscv_vfdiv_vf_f32m2(L::fold(_sqsum), size, vl2);
+
+            vfloat32m2_t _a;
+            vfloat32m2_t _b;
+            if (affine)
+            {
+                vfloat32m2_t _gamma = __riscv_vle32_v_f32m2((const float*)gamma_data + q * vl2, vl2);
+                vfloat32m2_t _beta = __riscv_vle32_v_f32m2((const float*)beta_data + q * vl2, vl2);
+                _a = __riscv_vfdiv_vv_f32m2(_gamma, __riscv_vfsqrt_v_f32m2(__riscv_vfadd_vf_f32m2(_var, eps, vl2), vl2), vl2);
+                _b = __riscv_vfnmsub_vv_f32m2(_a, _mean, _beta, vl2);
+            }
+            else
+            {
+                _a = __riscv_vfrdiv_vf_f32m2(__riscv_vfsqrt_v_f32m2(__riscv_vfadd_vf_f32m2(_var, eps, vl2), vl2), 1.f, vl2);
+                _b = __riscv_vfmul_vv_f32m2(_a, _mean, vl2);
+                _b = __riscv_vfsgnjn_vv_f32m2(_b, _b, vl2);
+            }
+            typename L::V _av = L::bcast(_a);
+            typename L::V _bv = L::bcast(_b);
+            n = total;
+            while (n > 0)
+            {
+                size_t vl = L::setvl(n);
+                typename L::V _p = L::vle(ptr + total - n, vl);
+                _p = L::madd(_p, _av, _bv, vl);
+                L::vse(ptr + total - n, _p, vl);
+                n -= vl;
+            }
+        }
+        return 0;
+    }
+#else
     if (elempack == packn)
     {
         const size_t vl = __riscv_vsetvl_e16m1(packn);
@@ -180,6 +313,7 @@ int InstanceNorm_riscv::forward_inplace_fp16s(Mat& bottom_top_blob, const Option
         }
         return 0;
     }
+#endif // !__riscv_xtheadvector && NCNN_RVV_INZFH_LMUL != 1
 #endif // __riscv_zvfh
     return 0;
 }

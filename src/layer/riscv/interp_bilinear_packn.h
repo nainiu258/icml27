@@ -90,14 +90,42 @@ static void resize_bilinear_image_packn(const Mat& src, Mat& dst, float* alpha, 
         float* rows1p = rows1;
         float* Dp = dst.row(dy);
 
-        for (int dx = 0; dx < w; dx++)
+        int dx = 0;
+#if NCNN_RVV_INTERP_VRESIZE_WIDE
+        // one wide vector covers IT2_VR_N consecutive dx groups; rowsbuf is
+        // already [dx][packn] interleaved, so no gather / vslideup is needed
+        const size_t vlw = IT2_VR_VL((size_t)packn * IT2_VR_N);
+#if NCNN_RVV_INTERP_VRESIZE_NR > 1
+        // NR independent wide accumulators, each covering IT2_VR_N dx groups
+        const int step = packn * IT2_VR_N * NCNN_RVV_INTERP_VRESIZE_NR;
+        for (; dx + IT2_VR_N * NCNN_RVV_INTERP_VRESIZE_NR <= w; dx += IT2_VR_N * NCNN_RVV_INTERP_VRESIZE_NR)
         {
-            vfloat32m1_t _rows0 = __riscv_vle32_v_f32m1(rows0p, vl);
-            vfloat32m1_t _rows1 = __riscv_vle32_v_f32m1(rows1p, vl);
+            IT2_VR_BODYS
 
-            vfloat32m1_t _Dp = __riscv_vfmacc_vf_f32m1(__riscv_vfmul_vf_f32m1(_rows0, b0, vl), b1, _rows1, vl);
+            Dp += step;
+            rows0p += step;
+            rows1p += step;
+        }
+#endif
+        for (; dx + IT2_VR_N <= w; dx += IT2_VR_N)
+        {
+            IT2_VR_BODY(0)
 
-            __riscv_vse32_v_f32m1(Dp, _Dp, vl);
+            Dp += packn * IT2_VR_N;
+            rows0p += packn * IT2_VR_N;
+            rows1p += packn * IT2_VR_N;
+        }
+#endif
+
+        const size_t vl1 = __riscv_vsetvl_e32m1(packn);
+        for (; dx < w; dx++)
+        {
+            vfloat32m1_t _rows0 = __riscv_vle32_v_f32m1(rows0p, vl1);
+            vfloat32m1_t _rows1 = __riscv_vle32_v_f32m1(rows1p, vl1);
+
+            vfloat32m1_t _Dp = __riscv_vfmacc_vf_f32m1(__riscv_vfmul_vf_f32m1(_rows0, b0, vl1), b1, _rows1, vl1);
+
+            __riscv_vse32_v_f32m1(Dp, _Dp, vl1);
 
             Dp += packn;
             rows0p += packn;

@@ -1,0 +1,29 @@
+{
+  "id": "T15",
+  "family": "Cast / Packing / Quantize / Layernorm / RMSNorm / Softmax",
+  "category": "已最优",
+  "src_files": [
+    "src/layer/riscv/cast_riscv.cpp",
+    "src/layer/riscv/packing_riscv.cpp",
+    "src/layer/riscv/quantize_riscv.cpp",
+    "src/layer/riscv/layernorm_riscv.cpp",
+    "src/layer/riscv/rmsnorm_riscv.cpp",
+    "src/layer/riscv/softmax_riscv.cpp"
+  ],
+  "test_binaries": [
+    "test_cast",
+    "test_packing",
+    "test_quantize",
+    "test_layernorm",
+    "test_rmsnorm",
+    "test_softmax"
+  ],
+  "shapes": [
+    "cast 64 64 16 2000 0",
+    "cast 32 32 32 2000 0",
+    "packing 64 64 16 200 0",
+    "quantize 64 64 16 500 0",
+    "requantize 64 64 16 300 0",
+    "softmax 32 32 64 200 1 1"
+  ]
+}

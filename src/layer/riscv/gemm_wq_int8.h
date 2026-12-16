@@ -1,6 +1,22 @@
 // Copyright 2026 Tencent
 // SPDX-License-Identifier: BSD-3-Clause
 
+// register-aware B panel width for the wq int8 gemm
+// with 32 vector registers the 8-column panel uses 8 m1 integer accumulators
+// plus 8 m1 float accumulators (16 vregs), leaving room for the sign-extended
+// A vector and the descale temporaries. VLEN=128 (packn=4) can use it too,
+// provided the widening conversion chain never needs e32m1 with vl=8.
+// supported values: 1 (baseline 4-column panels) and 8 (8-column panels)
+#ifndef NCNN_RVV_GEMM_WQ_INT8_PANEL
+#define NCNN_RVV_GEMM_WQ_INT8_PANEL 8
+#endif
+
+#if __riscv_vector && !defined(__riscv_xtheadvector) && NCNN_RVV_GEMM_WQ_INT8_PANEL == 8
+#define NCNN_RVV_GEMM_WQ_INT8_PANEL8 1
+#else
+#define NCNN_RVV_GEMM_WQ_INT8_PANEL8 0
+#endif
+
 // output-major tile, block-major within each output tile
 static void pack_B_tile_wq_int8(const Mat& B, const Mat& B_scales, Mat& BT_tile, Mat& BT_descales_tile, int j, int max_jj, int K, int block_size)
 {
@@ -11,7 +27,7 @@ static void pack_B_tile_wq_int8(const Mat& B, const Mat& B_scales, Mat& BT_tile,
     const ptrdiff_t B_scales_stride = (ptrdiff_t)B_scales_hstep * sizeof(float);
     // use 8-column panels for VLEN >= 256, otherwise 4-column panels
     const int packn = csrr_vlenb() / 4;
-    const int packn_n = packn >= 8 ? 8 : 4;
+    const int packn_n = (packn >= 8 || NCNN_RVV_GEMM_WQ_INT8_PANEL8) ? 8 : 4;
     const size_t vl8 = __riscv_vsetvl_e8m1(8);
     const size_t vl4 = __riscv_vsetvl_e8m1(4);
     const size_t vl2 = __riscv_vsetvl_e8m1(2);
@@ -48,8 +64,9 @@ static void pack_B_tile_wq_int8(const Mat& B, const Mat& B_scales, Mat& BT_tile,
                 pp += 8;
             }
 
-            vfloat32m1_t _scale = __riscv_vlse32_v_f32m1(ps, B_scales_stride, vl8);
-            __riscv_vse32_v_f32m1(pd, __riscv_vfrdiv_vf_f32m1(_scale, 1.f, vl8), vl8);
+            // 8 descale values need m2 on VLEN=128 (e32m1 only holds 4)
+            vfloat32m2_t _scale = __riscv_vlse32_v_f32m2(ps, B_scales_stride, vl8);
+            __riscv_vse32_v_f32m2(pd, __riscv_vfrdiv_vf_f32m2(_scale, 1.f, vl8), vl8);
             ps++;
             pd += 8;
         }
@@ -1433,7 +1450,7 @@ static void gemm_transB_packed_tile_wq_int8(const Mat& AT_tile, const Mat& AT_de
 #if __riscv_vector
     const int packn = csrr_vlenb() / 4;
     // keep the panel width consistent with pack_B_tile_wq_int8
-    const int packn_n = packn >= 8 ? 8 : 4;
+    const int packn_n = (packn >= 8 || NCNN_RVV_GEMM_WQ_INT8_PANEL8) ? 8 : 4;
     for (; ii + (packn - 1) < max_ii; ii += packn)
     {
         const signed char* pB_panel = pBT;
@@ -1760,19 +1777,19 @@ static void gemm_transB_packed_tile_wq_int8(const Mat& AT_tile, const Mat& AT_de
         {
             const signed char* pB = pB_panel + (size_t)8 * k;
             const float* pB_descales = pB_descales_panel + (size_t)8 * block_start;
-            const size_t vl = __riscv_vsetvl_e32m1(8);
-            vfloat32m1_t _fsum0;
-            vfloat32m1_t _fsum1;
+            const size_t vl = __riscv_vsetvl_e32m2(8);
+            vfloat32m2_t _fsum0;
+            vfloat32m2_t _fsum1;
             if (k == 0)
             {
-                _fsum0 = __riscv_vfmv_v_f_f32m1(0.f, vl);
-                _fsum1 = __riscv_vfmv_v_f_f32m1(0.f, vl);
+                _fsum0 = __riscv_vfmv_v_f_f32m2(0.f, vl);
+                _fsum1 = __riscv_vfmv_v_f_f32m2(0.f, vl);
             }
             else
             {
-                vfloat32m1x2_t _s = __riscv_vlseg2e32_v_f32m1x2(outptr, vl);
-                _fsum0 = __riscv_vget_v_f32m1x2_f32m1(_s, 0);
-                _fsum1 = __riscv_vget_v_f32m1x2_f32m1(_s, 1);
+                vfloat32m2x2_t _s = __riscv_vlseg2e32_v_f32m2x2(outptr, vl);
+                _fsum0 = __riscv_vget_v_f32m2x2_f32m2(_s, 0);
+                _fsum1 = __riscv_vget_v_f32m2x2_f32m2(_s, 1);
             }
 
             const signed char* pA = pAT;
@@ -1795,16 +1812,16 @@ static void gemm_transB_packed_tile_wq_int8(const Mat& AT_tile, const Mat& AT_de
                     pB += 8;
                 }
 
-                vfloat32m1_t _descaleB = __riscv_vle32_v_f32m1(pB_descales, vl);
-                vfloat32m1_t _f0 = __riscv_vfmul_vf_f32m1(__riscv_vfcvt_f_x_v_f32m1(__riscv_vget_v_i32m2_i32m1(_sum0, 0), vl), pA_descales[0], vl);
-                _fsum0 = __riscv_vfmacc_vv_f32m1(_fsum0, _descaleB, _f0, vl);
-                vfloat32m1_t _f1 = __riscv_vfmul_vf_f32m1(__riscv_vfcvt_f_x_v_f32m1(__riscv_vget_v_i32m2_i32m1(_sum1, 0), vl), pA_descales[1], vl);
-                _fsum1 = __riscv_vfmacc_vv_f32m1(_fsum1, _descaleB, _f1, vl);
+                vfloat32m2_t _descaleB = __riscv_vle32_v_f32m2(pB_descales, vl);
+                vfloat32m2_t _f0 = __riscv_vfmul_vf_f32m2(__riscv_vfcvt_f_x_v_f32m2(_sum0, vl), pA_descales[0], vl);
+                _fsum0 = __riscv_vfmacc_vv_f32m2(_fsum0, _descaleB, _f0, vl);
+                vfloat32m2_t _f1 = __riscv_vfmul_vf_f32m2(__riscv_vfcvt_f_x_v_f32m2(_sum1, vl), pA_descales[1], vl);
+                _fsum1 = __riscv_vfmacc_vv_f32m2(_fsum1, _descaleB, _f1, vl);
                 pA_descales += 2;
                 pB_descales += 8;
             }
 
-            __riscv_vsseg2e32_v_f32m1x2(outptr, __riscv_vcreate_v_f32m1x2(_fsum0, _fsum1), vl);
+            __riscv_vsseg2e32_v_f32m2x2(outptr, __riscv_vcreate_v_f32m2x2(_fsum0, _fsum1), vl);
             outptr += 16;
             pB_panel += (size_t)8 * K;
             pB_descales_panel += (size_t)8 * block_count;
@@ -2191,15 +2208,15 @@ static void gemm_transB_packed_tile_wq_int8(const Mat& AT_tile, const Mat& AT_de
         {
             const signed char* pB = pB_panel + (size_t)8 * k;
             const float* pB_descales = pB_descales_panel + (size_t)8 * block_start;
-            const size_t vl = __riscv_vsetvl_e32m1(8);
-            vfloat32m1_t _fsum0;
+            const size_t vl = __riscv_vsetvl_e32m2(8);
+            vfloat32m2_t _fsum0;
             if (k == 0)
             {
-                _fsum0 = __riscv_vfmv_v_f_f32m1(0.f, vl);
+                _fsum0 = __riscv_vfmv_v_f_f32m2(0.f, vl);
             }
             else
             {
-                _fsum0 = __riscv_vle32_v_f32m1(outptr, vl);
+                _fsum0 = __riscv_vle32_v_f32m2(outptr, vl);
             }
 
             const signed char* pA = pAT;
@@ -2250,14 +2267,14 @@ static void gemm_transB_packed_tile_wq_int8(const Mat& AT_tile, const Mat& AT_de
                     pB += 8;
                 }
 
-                vfloat32m1_t _descaleB = __riscv_vle32_v_f32m1(pB_descales, vl);
-                vfloat32m1_t _f0 = __riscv_vfmul_vf_f32m1(__riscv_vfcvt_f_x_v_f32m1(__riscv_vget_v_i32m2_i32m1(_sum0, 0), vl), pA_descales[0], vl);
-                _fsum0 = __riscv_vfmacc_vv_f32m1(_fsum0, _descaleB, _f0, vl);
+                vfloat32m2_t _descaleB = __riscv_vle32_v_f32m2(pB_descales, vl);
+                vfloat32m2_t _f0 = __riscv_vfmul_vf_f32m2(__riscv_vfcvt_f_x_v_f32m2(_sum0, vl), pA_descales[0], vl);
+                _fsum0 = __riscv_vfmacc_vv_f32m2(_fsum0, _descaleB, _f0, vl);
                 pA_descales += 1;
                 pB_descales += 8;
             }
 
-            __riscv_vse32_v_f32m1(outptr, _fsum0, vl);
+            __riscv_vse32_v_f32m2(outptr, _fsum0, vl);
             outptr += 8;
             pB_panel += (size_t)8 * K;
             pB_descales_panel += (size_t)8 * block_count;
@@ -3628,7 +3645,7 @@ static void get_optimal_tile_mnk_wq_int8(int M, int N, int K, int block_size, in
 #if __riscv_vector
     const int packn = csrr_vlenb() / 4;
     // keep the panel width consistent with pack_B_tile_wq_int8
-    const int packn_n = packn >= 8 ? 8 : 4;
+    const int packn_n = (packn >= 8 || NCNN_RVV_GEMM_WQ_INT8_PANEL8) ? 8 : 4;
 #else
     const int packn = 2;
     const int packn_n = 4;

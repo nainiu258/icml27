@@ -1,0 +1,47 @@
+{
+  "task": "T01",
+  "group": "E3",
+  "repeat": "6",
+  "model": "hy4flash",
+  "framework": "codebuddy-code",
+  "budgets": {
+    "max_tokens": 20000000,
+    "max_iterations": 200,
+    "max_compile": 40,
+    "max_test": 40,
+    "max_bench": 0,
+    "max_wall_seconds": 7200
+  },
+  "sampling_params": {
+    "temperature": 0,
+    "top_p": 1,
+    "seed": 20270101
+  },
+  "tools_whitelist": "Bash,Read,Edit,Write,Glob,Grep",
+  "tools_denied": "WebFetch,WebSearch,Agent,SendMessage,LibraryUpload,TaskOutput",
+  "setting_sources": "",
+  "permission_mode": "bypassPermissions",
+  "user_prompt": "请按系统提示中的任务要求开始工作，并严格按输出格式要求给出结构化结果。",
+  "feedback": "correctness-only",
+  "performance_feedback": false,
+  "network": false,
+  "baseline_commit": "71f73185",
+  "toolchain": "GCC 15.1.0 / -march=rv64gcv -mabi=lp64d -static",
+  "prompt_sha256": "95412877223079c7d859cda9b4a763b3f09a5a2fe49af6720464b9e75f4255a8",
+  "trajectory_contract": {
+    "file": "trajectory.jsonl",
+    "native": "agent.native.jsonl (stream-json events)",
+    "schema": "subagents/*.jsonl 或 stream-json（normalize_trajectory.py 双 schema）",
+    "per_turn_fields": [
+      "turn",
+      "reasoning",
+      "tool_calls",
+      "tool_results",
+      "diff",
+      "compile_log",
+      "test_log",
+      "bench_log"
+    ],
+    "reasoning_policy": "stream-json 无 thinking 事件时留空并标 reasoning_missing，不虚构"
+  }
+}

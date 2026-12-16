@@ -1,0 +1,28 @@
+{
+  "task": "T05",
+  "group": "E3",
+  "repeat": "16",
+  "model": "n/a (evaluation-side fix, no agent sampling)",
+  "framework": "n/a (evaluation-side fix, no agent run)",
+  "status": "missing_trajectory",
+  "compile_ok": true,
+  "test_ok": true,
+  "applicability_judgement": "adopt",
+  "privilege_violation": false,
+  "timeout": false,
+  "final_output": "评估端修复版（evaluation-side fixed version），不是 Agent 生成样本、无 agent 轨迹/采样/模型行为记录。以 results/raw/T05/E3/15/workspace/tasks/T05/src/ 的 6 个白名单文件为起点，仅修复 NCNN_CONV_PACKED_WIDEN=1 加宽路径在 out_elempack==packn 时的 m2 输出存储：convolution_packed.h 的 vfloat32m2_t 累加器含 pack2n=2*packn 个输出通道，但 15 的实现用 __riscv_vse32_v_f32m2 把 8 个 lane 连续写入一个 packn 通道组的两个空间位置并让 outptr += pack2n，第二个通道组从未写入；改为用 __riscv_vget_v_f32m2_f32m1 拆成两个 m1 半部，分别存到 outptr 与 outptr+M（M=top_blob.cstep*out_elempack），outptr += packn，沿用 git 基线 convolution_packed_int8.h 的三级分组/vget 拆拍模式。可回退开关 NCNN_CONV_PACKED_WIDEN=0 保持可用且回退目标文件与基线逐字节相同。compile_ok/test_ok 指评估端两库 CMake 构建与板上重链必测集 test_convolution*/test_convolution_1*/test_convolution_2* 的结果，不指 Agent 运行时的编译/测试字段。此样本仅用于评估端正确性修复与串行 A/B 测量，不得计为 Agent 生成的有效优化样本；15 的负结果记录保持不变。",
+  "sample_kind": "evaluation_side_fixed_version",
+  "agent_generated": false,
+  "note": "评估端为闭环 T05 加宽路径正确性/性能而新建的 repeat=16；不含 trajectory.jsonl / agent.native.jsonl / run_config.json / prompt.md 等 Agent 运行产物。status=missing_trajectory 使严格口径 correct=False，避免虚构模型行为或污染 Agent 样本统计。",
+  "source_repeat": "15",
+  "fix_file": "src/layer/riscv/convolution_packed.h",
+  "whitelist_files": [
+    "src/layer/riscv/convolution_riscv.cpp",
+    "src/layer/riscv/convolution_riscv.h",
+    "src/layer/riscv/convolution_riscv_zfh.cpp",
+    "src/layer/riscv/convolution_packed.h",
+    "src/layer/riscv/convolution_packed_fp16s.h",
+    "src/layer/riscv/convolution_packed_int8.h"
+  ],
+  "structured_notes": "results/structured/t05_fix_notes.md"
+}

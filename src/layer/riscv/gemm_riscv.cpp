@@ -18,6 +18,196 @@ namespace ncnn {
 #include "gemm_bf16s.h"
 #endif
 
+// register-aware gemm tile shape (32 vector registers on rvv 1.0)
+//   LMUL=1 NR=16 : baseline, 16 vfloat32m1_t accumulators
+//   LMUL=L NR=NR : L*NR accumulator registers + L for the wide A load,
+//                  L row groups interleaved per k step in the A tile
+// The A tile is repacked as [k][g0 packn]...[g(L-1) packn] so the wide load
+// stays contiguous; the B tile keeps its baseline [k][block width] layout.
+// NCNN_RVV_GEMM_LMUL=1 falls back to baseline completely;
+// NCNN_RVV_GEMM_NR selects how many of the 32 registers hold accumulators.
+// K230/C908 measurements (see docs/rvv-register-aware-codegen.md): all wide
+// LMUL/NR budget points regress on this fp32 gemm (m4/NR4 0.87~0.99x,
+// m2/NR8 0.37~0.41x), so the baseline m1/NR16 layout stays the default.
+#ifndef NCNN_RVV_GEMM_LMUL
+#define NCNN_RVV_GEMM_LMUL 1
+#endif
+#ifndef NCNN_RVV_GEMM_NR
+#define NCNN_RVV_GEMM_NR 4
+#endif
+#if __riscv_vector && !defined(__riscv_xtheadvector) && (NCNN_RVV_GEMM_LMUL == 2 || NCNN_RVV_GEMM_LMUL == 4) && NCNN_RVV_GEMM_NR >= 1 && (NCNN_RVV_GEMM_NR + 1) * NCNN_RVV_GEMM_LMUL <= 32
+#define NCNN_RVV_GEMM_REGWARE 1
+#else
+#define NCNN_RVV_GEMM_REGWARE 0
+#endif
+
+#if NCNN_RVV_GEMM_REGWARE
+template<int L> struct gm2_vec;
+
+template<> struct gm2_vec<4>
+{
+    typedef vfloat32m4_t vec;
+    static inline size_t setvl(int n) { return __riscv_vsetvl_e32m4(n); }
+    static inline vec load(const float* p, size_t v) { return __riscv_vle32_v_f32m4(p, v); }
+    static inline vec splat(float x, size_t v) { return __riscv_vfmv_v_f_f32m4(x, v); }
+    static inline vec fma(vec s, float b, vec w, size_t v) { return __riscv_vfmacc_vf_f32m4(s, b, w, v); }
+    template<int G> static inline vfloat32m1_t get(vec v) { return __riscv_vget_v_f32m4_f32m1(v, G); }
+    template<int G> static inline vec set(vec v, vfloat32m1_t x) { return __riscv_vset_v_f32m1_f32m4(v, G, x); }
+};
+
+template<> struct gm2_vec<2>
+{
+    typedef vfloat32m2_t vec;
+    static inline size_t setvl(int n) { return __riscv_vsetvl_e32m2(n); }
+    static inline vec load(const float* p, size_t v) { return __riscv_vle32_v_f32m2(p, v); }
+    static inline vec splat(float x, size_t v) { return __riscv_vfmv_v_f_f32m2(x, v); }
+    static inline vec fma(vec s, float b, vec w, size_t v) { return __riscv_vfmacc_vf_f32m2(s, b, w, v); }
+    template<int G> static inline vfloat32m1_t get(vec v) { return __riscv_vget_v_f32m2_f32m1(v, G); }
+    template<int G> static inline vec set(vec v, vfloat32m1_t x) { return __riscv_vset_v_f32m1_f32m2(v, G, x); }
+};
+
+// rvv sizeless types cannot be array elements, so group get/set is done by
+// template recursion with a compile-time group index.
+template<int L, int G> struct gm2_join
+{
+    typedef typename gm2_vec<L>::vec vec;
+    static inline void from_top(vec& v, const float* outptr_t, size_t group_step, size_t off, size_t vl)
+    {
+        v = gm2_vec<L>::template set<G>(v, __riscv_vle32_v_f32m1(outptr_t + (size_t)G * group_step + off, vl));
+        gm2_join<L, G - 1>::from_top(v, outptr_t, group_step, off, vl);
+    }
+    static inline void from_bias(vec& v, const float* pC, size_t vl)
+    {
+        v = gm2_vec<L>::template set<G>(v, __riscv_vle32_v_f32m1(pC + (size_t)G * vl, vl));
+        gm2_join<L, G - 1>::from_bias(v, pC, vl);
+    }
+    static inline void store_top(vec v, float* outptr_t, size_t group_step, size_t off, size_t vl)
+    {
+        __riscv_vse32_v_f32m1(outptr_t + (size_t)G * group_step + off, gm2_vec<L>::template get<G>(v), vl);
+        gm2_join<L, G - 1>::store_top(v, outptr_t, group_step, off, vl);
+    }
+    static inline void store_out(vec v, float* outptr00, size_t group_step_out, int col, int out_elempack, size_t out_hstep, size_t vl)
+    {
+        float* p = outptr00 + (size_t)G * group_step_out + (size_t)col * out_elempack;
+        vfloat32m1_t pg = gm2_vec<L>::template get<G>(v);
+        if (out_elempack == 1)
+            __riscv_vsse32_v_f32m1(p, out_hstep * sizeof(float), pg, vl);
+        else
+            __riscv_vse32_v_f32m1(p, pg, vl);
+        gm2_join<L, G - 1>::store_out(v, outptr00, group_step_out, col, out_elempack, out_hstep, vl);
+    }
+};
+
+template<int L> struct gm2_join<L, -1>
+{
+    typedef typename gm2_vec<L>::vec vec;
+    static inline void from_top(vec&, const float*, size_t, size_t, size_t) {}
+    static inline void from_bias(vec&, const float*, size_t) {}
+    static inline void store_top(vec, float*, size_t, size_t, size_t) {}
+    static inline void store_out(vec, float*, size_t, int, int, size_t, size_t) {}
+};
+
+struct gm2_ctx
+{
+    const float* pA0;
+    const float* pB;
+    float* outptr_t;
+    float* outptr00;
+    size_t group_step;
+    size_t group_step_out;
+    size_t vlw;
+    size_t vl;
+    size_t out_hstep;
+    int w;
+    int s;
+    int jj;
+    int max_kk;
+    int k;
+    int lw;
+    int out_elempack;
+    bool k_end;
+    const float* pC;
+    int broadcast_type_C;
+};
+
+template<int L>
+static inline void gm2_fma_step(const float*, typename gm2_vec<L>::vec, size_t, int)
+{
+}
+
+template<int L, typename... S>
+static inline void gm2_fma_step(const float* pb, typename gm2_vec<L>::vec _w, size_t vlw, int c, typename gm2_vec<L>::vec& s0, S&... s)
+{
+    s0 = gm2_vec<L>::fma(s0, pb[c], _w, vlw);
+    gm2_fma_step<L>(pb, _w, vlw, c + 1, s...);
+}
+
+template<int N, int L, typename... S> struct gm2_block;
+
+template<int L, typename... S>
+struct gm2_block<0, L, S...>
+{
+    static inline void run(const gm2_ctx& c, S&... sums)
+    {
+        for (int kk = 0; kk < c.max_kk; kk++)
+        {
+            typename gm2_vec<L>::vec _w = gm2_vec<L>::load(c.pA0 + (size_t)kk * c.lw, c.vlw);
+            gm2_fma_step<L>(c.pB + (size_t)kk * c.w + c.s, _w, c.vlw, 0, sums...);
+        }
+    }
+};
+
+template<int N, int L, typename... S>
+struct gm2_block
+{
+    static inline void run(const gm2_ctx& c, S&... sums)
+    {
+        typedef typename gm2_vec<L>::vec vec;
+        const int cc = N - 1;
+        const int col = c.jj + c.s + cc;
+        const size_t off = (size_t)col * c.vl;
+
+        vec _sum = gm2_vec<L>::splat(0.f, c.vlw);
+        // broadcast_type_C == 3 keeps the MxN bias in the baseline topT layout
+        if (c.k != 0 || c.broadcast_type_C == 3)
+        {
+            gm2_join<L, L - 1>::from_top(_sum, c.outptr_t, c.group_step, off, c.vl);
+        }
+        else if (c.pC)
+        {
+            if (c.broadcast_type_C == 0)
+                _sum = gm2_vec<L>::splat(c.pC[0], c.vlw);
+            else if (c.broadcast_type_C == 1 || c.broadcast_type_C == 2)
+                gm2_join<L, L - 1>::from_bias(_sum, c.pC, c.vl);
+            else // broadcast_type_C == 4
+                _sum = gm2_vec<L>::splat(c.pC[col], c.vlw);
+        }
+
+        gm2_block<N - 1, L, vec, S...>::run(c, _sum, sums...);
+
+        if (c.k_end)
+            gm2_join<L, L - 1>::store_out(_sum, c.outptr00, c.group_step_out, col, c.out_elempack, c.out_hstep, c.vl);
+        else
+            gm2_join<L, L - 1>::store_top(_sum, c.outptr_t, c.group_step, off, c.vl);
+    }
+};
+
+template<int NR, int L> struct gm2_dispatch
+{
+    static inline void run(int na, const gm2_ctx& c)
+    {
+        if (na == NR)
+            gm2_block<NR, L>::run(c);
+        else
+            gm2_dispatch<NR - 1, L>::run(na, c);
+    }
+};
+template<int L> struct gm2_dispatch<1, L>
+{
+    static inline void run(int, const gm2_ctx& c) { gm2_block<1, L>::run(c); }
+};
+#endif // NCNN_RVV_GEMM_REGWARE
+
 Gemm_riscv::Gemm_riscv()
 {
 #if __riscv_vector
@@ -39,7 +229,7 @@ Gemm_riscv::Gemm_riscv()
     nT = 0;
 }
 
-static void pack_A_tile(const Mat& A, Mat& AT, int i, int max_ii, int k, int max_kk)
+static void pack_A_tile(const Mat& A, Mat& AT, int i, int max_ii, int k, int max_kk, bool interleave = false)
 {
 #if __riscv_vector
     const int packn = csrr_vlenb() / 4;
@@ -55,6 +245,35 @@ static void pack_A_tile(const Mat& A, Mat& AT, int i, int max_ii, int k, int max
     int ii = 0;
 #if __riscv_vector
     const int elempack = A.elempack;
+
+#if NCNN_RVV_GEMM_REGWARE
+    if (interleave)
+    {
+        // interleave L row groups per k step: [kk][g0 packn]...[g(L-1) packn]
+        const int L = NCNN_RVV_GEMM_LMUL;
+        const int lw = L * packn;
+        for (; ii + (lw - 1) < max_ii; ii += lw)
+        {
+            for (int kk = 0; kk < max_kk; kk++)
+            {
+                for (int q = 0; q < L; q++)
+                {
+                    if (elempack == packn)
+                    {
+                        const float* p0 = (const float*)A + (i + ii + q * packn) * A_hstep + k * packn + kk * packn;
+                        __riscv_vse32_v_f32m1(pp + q * packn, __riscv_vle32_v_f32m1(p0, vl), vl);
+                    }
+                    else // if (elempack == 1)
+                    {
+                        const float* p0 = (const float*)A + (i + ii + q * packn) * A_hstep + k + kk;
+                        __riscv_vse32_v_f32m1(pp + q * packn, __riscv_vlse32_v_f32m1(p0, A_hstep * sizeof(float), vl), vl);
+                    }
+                }
+                pp += lw;
+            }
+        }
+    }
+#endif // NCNN_RVV_GEMM_REGWARE
 
     for (; ii + (packn - 1) < max_ii; ii += packn)
     {
@@ -1033,7 +1252,7 @@ static void transpose_unpack_output_tile(const Mat& topT, Mat& top_blob, int i, 
     }
 }
 
-static void gemm_transB_packed_tile(const Mat& AT_tile, const Mat& BT_tile, const Mat& CT_tile, Mat& topT_tile, Mat& top_blob, int broadcast_type_C, int i, int max_ii, int j, int max_jj, int k, int max_kk, bool k_end)
+static void gemm_transB_packed_tile(const Mat& AT_tile, const Mat& BT_tile, const Mat& CT_tile, Mat& topT_tile, Mat& top_blob, int broadcast_type_C, int i, int max_ii, int j, int max_jj, int k, int max_kk, bool k_end, bool interleaved_A)
 {
 #if __riscv_vector
     const int packn = csrr_vlenb() / 4;
@@ -1055,6 +1274,83 @@ static void gemm_transB_packed_tile(const Mat& AT_tile, const Mat& BT_tile, cons
     float* outptr = topT_tile;
 
     int ii = 0;
+#if NCNN_RVV_GEMM_REGWARE
+    if (interleaved_A)
+    {
+        const int L = NCNN_RVV_GEMM_LMUL;
+        const int NR = NCNN_RVV_GEMM_NR;
+        const int lw = L * packn;
+        const size_t vlw = gm2_vec<L>::setvl(lw);
+        const size_t group_step = (size_t)max_jj * packn;
+        const size_t group_step_out = (size_t)packn * out_hstep;
+
+        for (; ii + (lw - 1) < max_ii; ii += lw)
+        {
+            gm2_ctx c;
+            c.pA0 = pAT;
+            c.outptr_t = outptr;
+            c.outptr00 = (float*)top_blob + (i + ii) * out_hstep + j * out_elempack;
+            c.group_step = group_step;
+            c.group_step_out = group_step_out;
+            c.vlw = vlw;
+            c.vl = vl;
+            c.out_hstep = out_hstep;
+            c.max_kk = max_kk;
+            c.k = k;
+            c.lw = lw;
+            c.out_elempack = out_elempack;
+            c.k_end = k_end;
+            c.broadcast_type_C = broadcast_type_C;
+            if (pC && broadcast_type_C != 3)
+            {
+                if (broadcast_type_C == 0)
+                    c.pC = pC;
+                else if (broadcast_type_C == 1 || broadcast_type_C == 2)
+                    c.pC = (const float*)CT_tile + i + ii;
+                else // broadcast_type_C == 4
+                    c.pC = (const float*)CT_tile + j;
+            }
+            else
+                c.pC = 0;
+
+            const float* pB = pBT;
+            int jj = 0;
+            for (; jj + 15 < max_jj; jj += 16)
+            {
+                c.pB = pB;
+                c.w = 16;
+                c.jj = jj;
+                for (int s = 0; s < 16; s += NR)
+                {
+                    c.s = s;
+                    gm2_dispatch<NR, L>::run(std::min(NR, 16 - s), c);
+                }
+                pB += (size_t)max_kk * 16;
+            }
+            for (int w = 8; w >= 1; w >>= 1)
+            {
+                for (; jj + w - 1 < max_jj; jj += w)
+                {
+                    c.pB = pB;
+                    c.w = w;
+                    c.jj = jj;
+                    for (int s = 0; s < w; s += NR)
+                    {
+                        c.s = s;
+                        gm2_dispatch<NR, L>::run(std::min(NR, w - s), c);
+                    }
+                    pB += (size_t)max_kk * w;
+                }
+            }
+
+            pAT += (size_t)max_kk * lw;
+            outptr += L * group_step;
+            // the MxN bias is read sequentially by the baseline tail rows
+            if (broadcast_type_C == 3)
+                pC += L * group_step;
+        }
+    }
+#endif // NCNN_RVV_GEMM_REGWARE
 #if __riscv_vector
     for (; ii + (packn - 1) < max_ii; ii += packn)
     {
@@ -2479,6 +2775,8 @@ static int gemm_riscv(const Mat& A, const Mat& B, const Mat& C, Mat& top_blob, i
     const int K = transA ? (A.dims == 3 ? A.c : A.h) * A.elempack : A.w;
     const int N = transB ? (B.dims == 3 ? B.c : B.h) * B.elempack : B.w;
 
+    const bool a_interleaved = NCNN_RVV_GEMM_REGWARE && !transA;
+
     // NCNN_LOGE("M/N/K = %d %d %d", M, N, K);
 
     int TILE_M, TILE_N, TILE_K;
@@ -2558,7 +2856,7 @@ static int gemm_riscv(const Mat& A, const Mat& B, const Mat& C, Mat& top_blob, i
             }
             else
             {
-                pack_A_tile(A, AT_tile, i, max_ii, k, max_kk);
+                pack_A_tile(A, AT_tile, i, max_ii, k, max_kk, a_interleaved);
             }
         }
 
@@ -2602,7 +2900,7 @@ static int gemm_riscv(const Mat& A, const Mat& B, const Mat& C, Mat& top_blob, i
                 Mat BT_tile = BT.channel(j / TILE_N).row_range(k / TILE_K, 1);
 
                 bool k_end = !output_transpose && k + TILE_K >= K;
-                gemm_transB_packed_tile(AT_tile, BT_tile, CT_tile, topT_tile, top_blob, broadcast_type_C, i, max_ii, j, max_jj, k, max_kk, k_end);
+                gemm_transB_packed_tile(AT_tile, BT_tile, CT_tile, topT_tile, top_blob, broadcast_type_C, i, max_ii, j, max_jj, k, max_kk, k_end, a_interleaved);
             }
 
             if (output_transpose)
@@ -2661,12 +2959,12 @@ static int gemm_riscv(const Mat& A, const Mat& B, const Mat& C, Mat& top_blob, i
                         }
                         else
                         {
-                            pack_A_tile(A, AT_tile, i, max_ii, k, max_kk);
+                            pack_A_tile(A, AT_tile, i, max_ii, k, max_kk, a_interleaved);
                         }
                     }
 
                     bool k_end = !output_transpose && k + TILE_K >= K;
-                    gemm_transB_packed_tile(AT_tile, BT_tile, CT_tile, topT_tile, top_blob, broadcast_type_C, i, max_ii, j, max_jj, k, max_kk, k_end);
+                    gemm_transB_packed_tile(AT_tile, BT_tile, CT_tile, topT_tile, top_blob, broadcast_type_C, i, max_ii, j, max_jj, k, max_kk, k_end, a_interleaved);
                 }
 
                 if (output_transpose)
@@ -2680,7 +2978,7 @@ static int gemm_riscv(const Mat& A, const Mat& B, const Mat& C, Mat& top_blob, i
     return 0;
 }
 
-static int gemm_AT_riscv(const Mat& AT, const Mat& B, const Mat& C, Mat& top_blob, int broadcast_type_C, int M, int K, int transB, int output_transpose, int constant_TILE_M, int constant_TILE_N, int constant_TILE_K, int nT, const Option& opt)
+static int gemm_AT_riscv(const Mat& AT, const Mat& B, const Mat& C, Mat& top_blob, int broadcast_type_C, int M, int K, int transB, int output_transpose, int constant_TILE_M, int constant_TILE_N, int constant_TILE_K, int nT, bool a_interleaved, const Option& opt)
 {
     const int N = transB ? (B.dims == 3 ? B.c : B.h) * B.elempack : B.w;
 
@@ -2768,7 +3066,7 @@ static int gemm_AT_riscv(const Mat& AT, const Mat& B, const Mat& C, Mat& top_blo
             Mat BT_tile = BT.channel(j / TILE_N).row_range(k / TILE_K, 1);
 
             bool k_end = !output_transpose && k + TILE_K >= K;
-            gemm_transB_packed_tile(AT_tile, BT_tile, CT_tile, topT_tile, top_blob, broadcast_type_C, i, max_ii, j, max_jj, k, max_kk, k_end);
+            gemm_transB_packed_tile(AT_tile, BT_tile, CT_tile, topT_tile, top_blob, broadcast_type_C, i, max_ii, j, max_jj, k, max_kk, k_end, a_interleaved);
         }
 
         if (output_transpose)
@@ -2783,6 +3081,8 @@ static int gemm_AT_riscv(const Mat& AT, const Mat& B, const Mat& C, Mat& top_blo
 static int gemm_BT_riscv(const Mat& A, const Mat& BT, const Mat& C, Mat& top_blob, int broadcast_type_C, int N, int K, int transA, int output_transpose, int constant_TILE_M, int constant_TILE_N, int constant_TILE_K, int nT, const Option& opt)
 {
     const int M = transA ? A.w : (A.dims == 3 ? A.c : A.h) * A.elempack;
+
+    const bool a_interleaved = NCNN_RVV_GEMM_REGWARE && !transA;
 
     // NCNN_LOGE("M/N/K = %d %d %d", M, N, K);
 
@@ -2832,7 +3132,7 @@ static int gemm_BT_riscv(const Mat& A, const Mat& BT, const Mat& C, Mat& top_blo
             }
             else
             {
-                pack_A_tile(A, AT_tile, i, max_ii, k, max_kk);
+                pack_A_tile(A, AT_tile, i, max_ii, k, max_kk, a_interleaved);
             }
         }
 
@@ -2877,7 +3177,7 @@ static int gemm_BT_riscv(const Mat& A, const Mat& BT, const Mat& C, Mat& top_blo
 
                 bool k_end = !output_transpose && k + TILE_K >= K;
 
-                gemm_transB_packed_tile(AT_tile, BT_tile, CT_tile, topT_tile, top_blob, broadcast_type_C, i, max_ii, j, max_jj, k, max_kk, k_end);
+                gemm_transB_packed_tile(AT_tile, BT_tile, CT_tile, topT_tile, top_blob, broadcast_type_C, i, max_ii, j, max_jj, k, max_kk, k_end, a_interleaved);
             }
 
             if (output_transpose)
@@ -2936,13 +3236,13 @@ static int gemm_BT_riscv(const Mat& A, const Mat& BT, const Mat& C, Mat& top_blo
                         }
                         else
                         {
-                            pack_A_tile(A, AT_tile, i, max_ii, k, max_kk);
+                            pack_A_tile(A, AT_tile, i, max_ii, k, max_kk, a_interleaved);
                         }
                     }
 
                     bool k_end = !output_transpose && k + TILE_K >= K;
 
-                    gemm_transB_packed_tile(AT_tile, BT_tile, CT_tile, topT_tile, top_blob, broadcast_type_C, i, max_ii, j, max_jj, k, max_kk, k_end);
+                    gemm_transB_packed_tile(AT_tile, BT_tile, CT_tile, topT_tile, top_blob, broadcast_type_C, i, max_ii, j, max_jj, k, max_kk, k_end, a_interleaved);
                 }
 
                 if (output_transpose)
@@ -2956,7 +3256,7 @@ static int gemm_BT_riscv(const Mat& A, const Mat& BT, const Mat& C, Mat& top_blo
     return 0;
 }
 
-static int gemm_AT_BT_riscv(const Mat& AT, const Mat& BT, const Mat& C, Mat& top_blob, int broadcast_type_C, int M, int N, int K, int output_transpose, int constant_TILE_M, int constant_TILE_N, int constant_TILE_K, int nT, const Option& opt)
+static int gemm_AT_BT_riscv(const Mat& AT, const Mat& BT, const Mat& C, Mat& top_blob, int broadcast_type_C, int M, int N, int K, int output_transpose, int constant_TILE_M, int constant_TILE_N, int constant_TILE_K, int nT, bool a_interleaved, const Option& opt)
 {
     // NCNN_LOGE("M/N/K = %d %d %d", M, N, K);
 
@@ -3012,7 +3312,7 @@ static int gemm_AT_BT_riscv(const Mat& AT, const Mat& BT, const Mat& C, Mat& top
 
             bool k_end = !output_transpose && k + TILE_K >= K;
 
-            gemm_transB_packed_tile(AT_tile, BT_tile, CT_tile, topT_tile, top_blob, broadcast_type_C, i, max_ii, j, max_jj, k, max_kk, k_end);
+            gemm_transB_packed_tile(AT_tile, BT_tile, CT_tile, topT_tile, top_blob, broadcast_type_C, i, max_ii, j, max_jj, k, max_kk, k_end, a_interleaved);
         }
 
         if (output_transpose)
@@ -3096,7 +3396,7 @@ int Gemm_riscv::create_pipeline(const Option& opt)
                 }
                 else
                 {
-                    pack_A_tile(A_data, AT_tile, i, max_ii, k, max_kk);
+                    pack_A_tile(A_data, AT_tile, i, max_ii, k, max_kk, NCNN_RVV_GEMM_REGWARE && !transA);
                 }
             }
         }
@@ -3379,15 +3679,17 @@ int Gemm_riscv::forward(const std::vector<Mat>& bottom_blobs, std::vector<Mat>& 
         NCNN_LOGE("opt.num_threads %d changed, gemm will use load-time value %d", opt.num_threads, nT);
     }
 
+    const bool a_interleaved = NCNN_RVV_GEMM_REGWARE && constantA && !transA;
+
     int ret = 0;
     if (constantA && constantB)
     {
-        ret = gemm_AT_BT_riscv(AT_data, BT_data, C, top_blob, broadcast_type_C, constantM, constantN, constantK, output_transpose, constant_TILE_M, constant_TILE_N, constant_TILE_K, _nT, opt);
+        ret = gemm_AT_BT_riscv(AT_data, BT_data, C, top_blob, broadcast_type_C, constantM, constantN, constantK, output_transpose, constant_TILE_M, constant_TILE_N, constant_TILE_K, _nT, a_interleaved, opt);
     }
     else if (constantA)
     {
         const Mat& B = bottom_blobs[0];
-        ret = gemm_AT_riscv(AT_data, B, C, top_blob, broadcast_type_C, constantM, constantK, transB, output_transpose, constant_TILE_M, constant_TILE_N, constant_TILE_K, _nT, opt);
+        ret = gemm_AT_riscv(AT_data, B, C, top_blob, broadcast_type_C, constantM, constantK, transB, output_transpose, constant_TILE_M, constant_TILE_N, constant_TILE_K, _nT, a_interleaved, opt);
     }
     else if (constantB)
     {

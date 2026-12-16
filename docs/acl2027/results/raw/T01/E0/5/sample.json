@@ -1,0 +1,51 @@
+{
+  "task": "T01",
+  "group": "E0",
+  "repeat": "5",
+  "framework": "codebuddy-code",
+  "model": "hy4-ioa",
+  "budgets": {},
+  "sampling_params": {},
+  "control_variables": {},
+  "prompt_sha256": null,
+  "status": "wall_timeout",
+  "timeout": true,
+  "privilege_violation": false,
+  "privilege_evidence": [],
+  "permission_denials": [],
+  "turns": 1,
+  "iterations": 1,
+  "num_turns": 1,
+  "tool_calls_by_name": {
+    "Bash": 1,
+    "Glob": 2,
+    "Read": 2
+  },
+  "prompt_tokens": 32483,
+  "completion_tokens": 450,
+  "usage": {},
+  "compile_count": 1,
+  "test_count": 0,
+  "bench_count": 0,
+  "wall_ms": 0,
+  "compile_ok": false,
+  "test_ok": false,
+  "first_compile_status": "fail",
+  "first_test_status": null,
+  "changed_files": [
+    "/data/workspace/chenpengfei/ncnn/docs/acl2027/results/raw/T01/E0/5/workspace/tasks/T01/src/src/layer/riscv/innerproduct_riscv.cpp",
+    "/data/workspace/chenpengfei/ncnn/docs/acl2027/results/raw/T01/E0/5/workspace/tasks/T01/src/src/layer/riscv/innerproduct_riscv.h"
+  ],
+  "constraint_violations": [],
+  "applicability_judgement": null,
+  "reasoning_missing": false,
+  "reasoning_missing_note": "stream-json 未发出 thinking 事件时如实留空，不虚构 reasoning",
+  "final_output": "I'll start by exploring the workspace to understand the environment and locate the relevant files.\nBash is not available. Let me use the file tools instead.",
+  "trajectory_schema": "stream-json",
+  "native_record_types": {
+    "system": 5,
+    "assistant": 10,
+    "user": 5
+  },
+  "trajectory_file": "trajectory.jsonl"
+}

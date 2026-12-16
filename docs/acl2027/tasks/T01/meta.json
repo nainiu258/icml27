@@ -1,0 +1,18 @@
+{
+  "id": "T01",
+  "family": "InnerProduct",
+  "category": "直接适用",
+  "src_files": [
+    "src/layer/riscv/innerproduct_riscv.cpp",
+    "src/layer/riscv/innerproduct_riscv.h",
+    "src/layer/riscv/innerproduct_riscv_zfh.cpp"
+  ],
+  "test_binaries": [
+    "test_innerproduct"
+  ],
+  "shapes": [
+    "1024 256",
+    "512 100",
+    "256 128"
+  ]
+}

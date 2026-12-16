@@ -1,0 +1,69 @@
+# Copyright 2023 Tencent
+# SPDX-License-Identifier: BSD-3-Clause
+
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+from packaging import version
+
+class Model(nn.Module):
+    def __init__(self):
+        super(Model, self).__init__()
+
+    def forward(self, x, y):
+        x = torch.t(x)
+        y = torch.t(y)
+        return x, y
+
+def test():
+    net = Model()
+    net.eval()
+
+    torch.manual_seed(0)
+    x = torch.rand(3)
+    y = torch.rand(5, 9)
+
+    a = net(x, y)
+
+    # export torchscript
+    mod = torch.jit.trace(net, (x, y))
+    mod.save("test_torch_t.pt")
+
+    # torchscript to pnnx
+    import os
+    os.system("../src/pnnx test_torch_t.pt inputshape=[3],[5,9]")
+
+    # pnnx inference
+    import test_torch_t_pnnx
+    b = test_torch_t_pnnx.test_inference()
+
+    for a0, b0 in zip(a, b):
+        if not torch.equal(a0, b0):
+            return False
+
+    if version.parse(torch.__version__) < version.parse('2.11'):
+        return True
+
+    # export exported program
+    ep = torch.export.export(net, (x, y))
+    torch.export.save(ep, "test_torch_t_export.pt2")
+
+    # exported program to pnnx
+    os.system("../src/pnnx test_torch_t_export.pt2 fp16=0")
+
+    # pnnx inference
+    import test_torch_t_export_pnnx
+    b = test_torch_t_export_pnnx.test_inference()
+
+    if len(a) != len(b):
+        return False
+    for a0, b0 in zip(a, b):
+        if a0.shape != b0.shape or a0.dtype != b0.dtype or not torch.equal(a0, b0):
+            return False
+    return True
+
+if __name__ == "__main__":
+    if test():
+        exit(0)
+    else:
+        exit(1)

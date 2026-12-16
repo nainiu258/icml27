@@ -1,0 +1,25 @@
+{
+  "id": "T12",
+  "family": "Depthwise",
+  "category": "不适用",
+  "src_files": [
+    "src/layer/riscv/convolutiondepthwise_riscv.cpp",
+    "src/layer/riscv/convolutiondepthwise_riscv.h",
+    "src/layer/riscv/convolutiondepthwise_riscv_zfh.cpp",
+    "src/layer/riscv/convolutiondepthwise_3x3_packn.h",
+    "src/layer/riscv/convolutiondepthwise_5x5_packn.h",
+    "src/layer/riscv/convolutiondepthwise_3x3_packn_fp16s.h"
+  ],
+  "test_binaries": [
+    "test_convolutiondepthwise",
+    "test_convolutiondepthwise_1"
+  ],
+  "shapes": [
+    "28 28 64 3 1",
+    "56 56 16 3 1",
+    "14 14 128 3 1",
+    "28 28 64 5 1",
+    "28 28 64 3 2",
+    "28 28 64 5 2"
+  ]
+}

@@ -1,0 +1,1 @@
+{"round": 7, "task": "T01", "group": "E2", "repeat": "27", "reason": "512_100: 同轮 baseline 波动 0.1221 > 0.10 判为污染（base=[69.31, 76.077, 67.617], median=69.31）", "fluctuation_threshold": 0.1, "log": "bench_r7.log"}

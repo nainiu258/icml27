@@ -1,0 +1,32 @@
+{
+ "all": {
+  "n": 34,
+  "median": 13.0,
+  "min": 1,
+  "max": 189
+ },
+ "success": {
+  "n": 6,
+  "median": 159.5,
+  "min": 124,
+  "max": 189
+ },
+ "failure": {
+  "n": 2,
+  "median": 153.0,
+  "min": 141,
+  "max": 165
+ },
+ "token_prompt_all": {
+  "n": 34,
+  "median": 585590.0,
+  "min": 21949,
+  "max": 24572887
+ },
+ "reasoning_all": {
+  "n": 34,
+  "median": 9.0,
+  "min": 0,
+  "max": 134
+ }
+}

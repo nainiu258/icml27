@@ -1,0 +1,6 @@
+src/layer/riscv/convolution_riscv.cpp
+src/layer/riscv/convolution_riscv.h
+src/layer/riscv/convolution_riscv_zfh.cpp
+src/layer/riscv/convolution_packed.h
+src/layer/riscv/convolution_packed_fp16s.h
+src/layer/riscv/convolution_packed_int8.h

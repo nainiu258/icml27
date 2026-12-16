@@ -1,0 +1,25 @@
+{
+  "id": "T05",
+  "family": "Convolution (packed)",
+  "category": "需上下文适配",
+  "src_files": [
+    "src/layer/riscv/convolution_riscv.cpp",
+    "src/layer/riscv/convolution_riscv.h",
+    "src/layer/riscv/convolution_riscv_zfh.cpp",
+    "src/layer/riscv/convolution_packed.h",
+    "src/layer/riscv/convolution_packed_fp16s.h",
+    "src/layer/riscv/convolution_packed_int8.h"
+  ],
+  "test_binaries": [
+    "test_convolution",
+    "test_convolution_1",
+    "test_convolution_2"
+  ],
+  "shapes": [
+    "8 8 64 64 3 1 1",
+    "16 16 32 128 3 1 1",
+    "8 8 64 65 3 1 1",
+    "9 7 65 64 5 2 1",
+    "14 14 64 64 3 1 1"
+  ]
+}

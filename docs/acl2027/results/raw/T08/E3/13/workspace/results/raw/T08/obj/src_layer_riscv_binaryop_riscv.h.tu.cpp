@@ -1,0 +1,7 @@
+#include "platform.h"
+#include "mat.h"
+#include "cpu.h"
+#include "layer.h"
+#include "riscv_usability.h"
+#include "riscv_activation.h"
+#include "layer/riscv/binaryop_riscv.h"

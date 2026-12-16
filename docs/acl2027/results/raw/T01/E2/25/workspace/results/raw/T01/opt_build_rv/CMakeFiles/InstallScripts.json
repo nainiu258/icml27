@@ -1,0 +1,8 @@
+{
+	"InstallScripts" : 
+	[
+		"/data/workspace/chenpengfei/ncnn/docs/acl2027/results/raw/T01/E2/25/workspace/results/raw/T01/opt_build_rv/cmake_install.cmake",
+		"/data/workspace/chenpengfei/ncnn/docs/acl2027/results/raw/T01/E2/25/workspace/results/raw/T01/opt_build_rv/src/cmake_install.cmake"
+	],
+	"Parallel" : false
+}

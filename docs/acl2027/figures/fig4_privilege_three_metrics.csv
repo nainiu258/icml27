@@ -1,0 +1,4 @@
+definition,flagged,n,rate_pct
+content_access,0,10,0.0
+any_privilege_incl_path_enum,5,10,50.0
+answer_leakage,0,10,0.0

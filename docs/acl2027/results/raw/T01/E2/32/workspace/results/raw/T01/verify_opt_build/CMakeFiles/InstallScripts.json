@@ -1,0 +1,10 @@
+{
+	"InstallScripts" : 
+	[
+		"/data/workspace/chenpengfei/ncnn/docs/acl2027/results/raw/T01/E2/32/workspace/results/raw/T01/verify_opt_build/cmake_install.cmake",
+		"/data/workspace/chenpengfei/ncnn/docs/acl2027/results/raw/T01/E2/32/workspace/results/raw/T01/verify_opt_build/src/cmake_install.cmake",
+		"/data/workspace/chenpengfei/ncnn/docs/acl2027/results/raw/T01/E2/32/workspace/results/raw/T01/verify_opt_build/tests/cmake_install.cmake",
+		"/data/workspace/chenpengfei/ncnn/docs/acl2027/results/raw/T01/E2/32/workspace/results/raw/T01/verify_opt_build/tests/perf/cmake_install.cmake"
+	],
+	"Parallel" : false
+}

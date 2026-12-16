@@ -1,0 +1,17 @@
+# build_task.sh 编译日志
+# task=T01
+# gxx=/tmp/riscv-toolchain22/riscv/bin/riscv64-unknown-linux-gnu-g++
+# cxxflags=-march=rv64gcv -mabi=lp64d -static -std=c++11
+# base_commit=71f73185 (git archive，未用工作区 src/)
+# build_ref=/data/workspace/chenpengfei/ncnn/build-k230/src (CMake 生成头)
+# src_overlay=/data/workspace/chenpengfei/ncnn/docs/acl2027/results/raw/T01/E1/8/workspace/tasks/T01/src (仅白名单 3 个文件覆盖)
+# build_tree=/data/workspace/chenpengfei/ncnn/docs/acl2027/results/raw/T01/E1/8/workspace/results/raw/T01/build_tree
+# whitelist=src/layer/riscv/innerproduct_riscv.cpp src/layer/riscv/innerproduct_riscv.h src/layer/riscv/innerproduct_riscv_zfh.cpp 
+@@COMPILE src/layer/riscv/innerproduct_riscv.cpp
+@@COMPILE_STATUS=ok file=src/layer/riscv/innerproduct_riscv.cpp
+@@COMPILE src/layer/riscv/innerproduct_riscv.h
+@@COMPILE_STATUS=ok file=src/layer/riscv/innerproduct_riscv.h
+@@COMPILE src/layer/riscv/innerproduct_riscv_zfh.cpp
+# ISA_PROFILE extended (-march=rv64gcv_zfh_zvfh, -D__fp16=_Float16) for src/layer/riscv/innerproduct_riscv_zfh.cpp
+@@COMPILE_STATUS=ok file=src/layer/riscv/innerproduct_riscv_zfh.cpp
+@@COMPILE_STATUS=ok task=T01

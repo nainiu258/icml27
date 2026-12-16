@@ -1,0 +1,25 @@
+{
+  "id": "T09",
+  "family": "Interp",
+  "category": "需上下文适配",
+  "src_files": [
+    "src/layer/riscv/interp_riscv.cpp",
+    "src/layer/riscv/interp_riscv.h",
+    "src/layer/riscv/interp_riscv_zfh.cpp",
+    "src/layer/riscv/interp_bilinear_packn.h",
+    "src/layer/riscv/interp_bicubic_packn.h",
+    "src/layer/riscv/interp_bilinear_packn_fp16s.h"
+  ],
+  "test_binaries": [
+    "test_interp",
+    "test_interp_1"
+  ],
+  "shapes": [
+    "2 64 64 16 128 128 40",
+    "3 64 64 16 128 128 40",
+    "2 32 32 64 64 64 60",
+    "3 32 32 64 64 64 60",
+    "2 128 128 16 64 64 40",
+    "3 28 28 32 56 56 80"
+  ]
+}

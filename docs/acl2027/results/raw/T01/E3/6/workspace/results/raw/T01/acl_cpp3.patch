@@ -1,0 +1,145 @@
+--- a/tasks/T01/src/src/layer/riscv/innerproduct_riscv.cpp
++++ b/tasks/T01/src/src/layer/riscv/innerproduct_riscv.cpp
+@@ -93,3 +93,34 @@
+             }
+         }
+     }
++#if NCNN_INNERPRODUCT_RISCV_WIDE_PATH
++        if (out_elempack == packn)
++        {
++            // src = packn-inch-outch/packn, dst = (4*packn)-inch-outch/(4*packn)
++            // Interleave four adjacent packn-output groups for each input
++            // element so a single contiguous load fills one m4 accumulator.
++            const int wide_groups = 4;
++            const int ngroups = num_output / packn;
++            const int wide_blocks = ngroups / wide_groups;
++
++            if (wide_blocks > 0)
++            {
++                weight_data_tm_wide.create(num_input * packn * wide_groups, wide_blocks, (size_t)4u, 1u);
++
++                float* g = weight_data_tm_wide;
++                for (int b = 0; b < wide_blocks; b++)
++                {
++                    for (int i = 0; i < num_input; i++)
++                    {
++                        for (int t = 0; t < wide_groups; t++)
++                        {
++                            const float* s = weight_data_tm.row(b * wide_groups + t) + i * packn;
++                            for (int j = 0; j < packn; j++)
++                            {
++                                *g++ = s[j];
++                            }
++                        }
++                    }
++                }
++            }
++        }
++#endif // NCNN_INNERPRODUCT_RISCV_WIDE_PATH
+ #endif // __riscv_vector
+ 
+     if (out_elempack == 1)
+@@ -234,8 +234,45 @@
+             if (elempack == 1 && num_output_elempack == packn)
+             {
+                 const size_t vl = __riscv_vsetvl_e32m1(packn);
+ 
+                 float* outptr = top_blob.row(j);
+ 
+-                for (int p = 0; p < num_output / num_output_elempack; p++)
++                int p_start = 0;
++#if NCNN_INNERPRODUCT_RISCV_WIDE_PATH
++                if (activation_type != 4 && activation_type != 5 && !weight_data_tm_wide.empty())
++                {
++                    const int wide_groups = 4;
++                    const int wide_blocks = (num_output / num_output_elempack) / wide_groups;
++                    const size_t vl_wide = __riscv_vsetvl_e32m4(packn * wide_groups);
++
++                    for (int pp = 0; pp < wide_blocks; pp++)
++                    {
++                        const float* kptr = weight_data_tm_wide.row(pp);
++                        const float* m = bottom_blob.row(j);
++
++                        vfloat32m4_t _sum = __riscv_vfmv_v_f_f32m4(0.f, vl_wide);
++
++                        if (bias_term)
++                        {
++                            _sum = __riscv_vle32_v_f32m4((const float*)bias_data + pp * packn * wide_groups, vl_wide);
++                        }
++
++                        int n = num_input;
++                        while (n > 0)
++                        {
++                            vfloat32m4_t _w = __riscv_vle32_v_f32m4(kptr, vl_wide);
++                            _sum = __riscv_vfmacc_vf_f32m4(_sum, *m, _w, vl_wide);
++
++                            m += 1;
++                            kptr += packn * wide_groups;
++                            n -= 1;
++                        }
++
++                        _sum = activation_ps(_sum, activation_type, activation_params, vl_wide);
++
++                        __riscv_vse32_v_f32m4(outptr + pp * packn * wide_groups, _sum, vl_wide);
++                    }
++
++                    p_start = wide_blocks * wide_groups;
++                    outptr += p_start * packn;
++                }
++#endif
++
++                for (int p = p_start; p < num_output / num_output_elempack; p++)
+                 {
+                     const float* kptr = weight_data_tm.row(p);
+@@ -368,6 +368,44 @@
+     if (out_elempack == packn)
+     {
+-        #pragma omp parallel for num_threads(opt.num_threads)
+-        for (int p = 0; p < num_output / out_elempack; p++)
++        int out_group_start = 0;
++#if NCNN_INNERPRODUCT_RISCV_WIDE_PATH
++        if (activation_type != 4 && activation_type != 5 && !weight_data_tm_wide.empty())
++        {
++            const int wide_groups = 4;
++            const int wide_blocks = (num_output / out_elempack) / wide_groups;
++            const size_t vl_wide = __riscv_vsetvl_e32m4(packn * wide_groups);
++
++            #pragma omp parallel for num_threads(opt.num_threads)
++            for (int pp = 0; pp < wide_blocks; pp++)
++            {
++                vfloat32m4_t _sum = __riscv_vfmv_v_f_f32m4(0.f, vl_wide);
++
++                if (bias_term)
++                {
++                    _sum = __riscv_vle32_v_f32m4((const float*)bias_data + pp * packn * wide_groups, vl_wide);
++                }
++
++                const float* kptr = weight_data_tm_wide.row(pp);
++
++                const float* sptr = bottom_blob_flattened;
++
++                int n = num_input;
++                while (n > 0)
++                {
++                    vfloat32m4_t _w = __riscv_vle32_v_f32m4(kptr, vl_wide);
++                    _sum = __riscv_vfmacc_vf_f32m4(_sum, *sptr, _w, vl_wide);
++
++                    sptr += 1;
++                    kptr += packn * wide_groups;
++                    n -= 1;
++                }
++
++                _sum = activation_ps(_sum, activation_type, activation_params, vl_wide);
++
++                float* outptr = top_blob;
++                __riscv_vse32_v_f32m4(outptr + pp * packn * wide_groups, _sum, vl_wide);
++            }
++
++            out_group_start = wide_blocks * wide_groups;
++        }
++#endif
++
++        #pragma omp parallel for num_threads(opt.num_threads)
++        for (int p = out_group_start; p < num_output / out_elempack; p++)
+         {
+             const size_t vl = __riscv_vsetvl_e32m1(packn);

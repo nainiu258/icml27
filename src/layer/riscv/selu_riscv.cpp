@@ -11,6 +11,13 @@
 #include "cpu.h"
 #include "riscv_usability.h"
 
+// register-aware (LMUL, NR) trade for fp32 activation kernels, keeping the
+// data budget at 8 registers: 8 = (L=8,NR=1) baseline, 4 = (L=4,NR=2),
+// 2 = (L=2,NR=4).  1 = baseline fallback.
+#ifndef NCNN_RVV_EL2_F32_LMUL
+#define NCNN_RVV_EL2_F32_LMUL 4
+#endif
+
 namespace ncnn {
 
 #if NCNN_BF16
@@ -64,6 +71,48 @@ int SELU_riscv::forward_inplace(Mat& bottom_top_blob, const Option& opt) const
         float* ptr = bottom_top_blob.channel(q);
 #if __riscv_vector
         int n = size;
+#if __riscv_vector && !defined(__riscv_xtheadvector) && NCNN_RVV_EL2_F32_LMUL == 4
+        // (L=4, NR=2): 2 interleaved chains over consecutive chunks
+#define EL2_SELU_CHAIN(i, M, B)                                                               \
+        vfloat32m##M##_t _p##i = __riscv_vle32_v_f32m##M(ptr + vl * i, vl);                  \
+        vbool##B##_t _lower##i = __riscv_vmflt_vf_f32m##M##_b##B(_p##i, 0.f, vl);                  \
+        vfloat32m##M##_t _nps##i = exp_ps(_p##i, vl);                                        \
+        _nps##i = __riscv_vfsub_vf_f32m##M(_nps##i, 1.f, vl);                                 \
+        _nps##i = __riscv_vfmul_vf_f32m##M(_nps##i, alphaxlambda, vl);                        \
+        _p##i = __riscv_vfmul_vf_f32m##M(_p##i, lambda, vl);                                 \
+        _p##i = __riscv_vmerge_vvm_f32m##M(_p##i, _nps##i, _lower##i, vl);                   \
+        __riscv_vse32_v_f32m##M(ptr + vl * i, _p##i, vl);
+        while (n >= 32)
+        {
+            size_t vl = __riscv_vsetvl_e32m4(n / 2);
+            EL2_SELU_CHAIN(0, 4, 8)
+            EL2_SELU_CHAIN(1, 4, 8)
+            ptr += vl * 2;
+            n -= vl * 2;
+        }
+#undef EL2_SELU_CHAIN
+#elif __riscv_vector && !defined(__riscv_xtheadvector) && NCNN_RVV_EL2_F32_LMUL == 2
+#define EL2_SELU_CHAIN(i, M, B)                                                               \
+        vfloat32m##M##_t _p##i = __riscv_vle32_v_f32m##M(ptr + vl * i, vl);                  \
+        vbool##B##_t _lower##i = __riscv_vmflt_vf_f32m##M##_b##B(_p##i, 0.f, vl);                  \
+        vfloat32m##M##_t _nps##i = exp_ps(_p##i, vl);                                        \
+        _nps##i = __riscv_vfsub_vf_f32m##M(_nps##i, 1.f, vl);                                 \
+        _nps##i = __riscv_vfmul_vf_f32m##M(_nps##i, alphaxlambda, vl);                        \
+        _p##i = __riscv_vfmul_vf_f32m##M(_p##i, lambda, vl);                                 \
+        _p##i = __riscv_vmerge_vvm_f32m##M(_p##i, _nps##i, _lower##i, vl);                   \
+        __riscv_vse32_v_f32m##M(ptr + vl * i, _p##i, vl);
+        while (n >= 32)
+        {
+            size_t vl = __riscv_vsetvl_e32m2(n / 4);
+            EL2_SELU_CHAIN(0, 2, 16)
+            EL2_SELU_CHAIN(1, 2, 16)
+            EL2_SELU_CHAIN(2, 2, 16)
+            EL2_SELU_CHAIN(3, 2, 16)
+            ptr += vl * 4;
+            n -= vl * 4;
+        }
+#undef EL2_SELU_CHAIN
+#endif
         while (n > 0)
         {
             size_t vl = __riscv_vsetvl_e32m8(n);

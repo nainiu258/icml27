@@ -1,6 +1,8 @@
 // Copyright 2026 Tencent
 // SPDX-License-Identifier: BSD-3-Clause
 
+#include "regaware_bf16s.h"
+
 #if NCNN_RUNTIME_CPU && NCNN_ZVFBFMIN && __riscv_vector && !__riscv_zvfbfmin
 void batchnorm_bf16s_zvfbfmin(Mat& bottom_top_blob, const Mat& a_data, const Mat& b_data, const Option& opt);
 #endif
@@ -40,6 +42,21 @@ static void batchnorm_bf16s(Mat& bottom_top_blob, const Mat& a_data, const Mat& 
         if (dims == 1)
         {
             int n = size * elempack;
+#if NCNN_RVV_BF16S_M8 && NCNN_RVV_BF16S_M8_MATH
+            while (n > 0)
+            {
+                size_t vl = __riscv_vsetvl_e16m4(n);
+                vfloat32m8_t _p = bfloat2float_rvv(__riscv_vle16_v_u16m4(ptr, vl), vl);
+                vfloat32m8_t _a = __riscv_vle32_v_f32m8(ptr_a, vl);
+                vfloat32m8_t _b = __riscv_vle32_v_f32m8(ptr_b, vl);
+                _p = __riscv_vfmadd_vv_f32m8(_p, _b, _a, vl);
+                __riscv_vse16_v_u16m4(ptr, float2bfloat_rvv(_p, vl), vl);
+                ptr += vl;
+                ptr_a += vl;
+                ptr_b += vl;
+                n -= vl;
+            }
+#else
             while (n > 0)
             {
                 size_t vl = __riscv_vsetvl_e16m2(n);
@@ -53,12 +70,28 @@ static void batchnorm_bf16s(Mat& bottom_top_blob, const Mat& a_data, const Mat& 
                 ptr_b += vl;
                 n -= vl;
             }
+#endif // NCNN_RVV_BF16S_M8
         }
         else if (elempack == 1)
         {
             const float b = ptr_b[0];
+#if NCNN_RVV_BF16S_M8 && NCNN_RVV_BF16S_M8_MATH
+            vfloat32m8_t _a = __riscv_vfmv_v_f_f32m8(ptr_a[0], __riscv_vsetvlmax_e32m8());
+#else
             vfloat32m4_t _a = __riscv_vfmv_v_f_f32m4(ptr_a[0], __riscv_vsetvlmax_e32m4());
+#endif
             int n = size;
+#if NCNN_RVV_BF16S_M8 && NCNN_RVV_BF16S_M8_MATH
+            while (n > 0)
+            {
+                size_t vl = __riscv_vsetvl_e16m4(n);
+                vfloat32m8_t _p = bfloat2float_rvv(__riscv_vle16_v_u16m4(ptr, vl), vl);
+                _p = __riscv_vfmadd_vf_f32m8(_p, b, _a, vl);
+                __riscv_vse16_v_u16m4(ptr, float2bfloat_rvv(_p, vl), vl);
+                ptr += vl;
+                n -= vl;
+            }
+#else
             while (n > 0)
             {
                 size_t vl = __riscv_vsetvl_e16m2(n);
@@ -68,6 +101,7 @@ static void batchnorm_bf16s(Mat& bottom_top_blob, const Mat& a_data, const Mat& 
                 ptr += vl;
                 n -= vl;
             }
+#endif // NCNN_RVV_BF16S_M8
         }
         else
         {

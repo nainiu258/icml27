@@ -1,0 +1,25 @@
+{
+  "id": "T11",
+  "family": "Elementwise (SELU/ReLU/…)",
+  "category": "混合",
+  "src_files": [
+    "src/layer/riscv/selu_riscv.cpp",
+    "src/layer/riscv/relu_riscv.cpp",
+    "src/layer/riscv/gelu_riscv.cpp",
+    "src/layer/riscv/erf_riscv.cpp",
+    "src/layer/riscv/selu_bf16s.h",
+    "src/layer/riscv/relu_bf16s.h"
+  ],
+  "test_binaries": [
+    "test_selu",
+    "test_relu",
+    "test_gelu",
+    "test_erf"
+  ],
+  "shapes": [
+    "Erf 16384 200 0 1",
+    "GELU 16384 200 1 1",
+    "GELU 16384 200 0 1",
+    "Exp f32 16384 30 0 1"
+  ]
+}

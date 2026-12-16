@@ -1,0 +1,19 @@
+{
+  "id": "T14",
+  "family": "Crop",
+  "category": "不适用",
+  "src_files": [
+    "src/layer/riscv/crop_riscv.cpp",
+    "src/layer/riscv/crop_riscv.h"
+  ],
+  "test_binaries": [
+    "test_crop",
+    "test_crop_1",
+    "test_crop_2"
+  ],
+  "shapes": [
+    "crop 64 64 16 300 0",
+    "crop 64 64 16 300 1",
+    "crop 32 32 32 300 0"
+  ]
+}

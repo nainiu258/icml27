@@ -208,16 +208,41 @@ static void resize_bicubic_image_packn_fp16s(const Mat& src, Mat& dst, float* al
         float* rows3p = rows3;
         __fp16* Dp = dst.row<__fp16>(dy);
 
-        for (int dx = 0; dx < w; dx++)
+        int dx = 0;
+#if IT2_VRF_WIDE
+        const size_t vlw = IT2_VRF_VL((size_t)packn * IT2_VRF_N);
+        for (; dx + IT2_VRF_N <= w; dx += IT2_VRF_N)
         {
-            vfloat32m2_t _rows0 = __riscv_vle32_v_f32m2(rows0p, vl);
-            vfloat32m2_t _rows1 = __riscv_vle32_v_f32m2(rows1p, vl);
-            vfloat32m2_t _rows2 = __riscv_vle32_v_f32m2(rows2p, vl);
-            vfloat32m2_t _rows3 = __riscv_vle32_v_f32m2(rows3p, vl);
+            IT2_VRF_T _rows0 = IT2_VRF_LE(rows0p, vlw);
+            IT2_VRF_T _Dp = IT2_VRF_MUL(_rows0, b0, vlw);
+            IT2_VRF_T _rows1 = IT2_VRF_LE(rows1p, vlw);
+            _Dp = IT2_VRF_MACC(_Dp, b1, _rows1, vlw);
+            IT2_VRF_T _rows2 = IT2_VRF_LE(rows2p, vlw);
+            _Dp = IT2_VRF_MACC(_Dp, b2, _rows2, vlw);
+            IT2_VRF_T _rows3 = IT2_VRF_LE(rows3p, vlw);
+            _Dp = IT2_VRF_MACC(_Dp, b3, _rows3, vlw);
 
-            vfloat32m2_t _Dp = __riscv_vfmacc_vf_f32m2(__riscv_vfmacc_vf_f32m2(__riscv_vfmacc_vf_f32m2(__riscv_vfmul_vf_f32m2(_rows0, b0, vl), b1, _rows1, vl), b2, _rows2, vl), b3, _rows3, vl);
+            IT2_VRF_SE(Dp, _Dp, vlw);
 
-            __riscv_vse16_v_f16m1(Dp, __riscv_vfncvt_f_f_w_f16m1(_Dp, vl), vl);
+            Dp += packn * IT2_VRF_N;
+            rows0p += packn * IT2_VRF_N;
+            rows1p += packn * IT2_VRF_N;
+            rows2p += packn * IT2_VRF_N;
+            rows3p += packn * IT2_VRF_N;
+        }
+#endif
+
+        const size_t vl1 = __riscv_vsetvl_e16m1(packn);
+        for (; dx < w; dx++)
+        {
+            vfloat32m2_t _rows0 = __riscv_vle32_v_f32m2(rows0p, vl1);
+            vfloat32m2_t _rows1 = __riscv_vle32_v_f32m2(rows1p, vl1);
+            vfloat32m2_t _rows2 = __riscv_vle32_v_f32m2(rows2p, vl1);
+            vfloat32m2_t _rows3 = __riscv_vle32_v_f32m2(rows3p, vl1);
+
+            vfloat32m2_t _Dp = __riscv_vfmacc_vf_f32m2(__riscv_vfmacc_vf_f32m2(__riscv_vfmacc_vf_f32m2(__riscv_vfmul_vf_f32m2(_rows0, b0, vl1), b1, _rows1, vl1), b2, _rows2, vl1), b3, _rows3, vl1);
+
+            __riscv_vse16_v_f16m1(Dp, __riscv_vfncvt_f_f_w_f16m1(_Dp, vl1), vl1);
 
             Dp += packn;
             rows0p += packn;
@@ -437,16 +462,41 @@ static void resize_bicubic_image_packn_fp16sa(const Mat& src, Mat& dst, __fp16* 
         __fp16* rows3p = rows3;
         __fp16* Dp = dst.row<__fp16>(dy);
 
-        for (int dx = 0; dx < w; dx++)
+        int dx = 0;
+#if IT2_VRA_WIDE
+        const size_t vlw = IT2_VRA_VL((size_t)packn * IT2_VRA_N);
+        for (; dx + IT2_VRA_N <= w; dx += IT2_VRA_N)
         {
-            vfloat16m1_t _rows0 = __riscv_vle16_v_f16m1(rows0p, vl);
-            vfloat16m1_t _rows1 = __riscv_vle16_v_f16m1(rows1p, vl);
-            vfloat16m1_t _rows2 = __riscv_vle16_v_f16m1(rows2p, vl);
-            vfloat16m1_t _rows3 = __riscv_vle16_v_f16m1(rows3p, vl);
+            IT2_VRA_T _rows0 = IT2_VRA_LE(rows0p, vlw);
+            IT2_VRA_T _Dp = IT2_VRA_MUL(_rows0, b0, vlw);
+            IT2_VRA_T _rows1 = IT2_VRA_LE(rows1p, vlw);
+            _Dp = IT2_VRA_MACC(_Dp, b1, _rows1, vlw);
+            IT2_VRA_T _rows2 = IT2_VRA_LE(rows2p, vlw);
+            _Dp = IT2_VRA_MACC(_Dp, b2, _rows2, vlw);
+            IT2_VRA_T _rows3 = IT2_VRA_LE(rows3p, vlw);
+            _Dp = IT2_VRA_MACC(_Dp, b3, _rows3, vlw);
 
-            vfloat16m1_t _Dp = __riscv_vfmacc_vf_f16m1(__riscv_vfmacc_vf_f16m1(__riscv_vfmacc_vf_f16m1(__riscv_vfmul_vf_f16m1(_rows0, b0, vl), b1, _rows1, vl), b2, _rows2, vl), b3, _rows3, vl);
+            IT2_VRA_SE(Dp, _Dp, vlw);
 
-            __riscv_vse16_v_f16m1(Dp, _Dp, vl);
+            Dp += packn * IT2_VRA_N;
+            rows0p += packn * IT2_VRA_N;
+            rows1p += packn * IT2_VRA_N;
+            rows2p += packn * IT2_VRA_N;
+            rows3p += packn * IT2_VRA_N;
+        }
+#endif
+
+        const size_t vl1 = __riscv_vsetvl_e16m1(packn);
+        for (; dx < w; dx++)
+        {
+            vfloat16m1_t _rows0 = __riscv_vle16_v_f16m1(rows0p, vl1);
+            vfloat16m1_t _rows1 = __riscv_vle16_v_f16m1(rows1p, vl1);
+            vfloat16m1_t _rows2 = __riscv_vle16_v_f16m1(rows2p, vl1);
+            vfloat16m1_t _rows3 = __riscv_vle16_v_f16m1(rows3p, vl1);
+
+            vfloat16m1_t _Dp = __riscv_vfmacc_vf_f16m1(__riscv_vfmacc_vf_f16m1(__riscv_vfmacc_vf_f16m1(__riscv_vfmul_vf_f16m1(_rows0, b0, vl1), b1, _rows1, vl1), b2, _rows2, vl1), b3, _rows3, vl1);
+
+            __riscv_vse16_v_f16m1(Dp, _Dp, vl1);
 
             Dp += packn;
             rows0p += packn;

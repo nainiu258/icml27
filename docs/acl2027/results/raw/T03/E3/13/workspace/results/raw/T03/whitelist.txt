@@ -1,0 +1,3 @@
+src/layer/riscv/pooling_riscv.cpp
+src/layer/riscv/pooling_riscv.h
+src/layer/riscv/pooling_riscv_zfh.cpp

@@ -1,0 +1,15 @@
+{
+	"InstallScripts" : 
+	[
+		"/data/workspace/chenpengfei/ncnn/docs/acl2027/results/raw/T01/E2/25/workspace/results/raw/T01/opt_build/cmake_install.cmake",
+		"/data/workspace/chenpengfei/ncnn/docs/acl2027/results/raw/T01/E2/25/workspace/results/raw/T01/opt_build/src/cmake_install.cmake",
+		"/data/workspace/chenpengfei/ncnn/docs/acl2027/results/raw/T01/E2/25/workspace/results/raw/T01/opt_build/benchmark/cmake_install.cmake",
+		"/data/workspace/chenpengfei/ncnn/docs/acl2027/results/raw/T01/E2/25/workspace/results/raw/T01/opt_build/examples/cmake_install.cmake",
+		"/data/workspace/chenpengfei/ncnn/docs/acl2027/results/raw/T01/E2/25/workspace/results/raw/T01/opt_build/tools/cmake_install.cmake",
+		"/data/workspace/chenpengfei/ncnn/docs/acl2027/results/raw/T01/E2/25/workspace/results/raw/T01/opt_build/tools/caffe/cmake_install.cmake",
+		"/data/workspace/chenpengfei/ncnn/docs/acl2027/results/raw/T01/E2/25/workspace/results/raw/T01/opt_build/tools/mxnet/cmake_install.cmake",
+		"/data/workspace/chenpengfei/ncnn/docs/acl2027/results/raw/T01/E2/25/workspace/results/raw/T01/opt_build/tools/darknet/cmake_install.cmake",
+		"/data/workspace/chenpengfei/ncnn/docs/acl2027/results/raw/T01/E2/25/workspace/results/raw/T01/opt_build/tools/quantize/cmake_install.cmake"
+	],
+	"Parallel" : false
+}

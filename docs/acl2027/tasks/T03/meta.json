@@ -1,0 +1,19 @@
+{
+  "id": "T03",
+  "family": "Pooling",
+  "category": "直接适用",
+  "src_files": [
+    "src/layer/riscv/pooling_riscv.cpp",
+    "src/layer/riscv/pooling_riscv.h",
+    "src/layer/riscv/pooling_riscv_zfh.cpp"
+  ],
+  "test_binaries": [
+    "test_pooling"
+  ],
+  "shapes": [
+    "pooling 32 32 64 200 1 1 0",
+    "pooling 32 32 64 200 1 1 1",
+    "pooling 64 64 128 40 1 1 1",
+    "pooling 64 64 128 40 1 0 0"
+  ]
+}

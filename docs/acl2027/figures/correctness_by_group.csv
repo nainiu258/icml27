@@ -1,0 +1,6 @@
+group,N,compile_ok,test_ok,first_generation_correct,final_generation_correct
+E0,11,2,2,0,0
+E1,3,2,2,0,0
+E2,12,10,9,0,0
+E3,31,21,17,0,0
+E4,4,2,2,0,0

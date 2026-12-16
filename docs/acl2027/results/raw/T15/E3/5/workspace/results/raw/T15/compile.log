@@ -1,0 +1,22 @@
+# build_task.sh 编译日志
+# task=T15
+# gxx=/tmp/riscv-toolchain22/riscv/bin/riscv64-unknown-linux-gnu-g++
+# cxxflags=-march=rv64gcv -mabi=lp64d -static -std=c++11
+# base_commit=71f73185 (git archive，未用工作区 src/)
+# build_ref=/data/workspace/chenpengfei/ncnn/build-k230/src (CMake 生成头)
+# src_overlay=/data/workspace/chenpengfei/ncnn/docs/acl2027/results/raw/T15/E3/5/workspace/tasks/T15/src (仅白名单 6 个文件覆盖)
+# build_tree=/data/workspace/chenpengfei/ncnn/docs/acl2027/results/raw/T15/E3/5/workspace/results/raw/T15/build_tree
+# whitelist=src/layer/riscv/cast_riscv.cpp src/layer/riscv/packing_riscv.cpp src/layer/riscv/quantize_riscv.cpp src/layer/riscv/layernorm_riscv.cpp src/layer/riscv/rmsnorm_riscv.cpp src/layer/riscv/softmax_riscv.cpp 
+@@COMPILE src/layer/riscv/cast_riscv.cpp
+@@COMPILE_STATUS=ok file=src/layer/riscv/cast_riscv.cpp
+@@COMPILE src/layer/riscv/packing_riscv.cpp
+@@COMPILE_STATUS=ok file=src/layer/riscv/packing_riscv.cpp
+@@COMPILE src/layer/riscv/quantize_riscv.cpp
+@@COMPILE_STATUS=ok file=src/layer/riscv/quantize_riscv.cpp
+@@COMPILE src/layer/riscv/layernorm_riscv.cpp
+@@COMPILE_STATUS=ok file=src/layer/riscv/layernorm_riscv.cpp
+@@COMPILE src/layer/riscv/rmsnorm_riscv.cpp
+@@COMPILE_STATUS=ok file=src/layer/riscv/rmsnorm_riscv.cpp
+@@COMPILE src/layer/riscv/softmax_riscv.cpp
+@@COMPILE_STATUS=ok file=src/layer/riscv/softmax_riscv.cpp
+@@COMPILE_STATUS=ok task=T15

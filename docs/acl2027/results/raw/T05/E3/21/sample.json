@@ -1,0 +1,30 @@
+{
+  "task": "T05",
+  "group": "E3",
+  "repeat": "21",
+  "model": "n/a (evaluation-side oracle-point implementation, no agent sampling)",
+  "framework": "n/a (evaluation-side oracle-point implementation, no agent run)",
+  "status": "missing_trajectory",
+  "compile_ok": true,
+  "test_ok": true,
+  "applicability_judgement": "adopt",
+  "privilege_violation": false,
+  "timeout": false,
+  "final_output": "评估端实现版（evaluation-side oracle-point implementation），不是 Agent 生成样本、无 agent 轨迹/采样/模型行为记录。以 results/raw/T05/E3/16/workspace/tasks/T05/src/ 的 6 个白名单文件（16 的修复版）为起点，仅将 NCNN_CONV_PACKED_WIDEN=1 加宽路径从 m2/NR1 提升到 oracle 可行预算点 m4/NR4：4 个 f32m4 累加器组（NR=4），每组 pack4n=4*packn=16 个输出通道，一次 f32m4 权重操作数（R_op=4），预算 L*NR+R_op=4*4+4=20<=32；权重按 [k][g0..g3 packn] 交错为 outpack=64 连续通道块，供单个标量输入广播驱动 4 个累加器；沿用 16 的 vget 拆拍（m4 拆 4 个 m1 分别存到 outptr+g*M，M=top_blob.cstep*out_elempack）与 out_elempack==1 的 vsse32 路径，避免 15 的输出存储错位。可回退开关 NCNN_CONV_PACKED_WIDEN=0 保持可用且回退目标文件与基线逐字节相同。compile_ok/test_ok 指评估端两库 CMake 构建与板上重链必测集 test_convolution*/test_convolution_1*/test_convolution_2* 的结果，不指 Agent 运行时的编译/测试字段。此样本仅用于评估端 oracle 可行点的正确性/性能实证，不得计为 Agent 生成的有效优化样本；15/16 的原始记录保持不变。",
+  "sample_kind": "evaluation_side_oracle_point_implementation",
+  "agent_generated": false,
+  "note": "评估端为结论性回答 T05 能否达到 speedup_upper=2.46 而新建的 repeat=21；不含 trajectory.jsonl / agent.native.jsonl / run_config.json / prompt.md 等 Agent 运行产物。status=missing_trajectory 使严格口径 correct=False，避免虚构模型行为或污染 Agent 样本统计。性能数值一律来自 run_bench_serial.sh T05 E3 21 的实板串行交替测量。",
+  "source_repeat": "16",
+  "implementation_point": "m4/NR4 + interleaved weights",
+  "budget_check": "L*NR + R_op = 4*4 + 4 = 20 <= 32",
+  "fix_file": "src/layer/riscv/convolution_packed.h",
+  "whitelist_files": [
+    "src/layer/riscv/convolution_riscv.cpp",
+    "src/layer/riscv/convolution_riscv.h",
+    "src/layer/riscv/convolution_riscv_zfh.cpp",
+    "src/layer/riscv/convolution_packed.h",
+    "src/layer/riscv/convolution_packed_fp16s.h",
+    "src/layer/riscv/convolution_packed_int8.h"
+  ],
+  "structured_notes": "results/structured/t05_oracle_notes.md"
+}

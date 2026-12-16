@@ -1,0 +1,27 @@
+[1/5] Building CXX object src/CMakeFiles/ncnn.dir/layer.cpp.o
+[2/5] Building CXX object src/CMakeFiles/ncnn.dir/layer/riscv/innerproduct_riscv_zfh.cpp.o
+/data/workspace/chenpengfei/ncnn/docs/acl2027/results/raw/T01/E2/32/workspace/results/raw/T01/verify_opt_tree/src/layer/riscv/innerproduct_riscv_zfh.cpp:88: warning: ignoring '#pragma omp parallel' [-Wunknown-pragmas]
+   88 |         #pragma omp parallel for num_threads(opt.num_threads)
+/data/workspace/chenpengfei/ncnn/docs/acl2027/results/raw/T01/E2/32/workspace/results/raw/T01/verify_opt_tree/src/layer/riscv/innerproduct_riscv_zfh.cpp:271: warning: ignoring '#pragma omp parallel' [-Wunknown-pragmas]
+  271 |         #pragma omp parallel for num_threads(opt.num_threads)
+/data/workspace/chenpengfei/ncnn/docs/acl2027/results/raw/T01/E2/32/workspace/results/raw/T01/verify_opt_tree/src/layer/riscv/innerproduct_riscv_zfh.cpp:309: warning: ignoring '#pragma omp parallel' [-Wunknown-pragmas]
+  309 |         #pragma omp parallel for num_threads(opt.num_threads)
+/data/workspace/chenpengfei/ncnn/docs/acl2027/results/raw/T01/E2/32/workspace/results/raw/T01/verify_opt_tree/src/layer/riscv/innerproduct_riscv_zfh.cpp:370: warning: ignoring '#pragma omp parallel' [-Wunknown-pragmas]
+  370 |         #pragma omp parallel for num_threads(opt.num_threads)
+/data/workspace/chenpengfei/ncnn/docs/acl2027/results/raw/T01/E2/32/workspace/results/raw/T01/verify_opt_tree/src/layer/riscv/innerproduct_riscv_zfh.cpp:553: warning: ignoring '#pragma omp parallel' [-Wunknown-pragmas]
+  553 |         #pragma omp parallel for num_threads(opt.num_threads)
+/data/workspace/chenpengfei/ncnn/docs/acl2027/results/raw/T01/E2/32/workspace/results/raw/T01/verify_opt_tree/src/layer/riscv/innerproduct_riscv_zfh.cpp:591: warning: ignoring '#pragma omp parallel' [-Wunknown-pragmas]
+  591 |         #pragma omp parallel for num_threads(opt.num_threads)
+[3/5] Building CXX object src/CMakeFiles/ncnn.dir/layer/riscv/innerproduct_riscv.cpp.o
+/data/workspace/chenpengfei/ncnn/docs/acl2027/results/raw/T01/E2/32/workspace/results/raw/T01/verify_opt_tree/src/layer/riscv/innerproduct_riscv.cpp:197: warning: ignoring '#pragma omp parallel' [-Wunknown-pragmas]
+  197 |         #pragma omp parallel for num_threads(opt.num_threads)
+/data/workspace/chenpengfei/ncnn/docs/acl2027/results/raw/T01/E2/32/workspace/results/raw/T01/verify_opt_tree/src/layer/riscv/innerproduct_riscv.cpp:483: warning: ignoring '#pragma omp parallel' [-Wunknown-pragmas]
+  483 |         #pragma omp parallel for num_threads(opt.num_threads)
+/data/workspace/chenpengfei/ncnn/docs/acl2027/results/raw/T01/E2/32/workspace/results/raw/T01/verify_opt_tree/src/layer/riscv/innerproduct_riscv.cpp:544: warning: ignoring '#pragma omp parallel' [-Wunknown-pragmas]
+  544 |         #pragma omp parallel for num_threads(opt.num_threads)
+/data/workspace/chenpengfei/ncnn/docs/acl2027/results/raw/T01/E2/32/workspace/results/raw/T01/verify_opt_tree/src/layer/riscv/innerproduct_riscv.cpp:617: warning: ignoring '#pragma omp parallel' [-Wunknown-pragmas]
+  617 |         #pragma omp parallel for num_threads(opt.num_threads)
+/data/workspace/chenpengfei/ncnn/docs/acl2027/results/raw/T01/E2/32/workspace/results/raw/T01/verify_opt_tree/src/layer/riscv/innerproduct_riscv.cpp:705: warning: ignoring '#pragma omp parallel' [-Wunknown-pragmas]
+  705 |         #pragma omp parallel for num_threads(opt.num_threads)
+[4/5] Linking CXX static library src/libncnn.a
+[5/5] Linking CXX executable tests/test_innerproduct

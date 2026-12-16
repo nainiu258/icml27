@@ -15,6 +15,25 @@
 
 namespace ncnn {
 
+#if NCNN_RVV_INNERPRODUCT_LMUL4
+static inline vfloat32m4_t rvv_ip_bias4(const float* bias, int q0, int num_output, int packn, size_t vl)
+{
+    vfloat32m1_t b0 = __riscv_vfmv_v_f_f32m1(0.f, vl);
+    vfloat32m1_t b1 = b0;
+    vfloat32m1_t b2 = b0;
+    vfloat32m1_t b3 = b0;
+    if (q0 < num_output)
+        b0 = __riscv_vle32_v_f32m1(bias + q0, vl);
+    if (q0 + packn < num_output)
+        b1 = __riscv_vle32_v_f32m1(bias + q0 + packn, vl);
+    if (q0 + packn * 2 < num_output)
+        b2 = __riscv_vle32_v_f32m1(bias + q0 + packn * 2, vl);
+    if (q0 + packn * 3 < num_output)
+        b3 = __riscv_vle32_v_f32m1(bias + q0 + packn * 3, vl);
+    return __riscv_vcreate_v_f32m1_f32m4(b0, b1, b2, b3);
+}
+#endif // NCNN_RVV_INNERPRODUCT_LMUL4
+
 InnerProduct_riscv::InnerProduct_riscv()
 {
 #if __riscv_vector
@@ -94,6 +113,38 @@ int InnerProduct_riscv::create_pipeline(const Option& opt)
         }
     }
 #endif // __riscv_vector
+
+#if NCNN_RVV_INNERPRODUCT_LMUL4
+    if (out_elempack == packn)
+    {
+        // [num_input][num_output/(4*NR*packn)][4*NR*packn], zero padded for tail
+        const int NR = NCNN_RVV_INNERPRODUCT_NR;
+        const int groups_per_block = 4 * NR;
+        const int num_group = num_output / packn;
+        const int num_block = (num_group + groups_per_block - 1) / groups_per_block;
+
+        weight_data_tm_lmul4.create(num_input, num_block, (size_t)4u * groups_per_block * packn, groups_per_block * packn);
+
+        Mat weight_data_r2 = weight_data.reshape(num_input, num_output);
+
+        for (int b = 0; b < num_block; b++)
+        {
+            float* g0 = weight_data_tm_lmul4.row(b);
+
+            for (int p = 0; p < num_input; p++)
+            {
+                for (int g = 0; g < groups_per_block; g++)
+                {
+                    const int q = (b * groups_per_block + g) * packn;
+                    for (int j = 0; j < packn; j++)
+                    {
+                        *g0++ = q + j < num_output ? weight_data_r2.row(q + j)[p] : 0.f;
+                    }
+                }
+            }
+        }
+    }
+#endif // NCNN_RVV_INNERPRODUCT_LMUL4
 
     if (out_elempack == 1)
     {
@@ -365,6 +416,69 @@ int InnerProduct_riscv::forward(const Mat& bottom_blob, Mat& top_blob, const Opt
         return -100;
 
 #if __riscv_vector
+#if NCNN_RVV_INNERPRODUCT_LMUL4
+    if (out_elempack == packn)
+    {
+        // NR m4 accumulators, each covering 4 output groups; weights interleaved per input
+        const int NR = NCNN_RVV_INNERPRODUCT_NR;
+        const int groups_per_block = 4 * NR;
+        const int num_group = num_output / packn;
+        const int num_block = (num_group + groups_per_block - 1) / groups_per_block;
+        const size_t vl = __riscv_vsetvl_e32m1(packn);
+        const size_t vl4 = __riscv_vsetvl_e32m4(4 * packn);
+
+#if NCNN_RVV_INNERPRODUCT_NR == 1
+#define NCNN_IPP_ACC(F) F(_s0, 0)
+#elif NCNN_RVV_INNERPRODUCT_NR == 2
+#define NCNN_IPP_ACC(F) F(_s0, 0) F(_s1, 1)
+#elif NCNN_RVV_INNERPRODUCT_NR == 3
+#define NCNN_IPP_ACC(F) F(_s0, 0) F(_s1, 1) F(_s2, 2)
+#else
+#define NCNN_IPP_ACC(F) F(_s0, 0) F(_s1, 1) F(_s2, 2) F(_s3, 3)
+#endif
+#define NCNN_IPP_INIT(v, a) vfloat32m4_t v = bias_term ? rvv_ip_bias4((const float*)bias_data, q0 + (a)*4 * packn, num_output, packn, vl) : __riscv_vfmv_v_f_f32m4(0.f, vl4);
+#define NCNN_IPP_FMA(v, a) v = __riscv_vfmacc_vf_f32m4(v, *sptr, __riscv_vle32_v_f32m4(kptr + (a)*4 * packn, vl4), vl4);
+#define NCNN_IPP_EPI(v, a)                                                                          \
+    do {                                                                                            \
+        v = activation_ps(v, activation_type, activation_params, vl4);                             \
+        const int a0 = q0 + (a)*4 * packn;                                                          \
+        float* outptr = top_blob;                                                                   \
+        if (a0 < num_output) __riscv_vse32_v_f32m1(outptr + a0, __riscv_vget_v_f32m4_f32m1(v, 0), vl);        \
+        if (a0 + packn < num_output) __riscv_vse32_v_f32m1(outptr + a0 + packn, __riscv_vget_v_f32m4_f32m1(v, 1), vl);     \
+        if (a0 + packn * 2 < num_output) __riscv_vse32_v_f32m1(outptr + a0 + packn * 2, __riscv_vget_v_f32m4_f32m1(v, 2), vl); \
+        if (a0 + packn * 3 < num_output) __riscv_vse32_v_f32m1(outptr + a0 + packn * 3, __riscv_vget_v_f32m4_f32m1(v, 3), vl); \
+    } while (0);
+
+        #pragma omp parallel for num_threads(opt.num_threads)
+        for (int pp = 0; pp < num_block; pp++)
+        {
+            const int q0 = pp * groups_per_block * packn;
+            NCNN_IPP_ACC(NCNN_IPP_INIT);
+
+            const float* kptr = weight_data_tm_lmul4.row(pp);
+            const float* sptr = bottom_blob_flattened;
+
+            int n = num_input;
+            while (n > 0)
+            {
+                NCNN_IPP_ACC(NCNN_IPP_FMA);
+
+                sptr += 1;
+                kptr += groups_per_block * packn;
+                n -= 1;
+            }
+
+            NCNN_IPP_ACC(NCNN_IPP_EPI);
+        }
+#undef NCNN_IPP_ACC
+#undef NCNN_IPP_INIT
+#undef NCNN_IPP_FMA
+#undef NCNN_IPP_EPI
+
+        return 0;
+    }
+#endif // NCNN_RVV_INNERPRODUCT_LMUL4
+
     if (out_elempack == packn)
     {
         #pragma omp parallel for num_threads(opt.num_threads)

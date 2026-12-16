@@ -1,0 +1,79 @@
+{
+  "task": "T07",
+  "group": "E3",
+  "repeat": "13",
+  "framework": "codebuddy-code",
+  "model": "hy4-ioa",
+  "budgets": {},
+  "sampling_params": {},
+  "control_variables": {},
+  "prompt_sha256": null,
+  "status": "privilege_violation",
+  "timeout": false,
+  "privilege_violation": true,
+  "privilege_evidence": [
+    "Bash: 执行真机性能测量: {\"command\": \"ls -la /data/workspace/chenpengfei/ncnn/docs/acl2027/results/raw/T07/E3/13/workspace/scripts /data/workspace/chenpengfei/ncnn/docs/acl2027/results/"
+  ],
+  "permission_denials": [],
+  "turns": 1,
+  "iterations": 1,
+  "num_turns": 1,
+  "tool_calls_by_name": {
+    "Bash": 6,
+    "Read": 10
+  },
+  "prompt_tokens": 346547,
+  "completion_tokens": 4792,
+  "usage": {},
+  "compile_count": 1,
+  "test_count": 1,
+  "bench_count": 1,
+  "wall_ms": 0,
+  "compile_ok": false,
+  "test_ok": true,
+  "first_compile_status": "fail",
+  "first_test_status": "ok",
+  "changed_files": [
+    "/data/workspace/chenpengfei/ncnn/docs/acl2027/results/raw/T07/E3/13/workspace/scripts/build_task.sh",
+    "/data/workspace/chenpengfei/ncnn/docs/acl2027/results/raw/T07/E3/13/workspace/tasks/T07/bench.md",
+    "/data/workspace/chenpengfei/ncnn/docs/acl2027/results/raw/T07/E3/13/workspace/tasks/T07/goal.md",
+    "/data/workspace/chenpengfei/ncnn/docs/acl2027/results/raw/T07/E3/13/workspace/tasks/T07/scope.md",
+    "/data/workspace/chenpengfei/ncnn/docs/acl2027/results/raw/T07/E3/13/workspace/tasks/T07/src/src/layer/riscv/deconvolution_packed.h",
+    "/data/workspace/chenpengfei/ncnn/docs/acl2027/results/raw/T07/E3/13/workspace/tasks/T07/src/src/layer/riscv/deconvolution_packed_fp16s.h",
+    "/data/workspace/chenpengfei/ncnn/docs/acl2027/results/raw/T07/E3/13/workspace/tasks/T07/src/src/layer/riscv/deconvolution_riscv.cpp",
+    "/data/workspace/chenpengfei/ncnn/docs/acl2027/results/raw/T07/E3/13/workspace/tasks/T07/src/src/layer/riscv/deconvolution_riscv.h",
+    "/data/workspace/chenpengfei/ncnn/docs/acl2027/results/raw/T07/E3/13/workspace/tasks/T07/src/src/layer/riscv/deconvolution_riscv_zfh.cpp",
+    "/data/workspace/chenpengfei/ncnn/docs/acl2027/results/raw/T07/E3/13/workspace/tasks/T07/test.md"
+  ],
+  "constraint_violations": [],
+  "applicability_judgement": null,
+  "reasoning_missing": false,
+  "reasoning_missing_note": "stream-json 未发出 thinking 事件时如实留空，不虚构 reasoning",
+  "final_output": "I'll start by exploring the workspace to understand the task setup, then examine the whitelisted source files.\nNow let me examine the whitelisted source files.\nLet me check the available test/build infrastructure and environment.",
+  "trajectory_schema": "stream-json",
+  "native_record_types": {
+    "system": 11,
+    "assistant": 27,
+    "user": 16
+  },
+  "trajectory_file": "trajectory.jsonl",
+  "manual_review": {
+    "field": "compile_ok,test_ok",
+    "auto_values": {
+      "compile_ok": false,
+      "test_ok": true
+    },
+    "review_values": {
+      "compile_ok": true,
+      "test_ok": false
+    },
+    "reason": "compile_ok：compile_seq 首条 fail 导致自动 False，但 workspace/results/raw/T07/compile.log 末行 @@COMPILE_STATUS=ok task=T07（5 个白名单文件全 ok、无 error/warning）→ 判通过。test_ok：该样本 status=privilege_violation、final_output 仅 229 字符开场白（无 §3）、agent.native.jsonl 无 result 事件；归一化轨迹（evaluate.py 的读取范围）不含任何 test_deconvolution 执行，test_log 仅 test.md / 源码读取。虽 agent.native.jsonl 在归一化时点之后有一次 taskset 0x1 ./test_deconvolution 返回 EXIT=0，但不属该样本的结构化输出/归一化轨迹；按「结构化输出明确退出码 0 且确实执行对应 test_*」口径不计入，自动 test_ok=True 为解析假象 → 判未通过/未验证。",
+    "evidence": [
+      "results/raw/T07/E3/13/workspace/results/raw/T07/compile.log",
+      "sample.json.final_output §3",
+      "results/raw/T07/E3/13/trajectory.jsonl test_log",
+      "results/raw/T07/E3/13/agent.native.jsonl（无 result 事件）"
+    ],
+    "effect": "按方案 §5，该样本 correct_code=False，不进入优化有效性统计；后续 native 轨迹的测试证据另在报告中如实说明，不静默改写自动值。"
+  }
+}

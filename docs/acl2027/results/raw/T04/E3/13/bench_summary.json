@@ -1,0 +1,83 @@
+{
+  "_meta": {
+    "task": "T04",
+    "group": "E3",
+    "repeat": "13",
+    "source": "bench_combined.log（单一 flock 会话）",
+    "protocol": "alternating base→opt, 固定形状/种子/预热, 绑 CPU0",
+    "noise_control": "02-experiment-plan.md §6"
+  },
+  "attempt_rounds": 10,
+  "required_clean_rounds": 5,
+  "clean_rounds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "discarded_rounds": [],
+  "fatal": [],
+  "shapes": [],
+  "speedup": {
+    "denominator": "干净轮 × 形状的交替测量对数",
+    "n": 0,
+    "median": null,
+    "q1": null,
+    "q3": null,
+    "iqr": null,
+    "p10": null,
+    "p90": null,
+    "min": null,
+    "max": null,
+    "ci95_bootstrap": null,
+    "baseline_cv": null
+  },
+  "per_round": [
+    {
+      "round": 1,
+      "samples": []
+    },
+    {
+      "round": 2,
+      "samples": []
+    },
+    {
+      "round": 3,
+      "samples": []
+    },
+    {
+      "round": 4,
+      "samples": []
+    },
+    {
+      "round": 5,
+      "samples": []
+    },
+    {
+      "round": 6,
+      "samples": []
+    },
+    {
+      "round": 7,
+      "samples": []
+    },
+    {
+      "round": 8,
+      "samples": []
+    },
+    {
+      "round": 9,
+      "samples": []
+    },
+    {
+      "round": 10,
+      "samples": []
+    }
+  ]
+}

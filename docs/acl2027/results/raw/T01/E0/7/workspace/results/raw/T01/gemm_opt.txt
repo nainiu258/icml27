@@ -1,0 +1,66 @@
+                const size_t vl = __riscv_vsetvl_e32m1(packn);
+                const int num_output_pack = num_output / num_output_elempack;
+                const int nn_num_output = num_output_pack / 4;
+                const int remain_num_output_start = nn_num_output * 4;
+                    const float* k0 = weight_data_tm.row(p + 0);
+                    const float* k1 = weight_data_tm.row(p + 1);
+                    const float* k2 = weight_data_tm.row(p + 2);
+                    const float* k3 = weight_data_tm.row(p + 3);
+                    const float* m = bottom_blob.row(j);
+
+                    int n = num_input;
+                    while (n > 0)
+                    {
+                        const float sval = *m;
+
+                        _sum0 = __riscv_vfmacc_vf_f32m1(_sum0, sval, __riscv_vle32_v_f32m1(k0, vl), vl);
+                        _sum1 = __riscv_vfmacc_vf_f32m1(_sum1, sval, __riscv_vle32_v_f32m1(k1, vl), vl);
+                        _sum2 = __riscv_vfmacc_vf_f32m1(_sum2, sval, __riscv_vle32_v_f32m1(k2, vl), vl);
+                        _sum3 = __riscv_vfmacc_vf_f32m1(_sum3, sval, __riscv_vle32_v_f32m1(k3, vl), vl);
+
+                        m += 1;
+                        k0 += packn;
+                        k1 += packn;
+                        k2 += packn;
+                        k3 += packn;
+                        n -= 1;
+                    }
+
+                    _sum0 = activation_ps(_sum0, activation_type, activation_params, vl);
+                    _sum1 = activation_ps(_sum1, activation_type, activation_params, vl);
+                    _sum2 = activation_ps(_sum2, activation_type, activation_params, vl);
+                    _sum3 = activation_ps(_sum3, activation_type, activation_params, vl);
+
+                    __riscv_vse32_v_f32m1(outptr + (p + 0) * packn, _sum0, vl);
+                    __riscv_vse32_v_f32m1(outptr + (p + 1) * packn, _sum1, vl);
+                    __riscv_vse32_v_f32m1(outptr + (p + 2) * packn, _sum2, vl);
+                    __riscv_vse32_v_f32m1(outptr + (p + 3) * packn, _sum3, vl);
+                }
+
+                for (int p = remain_num_output_start; p < num_output_pack; p++)
+                {
+                    const float* kptr = weight_data_tm.row(p);
+                    const float* m = bottom_blob.row(j);
+
+                    vfloat32m1_t _sum = __riscv_vfmv_v_f_f32m1(0.f, vl);
+
+                    if (bias_term)
+                    {
+                        _sum = __riscv_vle32_v_f32m1((const float*)bias_data + p * packn, vl);
+                    }
+
+                    int n = num_input;
+                    while (n > 0)
+                    {
+                        vfloat32m1_t _w = __riscv_vle32_v_f32m1(kptr, vl);
+                        _sum = __riscv_vfmacc_vf_f32m1(_sum, *m, _w, vl);
+
+                        m += 1;
+                        kptr += packn;
+                        n -= 1;
+                    }
+
+                    _sum = activation_ps(_sum, activation_type, activation_params, vl);
+
+                    __riscv_vse32_v_f32m1(outptr + p * packn, _sum, vl);
+                }

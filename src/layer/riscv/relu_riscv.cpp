@@ -10,6 +10,13 @@
 #include "cpu.h"
 #include "riscv_usability.h"
 
+// register-aware (LMUL, NR) trade for fp32 elementwise kernels: LMUL=8 uses
+// 8 registers per chain, so NR=3 chains (24 registers + mask/temporaries)
+// stay inside the 32-vector-register budget.  1 = baseline (NR=1).
+#ifndef NCNN_RVV_EL2_F32_NR
+#define NCNN_RVV_EL2_F32_NR 3
+#endif
+
 namespace ncnn {
 
 #if NCNN_BF16
@@ -66,6 +73,28 @@ int ReLU_riscv::forward_inplace(Mat& bottom_top_blob, const Option& opt) const
         {
 #if __riscv_vector
             int n = size;
+#if __riscv_vector && !defined(__riscv_xtheadvector) && NCNN_RVV_EL2_F32_NR >= 2
+            // (L=8, NR=N): N interleaved chains over consecutive chunks
+#define EL2_RELU_CHAIN(i)                                                    \
+            vfloat32m8_t _p##i = __riscv_vle32_v_f32m8(ptr + vl * i, vl);   \
+            _p##i = __riscv_vfmax_vf_f32m8(_p##i, 0.f, vl);                 \
+            __riscv_vse32_v_f32m8(ptr + vl * i, _p##i, vl);
+            while (n >= 32 * NCNN_RVV_EL2_F32_NR)
+            {
+                size_t vl = __riscv_vsetvl_e32m8(n / NCNN_RVV_EL2_F32_NR);
+                EL2_RELU_CHAIN(0)
+                EL2_RELU_CHAIN(1)
+#if NCNN_RVV_EL2_F32_NR >= 3
+                EL2_RELU_CHAIN(2)
+#endif
+#if NCNN_RVV_EL2_F32_NR >= 4
+                EL2_RELU_CHAIN(3)
+#endif
+                ptr += vl * NCNN_RVV_EL2_F32_NR;
+                n -= vl * NCNN_RVV_EL2_F32_NR;
+            }
+#undef EL2_RELU_CHAIN
+#endif
             while (n > 0)
             {
                 size_t vl = __riscv_vsetvl_e32m8(n);

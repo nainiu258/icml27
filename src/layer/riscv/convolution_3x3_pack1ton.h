@@ -1,6 +1,425 @@
 // Copyright 2021 Tencent
 // SPDX-License-Identifier: BSD-3-Clause
 
+
+// register-aware pack1ton convolution: trade (LMUL, NR) under the 32-vreg budget
+//   L * NR + L <= 32   (NR accumulators of LMUL L, L vregs for the wide weight operand)
+// weights are repacked per k step (q, kernel tap) into the interleaved layout
+//   [pg][k][g0 packn][g1 packn]...[g(L-1) packn]
+// so one contiguous wide weight load feeds all NR spatial-column accumulators.
+// NCNN_RVV_PACK1TON_LMUL = 1 falls back to the original m1 path.
+#ifndef NCNN_RVV_PACK1TON_LMUL
+#define NCNN_RVV_PACK1TON_LMUL 2
+#endif
+#ifndef NCNN_RVV_PACK1TON_NR
+#define NCNN_RVV_PACK1TON_NR 14
+#endif
+#if __riscv_vector && !defined(__riscv_xtheadvector) && (NCNN_RVV_PACK1TON_LMUL == 2 || NCNN_RVV_PACK1TON_LMUL == 4) && NCNN_RVV_PACK1TON_NR >= 1 && (NCNN_RVV_PACK1TON_LMUL * (NCNN_RVV_PACK1TON_NR + 1)) <= 32
+#define NCNN_RVV_PACK1TON_RA 1
+#else
+#define NCNN_RVV_PACK1TON_RA 0
+#endif
+
+#if NCNN_RVV_PACK1TON_RA
+#if NCNN_RVV_PACK1TON_LMUL == 2
+#define NCNN_P1T_WT vfloat32m2_t
+#define NCNN_P1T_VSETW(n) __riscv_vsetvl_e32m2(n)
+#define NCNN_P1T_VLEW(p, v) __riscv_vle32_v_f32m2(p, v)
+#define NCNN_P1T_FMAW(a, s, w, v) __riscv_vfmacc_vf_f32m2(a, s, w, v)
+#define NCNN_P1T_JOIN(a, b, c, d) __riscv_vcreate_v_f32m1_f32m2(a, b)
+#define NCNN_P1T_GET(v, i) __riscv_vget_v_f32m2_f32m1(v, i)
+#define NCNN_P1T_VLE1(p, v) __riscv_vle32_v_f32m1(p, v)
+#define NCNN_P1T_VSE1(p, x, v) __riscv_vse32_v_f32m1(p, x, v)
+#define NCNN_P1T_FMA1(a, s, k, v) __riscv_vfmacc_vf_f32m1(a, s, k, v)
+#endif
+#if NCNN_RVV_PACK1TON_LMUL == 4
+#define NCNN_P1T_WT vfloat32m4_t
+#define NCNN_P1T_VSETW(n) __riscv_vsetvl_e32m4(n)
+#define NCNN_P1T_VLEW(p, v) __riscv_vle32_v_f32m4(p, v)
+#define NCNN_P1T_FMAW(a, s, w, v) __riscv_vfmacc_vf_f32m4(a, s, w, v)
+#define NCNN_P1T_JOIN(a, b, c, d) __riscv_vcreate_v_f32m1_f32m4(a, b, c, d)
+#define NCNN_P1T_GET(v, i) __riscv_vget_v_f32m4_f32m1(v, i)
+#define NCNN_P1T_VLE1(p, v) __riscv_vle32_v_f32m1(p, v)
+#define NCNN_P1T_VSE1(p, x, v) __riscv_vse32_v_f32m1(p, x, v)
+#define NCNN_P1T_FMA1(a, s, k, v) __riscv_vfmacc_vf_f32m1(a, s, k, v)
+#endif
+#if NCNN_RVV_PACK1TON_NR == 1
+#define NCNN_P1T_ACC(F) F(_s0, 0)
+#elif NCNN_RVV_PACK1TON_NR == 2
+#define NCNN_P1T_ACC(F) F(_s0, 0) F(_s1, 1)
+#elif NCNN_RVV_PACK1TON_NR == 3
+#define NCNN_P1T_ACC(F) F(_s0, 0) F(_s1, 1) F(_s2, 2)
+#elif NCNN_RVV_PACK1TON_NR == 4
+#define NCNN_P1T_ACC(F) F(_s0, 0) F(_s1, 1) F(_s2, 2) F(_s3, 3)
+#elif NCNN_RVV_PACK1TON_NR == 5
+#define NCNN_P1T_ACC(F) F(_s0, 0) F(_s1, 1) F(_s2, 2) F(_s3, 3) F(_s4, 4)
+#elif NCNN_RVV_PACK1TON_NR == 6
+#define NCNN_P1T_ACC(F) F(_s0, 0) F(_s1, 1) F(_s2, 2) F(_s3, 3) F(_s4, 4) F(_s5, 5)
+#elif NCNN_RVV_PACK1TON_NR == 7
+#define NCNN_P1T_ACC(F) F(_s0, 0) F(_s1, 1) F(_s2, 2) F(_s3, 3) F(_s4, 4) F(_s5, 5) F(_s6, 6)
+#elif NCNN_RVV_PACK1TON_NR == 8
+#define NCNN_P1T_ACC(F) F(_s0, 0) F(_s1, 1) F(_s2, 2) F(_s3, 3) F(_s4, 4) F(_s5, 5) F(_s6, 6) F(_s7, 7)
+#elif NCNN_RVV_PACK1TON_NR == 9
+#define NCNN_P1T_ACC(F) F(_s0, 0) F(_s1, 1) F(_s2, 2) F(_s3, 3) F(_s4, 4) F(_s5, 5) F(_s6, 6) F(_s7, 7) F(_s8, 8)
+#elif NCNN_RVV_PACK1TON_NR == 10
+#define NCNN_P1T_ACC(F) F(_s0, 0) F(_s1, 1) F(_s2, 2) F(_s3, 3) F(_s4, 4) F(_s5, 5) F(_s6, 6) F(_s7, 7) F(_s8, 8) F(_s9, 9)
+#elif NCNN_RVV_PACK1TON_NR == 11
+#define NCNN_P1T_ACC(F) F(_s0, 0) F(_s1, 1) F(_s2, 2) F(_s3, 3) F(_s4, 4) F(_s5, 5) F(_s6, 6) F(_s7, 7) F(_s8, 8) F(_s9, 9) F(_s10, 10)
+#elif NCNN_RVV_PACK1TON_NR == 12
+#define NCNN_P1T_ACC(F) F(_s0, 0) F(_s1, 1) F(_s2, 2) F(_s3, 3) F(_s4, 4) F(_s5, 5) F(_s6, 6) F(_s7, 7) F(_s8, 8) F(_s9, 9) F(_s10, 10) F(_s11, 11)
+#elif NCNN_RVV_PACK1TON_NR == 13
+#define NCNN_P1T_ACC(F) F(_s0, 0) F(_s1, 1) F(_s2, 2) F(_s3, 3) F(_s4, 4) F(_s5, 5) F(_s6, 6) F(_s7, 7) F(_s8, 8) F(_s9, 9) F(_s10, 10) F(_s11, 11) F(_s12, 12)
+#elif NCNN_RVV_PACK1TON_NR == 14
+#define NCNN_P1T_ACC(F) F(_s0, 0) F(_s1, 1) F(_s2, 2) F(_s3, 3) F(_s4, 4) F(_s5, 5) F(_s6, 6) F(_s7, 7) F(_s8, 8) F(_s9, 9) F(_s10, 10) F(_s11, 11) F(_s12, 12) F(_s13, 13)
+#endif
+#define NCNN_P1T_DECL(acc, n) NCNN_P1T_WT acc;
+#define NCNN_P1T_FMA(acc, n) acc = NCNN_P1T_FMAW(acc, rr[kr][stride * (n) + kc], _w, vlw);
+#if NCNN_RVV_PACK1TON_LMUL == 2
+#define NCNN_P1T_LOAD(acc, n) acc = NCNN_P1T_JOIN(NCNN_P1T_VLE1(outp0 + (size_t)(n) * packn, vl), NCNN_P1T_VLE1(outp1 + (size_t)(n) * packn, vl), 0, 0);
+#define NCNN_P1T_STORE(acc, n) NCNN_P1T_VSE1(outp0 + (size_t)(n) * packn, NCNN_P1T_GET(acc, 0), vl); NCNN_P1T_VSE1(outp1 + (size_t)(n) * packn, NCNN_P1T_GET(acc, 1), vl);
+#else
+#define NCNN_P1T_LOAD(acc, n) acc = NCNN_P1T_JOIN(NCNN_P1T_VLE1(outp0 + (size_t)(n) * packn, vl), NCNN_P1T_VLE1(outp1 + (size_t)(n) * packn, vl), NCNN_P1T_VLE1(outp2 + (size_t)(n) * packn, vl), NCNN_P1T_VLE1(outp3 + (size_t)(n) * packn, vl));
+#define NCNN_P1T_STORE(acc, n) NCNN_P1T_VSE1(outp0 + (size_t)(n) * packn, NCNN_P1T_GET(acc, 0), vl); NCNN_P1T_VSE1(outp1 + (size_t)(n) * packn, NCNN_P1T_GET(acc, 1), vl); NCNN_P1T_VSE1(outp2 + (size_t)(n) * packn, NCNN_P1T_GET(acc, 2), vl); NCNN_P1T_VSE1(outp3 + (size_t)(n) * packn, NCNN_P1T_GET(acc, 3), vl);
+#endif
+#endif // NCNN_RVV_PACK1TON_RA
+
+#if NCNN_RVV_PACK1TON_RA
+static void conv3x3s1_pack1ton_rvv_ra(const Mat& bottom_blob, Mat& top_blob, const Mat& kernel, const Mat& _bias, const Option& opt)
+{
+    const int packn = csrr_vlenb() / 4;
+    const size_t vl = __riscv_vsetvl_e32m1(packn);
+    const int L = NCNN_RVV_PACK1TON_LMUL;
+    const int NR = NCNN_RVV_PACK1TON_NR;
+    const size_t vlw = NCNN_P1T_VSETW(L * packn);
+    const int maxk = 9;
+    const int KW = 3;
+    const int KH = 3;
+    const int stride = 1;
+
+    const int inch = bottom_blob.c;
+    const int outw = top_blob.w;
+    const int outh = top_blob.h;
+    const int outch = top_blob.c;
+    const int npg = outch / L;
+
+    // [pg][q][tap][g0 packn]...[g(L-1) packn] interleaved weight buffer
+    Mat kernel_ra;
+    kernel_ra.create((int)((size_t)npg * inch * maxk * L * packn), (size_t)4u, 1);
+    {
+        float* dst = kernel_ra;
+        for (int pp = 0; pp < npg; pp++)
+        {
+            for (int q = 0; q < inch; q++)
+            {
+                for (int t = 0; t < maxk; t++)
+                {
+                    for (int g = 0; g < L; g++)
+                    {
+                        const float* src0 = kernel.channel(pp * L + g);
+                        const float* src = src0 + ((size_t)q * maxk + t) * packn;
+                        vfloat32m1_t _v = __riscv_vle32_v_f32m1(src, vl);
+                        __riscv_vse32_v_f32m1(dst, _v, vl);
+                        dst += packn;
+                    }
+                }
+            }
+        }
+    }
+
+    const float* bias = _bias;
+
+    #pragma omp parallel for num_threads(opt.num_threads)
+    for (int pp = 0; pp < npg; pp++)
+    {
+        const int p = pp * L;
+
+#if NCNN_RVV_PACK1TON_LMUL >= 1
+        vfloat32m1_t _b0 = bias ? __riscv_vle32_v_f32m1(bias + (p + 0) * packn, vl) : __riscv_vfmv_v_f_f32m1(0.f, vl);
+        top_blob.channel(p + 0).fill(_b0);
+#endif
+#if NCNN_RVV_PACK1TON_LMUL >= 2
+        vfloat32m1_t _b1 = bias ? __riscv_vle32_v_f32m1(bias + (p + 1) * packn, vl) : __riscv_vfmv_v_f_f32m1(0.f, vl);
+        top_blob.channel(p + 1).fill(_b1);
+#endif
+#if NCNN_RVV_PACK1TON_LMUL >= 3
+        vfloat32m1_t _b2 = bias ? __riscv_vle32_v_f32m1(bias + (p + 2) * packn, vl) : __riscv_vfmv_v_f_f32m1(0.f, vl);
+        top_blob.channel(p + 2).fill(_b2);
+#endif
+#if NCNN_RVV_PACK1TON_LMUL >= 4
+        vfloat32m1_t _b3 = bias ? __riscv_vle32_v_f32m1(bias + (p + 3) * packn, vl) : __riscv_vfmv_v_f_f32m1(0.f, vl);
+        top_blob.channel(p + 3).fill(_b3);
+#endif
+
+        float* kwg0 = kernel_ra;
+        float* kwg = kwg0 + (size_t)pp * inch * maxk * L * packn;
+
+        for (int i = 0; i < outh; i++)
+        {
+            int j = 0;
+            for (; j + NR - 1 < outw; j += NR)
+            {
+                const size_t outoff = (size_t)i * outw * packn + (size_t)j * packn;
+#if NCNN_RVV_PACK1TON_LMUL >= 1
+                float* outp0 = top_blob.channel(p + 0);
+                outp0 += outoff;
+#else
+                float* outp0 = outp0;
+#endif
+#if NCNN_RVV_PACK1TON_LMUL >= 2
+                float* outp1 = top_blob.channel(p + 1);
+                outp1 += outoff;
+#else
+                float* outp1 = outp0;
+#endif
+#if NCNN_RVV_PACK1TON_LMUL >= 3
+                float* outp2 = top_blob.channel(p + 2);
+                outp2 += outoff;
+#else
+                float* outp2 = outp0;
+#endif
+#if NCNN_RVV_PACK1TON_LMUL >= 4
+                float* outp3 = top_blob.channel(p + 3);
+                outp3 += outoff;
+#else
+                float* outp3 = outp0;
+#endif
+                NCNN_P1T_ACC(NCNN_P1T_DECL)
+                NCNN_P1T_ACC(NCNN_P1T_LOAD)
+
+                for (int q = 0; q < inch; q++)
+                {
+                    const Mat img0 = bottom_blob.channel(q);
+                    const float* rr[KH];
+                    rr[0] = img0.row(stride * i + 0) + stride * j;
+                    rr[1] = img0.row(stride * i + 1) + stride * j;
+                    rr[2] = img0.row(stride * i + 2) + stride * j;
+                    const float* kw = kwg + (size_t)q * maxk * L * packn;
+                    for (int kr = 0; kr < KH; kr++)
+                    {
+                        for (int kc = 0; kc < KW; kc++)
+                        {
+                            const int t = kr * KW + kc;
+                            NCNN_P1T_WT _w = NCNN_P1T_VLEW(kw + t * L * packn, vlw);
+                            NCNN_P1T_ACC(NCNN_P1T_FMA)
+                        }
+                    }
+                }
+
+                NCNN_P1T_ACC(NCNN_P1T_STORE)
+            }
+
+            // remaining columns: m1 path
+            for (; j < outw; j++)
+            {
+                for (int g = 0; g < L; g++)
+                {
+                    float* outptr0 = top_blob.channel(p + g);
+                    float* outptr = outptr0 + (size_t)i * outw * packn + (size_t)j * packn;
+                    vfloat32m1_t _sum = __riscv_vle32_v_f32m1(outptr, vl);
+                    for (int q = 0; q < inch; q++)
+                    {
+                        const Mat img0 = bottom_blob.channel(q);
+                        const float* rr[KH];
+                        rr[0] = img0.row(stride * i + 0);
+                        rr[1] = img0.row(stride * i + 1);
+                        rr[2] = img0.row(stride * i + 2);
+                        const float* kptr0 = kernel.channel(p + g);
+                        const float* kptr = kptr0 + (size_t)q * maxk * packn;
+                        for (int kr = 0; kr < KH; kr++)
+                        {
+                            for (int kc = 0; kc < KW; kc++)
+                            {
+                                vfloat32m1_t _k = __riscv_vle32_v_f32m1(kptr + (kr * KW + kc) * packn, vl);
+                                _sum = NCNN_P1T_FMA1(_sum, rr[kr][stride * j + kc], _k, vl);
+                            }
+                        }
+                    }
+                    __riscv_vse32_v_f32m1(outptr, _sum, vl);
+                }
+            }
+        }
+    }
+}
+
+static void conv3x3s2_pack1ton_rvv_ra(const Mat& bottom_blob, Mat& top_blob, const Mat& kernel, const Mat& _bias, const Option& opt)
+{
+    const int packn = csrr_vlenb() / 4;
+    const size_t vl = __riscv_vsetvl_e32m1(packn);
+    const int L = NCNN_RVV_PACK1TON_LMUL;
+    const int NR = NCNN_RVV_PACK1TON_NR;
+    const size_t vlw = NCNN_P1T_VSETW(L * packn);
+    const int maxk = 9;
+    const int KW = 3;
+    const int KH = 3;
+    const int stride = 2;
+
+    const int inch = bottom_blob.c;
+    const int outw = top_blob.w;
+    const int outh = top_blob.h;
+    const int outch = top_blob.c;
+    const int npg = outch / L;
+
+    // [pg][q][tap][g0 packn]...[g(L-1) packn] interleaved weight buffer
+    Mat kernel_ra;
+    kernel_ra.create((int)((size_t)npg * inch * maxk * L * packn), (size_t)4u, 1);
+    {
+        float* dst = kernel_ra;
+        for (int pp = 0; pp < npg; pp++)
+        {
+            for (int q = 0; q < inch; q++)
+            {
+                for (int t = 0; t < maxk; t++)
+                {
+                    for (int g = 0; g < L; g++)
+                    {
+                        const float* src0 = kernel.channel(pp * L + g);
+                        const float* src = src0 + ((size_t)q * maxk + t) * packn;
+                        vfloat32m1_t _v = __riscv_vle32_v_f32m1(src, vl);
+                        __riscv_vse32_v_f32m1(dst, _v, vl);
+                        dst += packn;
+                    }
+                }
+            }
+        }
+    }
+
+    const float* bias = _bias;
+
+    #pragma omp parallel for num_threads(opt.num_threads)
+    for (int pp = 0; pp < npg; pp++)
+    {
+        const int p = pp * L;
+
+#if NCNN_RVV_PACK1TON_LMUL >= 1
+        vfloat32m1_t _b0 = bias ? __riscv_vle32_v_f32m1(bias + (p + 0) * packn, vl) : __riscv_vfmv_v_f_f32m1(0.f, vl);
+        top_blob.channel(p + 0).fill(_b0);
+#endif
+#if NCNN_RVV_PACK1TON_LMUL >= 2
+        vfloat32m1_t _b1 = bias ? __riscv_vle32_v_f32m1(bias + (p + 1) * packn, vl) : __riscv_vfmv_v_f_f32m1(0.f, vl);
+        top_blob.channel(p + 1).fill(_b1);
+#endif
+#if NCNN_RVV_PACK1TON_LMUL >= 3
+        vfloat32m1_t _b2 = bias ? __riscv_vle32_v_f32m1(bias + (p + 2) * packn, vl) : __riscv_vfmv_v_f_f32m1(0.f, vl);
+        top_blob.channel(p + 2).fill(_b2);
+#endif
+#if NCNN_RVV_PACK1TON_LMUL >= 4
+        vfloat32m1_t _b3 = bias ? __riscv_vle32_v_f32m1(bias + (p + 3) * packn, vl) : __riscv_vfmv_v_f_f32m1(0.f, vl);
+        top_blob.channel(p + 3).fill(_b3);
+#endif
+
+#if NCNN_RVV_PACK1TON_LMUL >= 1
+        float* outp0 = top_blob.channel(p + 0);
+#else
+        float* outp0 = outp0;
+#endif
+#if NCNN_RVV_PACK1TON_LMUL >= 2
+        float* outp1 = top_blob.channel(p + 1);
+#else
+        float* outp1 = outp0;
+#endif
+#if NCNN_RVV_PACK1TON_LMUL >= 3
+        float* outp2 = top_blob.channel(p + 2);
+#else
+        float* outp2 = outp0;
+#endif
+#if NCNN_RVV_PACK1TON_LMUL >= 4
+        float* outp3 = top_blob.channel(p + 3);
+#else
+        float* outp3 = outp0;
+#endif
+        float* kwg0 = kernel_ra;
+        float* kwg = kwg0 + (size_t)pp * inch * maxk * L * packn;
+
+        for (int i = 0; i < outh; i++)
+        {
+            int j = 0;
+            for (; j + NR - 1 < outw; j += NR)
+            {
+                const size_t outoff = (size_t)i * outw * packn + (size_t)j * packn;
+#if NCNN_RVV_PACK1TON_LMUL >= 1
+                float* outp0 = top_blob.channel(p + 0);
+                outp0 += outoff;
+#else
+                float* outp0 = outp0;
+#endif
+#if NCNN_RVV_PACK1TON_LMUL >= 2
+                float* outp1 = top_blob.channel(p + 1);
+                outp1 += outoff;
+#else
+                float* outp1 = outp0;
+#endif
+#if NCNN_RVV_PACK1TON_LMUL >= 3
+                float* outp2 = top_blob.channel(p + 2);
+                outp2 += outoff;
+#else
+                float* outp2 = outp0;
+#endif
+#if NCNN_RVV_PACK1TON_LMUL >= 4
+                float* outp3 = top_blob.channel(p + 3);
+                outp3 += outoff;
+#else
+                float* outp3 = outp0;
+#endif
+                NCNN_P1T_ACC(NCNN_P1T_DECL)
+                NCNN_P1T_ACC(NCNN_P1T_LOAD)
+
+                for (int q = 0; q < inch; q++)
+                {
+                    const Mat img0 = bottom_blob.channel(q);
+                    const float* rr[KH];
+                    rr[0] = img0.row(stride * i + 0) + stride * j;
+                    rr[1] = img0.row(stride * i + 1) + stride * j;
+                    rr[2] = img0.row(stride * i + 2) + stride * j;
+                    const float* kw = kwg + (size_t)q * maxk * L * packn;
+                    for (int kr = 0; kr < KH; kr++)
+                    {
+                        for (int kc = 0; kc < KW; kc++)
+                        {
+                            const int t = kr * KW + kc;
+                            NCNN_P1T_WT _w = NCNN_P1T_VLEW(kw + t * L * packn, vlw);
+                            NCNN_P1T_ACC(NCNN_P1T_FMA)
+                        }
+                    }
+                }
+
+                NCNN_P1T_ACC(NCNN_P1T_STORE)
+            }
+
+            // remaining columns: m1 path
+            for (; j < outw; j++)
+            {
+                for (int g = 0; g < L; g++)
+                {
+                    float* outptr0 = top_blob.channel(p + g);
+                    float* outptr = outptr0 + (size_t)i * outw * packn + (size_t)j * packn;
+                    vfloat32m1_t _sum = __riscv_vle32_v_f32m1(outptr, vl);
+                    for (int q = 0; q < inch; q++)
+                    {
+                        const Mat img0 = bottom_blob.channel(q);
+                        const float* rr[KH];
+                        rr[0] = img0.row(stride * i + 0);
+                        rr[1] = img0.row(stride * i + 1);
+                        rr[2] = img0.row(stride * i + 2);
+                        const float* kptr0 = kernel.channel(p + g);
+                        const float* kptr = kptr0 + (size_t)q * maxk * packn;
+                        for (int kr = 0; kr < KH; kr++)
+                        {
+                            for (int kc = 0; kc < KW; kc++)
+                            {
+                                vfloat32m1_t _k = __riscv_vle32_v_f32m1(kptr + (kr * KW + kc) * packn, vl);
+                                _sum = NCNN_P1T_FMA1(_sum, rr[kr][stride * j + kc], _k, vl);
+                            }
+                        }
+                    }
+                    __riscv_vse32_v_f32m1(outptr, _sum, vl);
+                }
+            }
+        }
+    }
+}
+
+#endif // NCNN_RVV_PACK1TON_RA
+
 static void conv3x3s1_pack1ton_rvv(const Mat& bottom_blob, Mat& top_blob, const Mat& kernel, const Mat& _bias, const Option& opt)
 {
     const int packn = csrr_vlenb() / 4;
@@ -13,8 +432,16 @@ static void conv3x3s1_pack1ton_rvv(const Mat& bottom_blob, Mat& top_blob, const 
 
     const float* bias = _bias;
 
-    #pragma omp parallel for num_threads(opt.num_threads)
-    for (int p = 0; p < outch; p++)
+        int p_start = 0;
+#if NCNN_RVV_PACK1TON_RA
+    if (outch >= NCNN_RVV_PACK1TON_LMUL)
+    {
+        conv3x3s1_pack1ton_rvv_ra(bottom_blob, top_blob, kernel, _bias, opt);
+        p_start = outch / NCNN_RVV_PACK1TON_LMUL * NCNN_RVV_PACK1TON_LMUL;
+    }
+#endif
+#pragma omp parallel for num_threads(opt.num_threads)
+    for (int p = p_start; p < outch; p++)
     {
         Mat out0 = top_blob.channel(p);
 
@@ -291,8 +718,16 @@ static void conv3x3s2_pack1ton_rvv(const Mat& bottom_blob, Mat& top_blob, const 
 
     const float* bias = _bias;
 
-    #pragma omp parallel for num_threads(opt.num_threads)
-    for (int p = 0; p < outch; p++)
+        int p_start = 0;
+#if NCNN_RVV_PACK1TON_RA
+    if (outch >= NCNN_RVV_PACK1TON_LMUL)
+    {
+        conv3x3s2_pack1ton_rvv_ra(bottom_blob, top_blob, kernel, _bias, opt);
+        p_start = outch / NCNN_RVV_PACK1TON_LMUL * NCNN_RVV_PACK1TON_LMUL;
+    }
+#endif
+#pragma omp parallel for num_threads(opt.num_threads)
+    for (int p = p_start; p < outch; p++)
     {
         Mat out0 = top_blob.channel(p);
 

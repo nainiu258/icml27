@@ -11,6 +11,13 @@
 #include "cpu.h"
 #include "riscv_usability.h"
 
+// register-aware (LMUL, NR) trade for fp32 activation kernels, keeping the
+// data budget at 8 registers: 8 = (L=8,NR=1) baseline, 4 = (L=4,NR=2),
+// 2 = (L=2,NR=4).  1 = baseline fallback.
+#ifndef NCNN_RVV_EL2_F32_LMUL
+#define NCNN_RVV_EL2_F32_LMUL 8
+#endif
+
 namespace ncnn {
 
 #if NCNN_BF16
@@ -69,6 +76,38 @@ int Swish_riscv::forward_inplace(Mat& bottom_top_blob, const Option& opt) const
 
 #if __riscv_vector
         int n = size;
+#if __riscv_vector && !defined(__riscv_xtheadvector) && NCNN_RVV_EL2_F32_LMUL == 4
+        // (L=4, NR=2): 2 interleaved chains over consecutive chunks
+#define EL2_SWISH_CHAIN(i, M)                                                                       \
+        vfloat32m##M##_t _p##i = __riscv_vle32_v_f32m##M(ptr + vl * i, vl);                         \
+        _p##i = __riscv_vfdiv_vv_f32m##M(_p##i, __riscv_vfadd_vf_f32m##M(exp_ps(__riscv_vfneg_v_f32m##M(_p##i, vl), vl), 1.f, vl), vl); \
+        __riscv_vse32_v_f32m##M(ptr + vl * i, _p##i, vl);
+        while (n >= 32)
+        {
+            size_t vl = __riscv_vsetvl_e32m4(n / 2);
+            EL2_SWISH_CHAIN(0, 4)
+            EL2_SWISH_CHAIN(1, 4)
+            ptr += vl * 2;
+            n -= vl * 2;
+        }
+#undef EL2_SWISH_CHAIN
+#elif __riscv_vector && !defined(__riscv_xtheadvector) && NCNN_RVV_EL2_F32_LMUL == 2
+#define EL2_SWISH_CHAIN(i, M)                                                                       \
+        vfloat32m##M##_t _p##i = __riscv_vle32_v_f32m##M(ptr + vl * i, vl);                         \
+        _p##i = __riscv_vfdiv_vv_f32m##M(_p##i, __riscv_vfadd_vf_f32m##M(exp_ps(__riscv_vfneg_v_f32m##M(_p##i, vl), vl), 1.f, vl), vl); \
+        __riscv_vse32_v_f32m##M(ptr + vl * i, _p##i, vl);
+        while (n >= 32)
+        {
+            size_t vl = __riscv_vsetvl_e32m2(n / 4);
+            EL2_SWISH_CHAIN(0, 2)
+            EL2_SWISH_CHAIN(1, 2)
+            EL2_SWISH_CHAIN(2, 2)
+            EL2_SWISH_CHAIN(3, 2)
+            ptr += vl * 4;
+            n -= vl * 4;
+        }
+#undef EL2_SWISH_CHAIN
+#endif
         while (n > 0)
         {
             size_t vl = __riscv_vsetvl_e32m8(n);

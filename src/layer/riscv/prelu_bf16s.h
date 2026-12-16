@@ -1,6 +1,8 @@
 // Copyright 2026 Tencent
 // SPDX-License-Identifier: BSD-3-Clause
 
+#include "regaware_bf16s.h"
+
 #if NCNN_RUNTIME_CPU && NCNN_ZVFBFMIN && __riscv_vector && !__riscv_zvfbfmin
 void prelu_bf16s_zvfbfmin(Mat& bottom_top_blob, int num_slope, const Mat& slope_data, const Option& opt);
 #endif
@@ -37,6 +39,21 @@ static void prelu_bf16s(Mat& bottom_top_blob, int num_slope, const Mat& slope_da
         if (num_slope > 1 && dims == 1)
         {
             int n = size * elempack;
+#if NCNN_RVV_BF16S_M8 && NCNN_RVV_BF16S_M8_MATH
+            while (n > 0)
+            {
+                size_t vl = __riscv_vsetvl_e16m4(n);
+                vuint16m4_t _p = __riscv_vle16_v_u16m4(ptr, vl);
+                vbool4_t _lower = __riscv_vmsgtu_vx_u16m4_b4(_p, 0x8000, vl);
+                vfloat32m8_t _v = bfloat2float_rvv(_p, vl);
+                vfloat32m8_t _slope = __riscv_vle32_v_f32m8(ptr_slope, vl);
+                _v = __riscv_vfmul_vv_f32m8_mu(_lower, _v, _v, _slope, vl);
+                __riscv_vse16_v_u16m4(ptr, float2bfloat_rvv(_v, vl), vl);
+                ptr += vl;
+                ptr_slope += vl;
+                n -= vl;
+            }
+#else
             while (n > 0)
             {
                 size_t vl = __riscv_vsetvl_e16m2(n);
@@ -50,6 +67,7 @@ static void prelu_bf16s(Mat& bottom_top_blob, int num_slope, const Mat& slope_da
                 ptr_slope += vl;
                 n -= vl;
             }
+#endif // NCNN_RVV_BF16S_M8
         }
         else if (num_slope > 1 && elempack > 1)
         {
@@ -69,6 +87,19 @@ static void prelu_bf16s(Mat& bottom_top_blob, int num_slope, const Mat& slope_da
         {
             const float slope = ptr_slope[0];
             int n = size * elempack;
+#if NCNN_RVV_BF16S_M8 && NCNN_RVV_BF16S_M8_MATH
+            while (n > 0)
+            {
+                size_t vl = __riscv_vsetvl_e16m4(n);
+                vuint16m4_t _p = __riscv_vle16_v_u16m4(ptr, vl);
+                vbool4_t _lower = __riscv_vmsgtu_vx_u16m4_b4(_p, 0x8000, vl);
+                vfloat32m8_t _v = bfloat2float_rvv(_p, vl);
+                _v = __riscv_vfmul_vf_f32m8_mu(_lower, _v, _v, slope, vl);
+                __riscv_vse16_v_u16m4(ptr, float2bfloat_rvv(_v, vl), vl);
+                ptr += vl;
+                n -= vl;
+            }
+#else
             while (n > 0)
             {
                 size_t vl = __riscv_vsetvl_e16m2(n);
@@ -80,6 +111,7 @@ static void prelu_bf16s(Mat& bottom_top_blob, int num_slope, const Mat& slope_da
                 ptr += vl;
                 n -= vl;
             }
+#endif // NCNN_RVV_BF16S_M8
         }
 #if __riscv_xtheadvector && !(NCNN_ZVFBFMIN && __riscv_zvfbfmin)
         csrrw_fxcr(old_fxcr | (csrr_fxcr() & 0x3f));

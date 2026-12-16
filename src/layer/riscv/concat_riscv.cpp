@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 #include "concat_riscv.h"
+#include "layout_lmul.h"
 
 #if __riscv_vector
 #include <riscv_vector.h>
@@ -29,6 +30,41 @@ Concat_riscv::Concat_riscv()
     support_bf16_storage = true;
 #endif
 }
+
+#if __riscv_vector && NCNN_RVV_LAYOUT_LMULX
+// packn -> pack1 transpose: [x][c] to [c][x]. A segment load de-interleaves
+// the packn channels and the stores become contiguous instead of strided.
+// nf * LMUL is capped at 8 by the RVV segment constraint, so 4 or 8 vregs
+// are used depending on the register budget.
+static void concat_packn_to_1_rvv(const float* r0, float* outptr, int n, int stride, int packn)
+{
+#if NCNN_RVV_LAYOUT_LMUL == 8
+    int i = 0;
+    while (i < n)
+    {
+        const size_t vl = __riscv_vsetvl_e32m2(n - i);
+        vfloat32m2x4_t _p = __riscv_vlseg4e32_v_f32m2x4(r0 + i * packn, vl);
+        __riscv_vse32_v_f32m2(outptr + i, __riscv_vget_v_f32m2x4_f32m2(_p, 0), vl);
+        __riscv_vse32_v_f32m2(outptr + i + stride, __riscv_vget_v_f32m2x4_f32m2(_p, 1), vl);
+        __riscv_vse32_v_f32m2(outptr + i + stride * 2, __riscv_vget_v_f32m2x4_f32m2(_p, 2), vl);
+        __riscv_vse32_v_f32m2(outptr + i + stride * 3, __riscv_vget_v_f32m2x4_f32m2(_p, 3), vl);
+        i += vl;
+    }
+#else  // NCNN_RVV_LAYOUT_LMUL == 4
+    int i = 0;
+    while (i < n)
+    {
+        const size_t vl = __riscv_vsetvl_e32m1(n - i);
+        vfloat32m1x4_t _p = __riscv_vlseg4e32_v_f32m1x4(r0 + i * packn, vl);
+        __riscv_vse32_v_f32m1(outptr + i, __riscv_vget_v_f32m1x4_f32m1(_p, 0), vl);
+        __riscv_vse32_v_f32m1(outptr + i + stride, __riscv_vget_v_f32m1x4_f32m1(_p, 1), vl);
+        __riscv_vse32_v_f32m1(outptr + i + stride * 2, __riscv_vget_v_f32m1x4_f32m1(_p, 2), vl);
+        __riscv_vse32_v_f32m1(outptr + i + stride * 3, __riscv_vget_v_f32m1x4_f32m1(_p, 3), vl);
+        i += vl;
+    }
+#endif // NCNN_RVV_LAYOUT_LMUL
+}
+#endif // __riscv_vector && NCNN_RVV_LAYOUT_LMULX
 
 int Concat_riscv::forward(const std::vector<Mat>& bottom_blobs, std::vector<Mat>& top_blobs, const Option& opt) const
 {
@@ -137,6 +173,13 @@ int Concat_riscv::forward(const std::vector<Mat>& bottom_blobs, std::vector<Mat>
 #if __riscv_vector
             if (bottom_blob.elempack == packn && elempack == 1)
             {
+#if NCNN_RVV_LAYOUT_LMULX
+                for (int i = 0; i < bottom_blob.h; i++)
+                {
+                    concat_packn_to_1_rvv(bottom_blob.row(i), outptr, w, w, packn);
+                    outptr += w * packn;
+                }
+#else
                 const size_t vl = __riscv_vsetvl_e32m1(packn);
 
                 for (int i = 0; i < bottom_blob.h; i++)
@@ -156,6 +199,7 @@ int Concat_riscv::forward(const std::vector<Mat>& bottom_blobs, std::vector<Mat>
 
                     outptr += w * packn;
                 }
+#endif // NCNN_RVV_LAYOUT_LMULX
             }
             else // if (bottom_blob.elempack == 1 && elempack == 1) if (bottom_blob.elempack == packn && elempack == packn)
 #endif           // __riscv_vector
@@ -265,9 +309,16 @@ int Concat_riscv::forward(const std::vector<Mat>& bottom_blobs, std::vector<Mat>
 #if __riscv_vector
             if (bottom_blob.elempack == packn && elempack == 1)
             {
-                const size_t vl = __riscv_vsetvl_e32m1(packn);
-
                 int size = bottom_blob.w * bottom_blob.h * bottom_blob.d;
+
+#if NCNN_RVV_LAYOUT_LMULX
+                for (int q = 0; q < bottom_blob.c; q++)
+                {
+                    concat_packn_to_1_rvv(bottom_blob.channel(q), top_blob_unpacked.channel(p), size, top_blob_unpacked.cstep, packn);
+                    p += packn;
+                }
+#else
+                const size_t vl = __riscv_vsetvl_e32m1(packn);
 
                 for (int q = 0; q < bottom_blob.c; q++)
                 {
@@ -286,6 +337,7 @@ int Concat_riscv::forward(const std::vector<Mat>& bottom_blobs, std::vector<Mat>
 
                     p += packn;
                 }
+#endif // NCNN_RVV_LAYOUT_LMULX
             }
             else // if (bottom_blob.elempack == 1 && elempack == 1) if (bottom_blob.elempack == 4 && elempack == 4)
 #endif           // __riscv_vector

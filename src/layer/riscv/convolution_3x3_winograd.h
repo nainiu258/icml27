@@ -1,6 +1,132 @@
 // Copyright 2026 Tencent
 // SPDX-License-Identifier: BSD-3-Clause
 
+// register-aware winograd gemm tile shape
+// 32 vector registers on rvv 1.0 hardware (vlenb=16, packn=4), m4 occupies 4.
+// baseline: 16 vfloat32m1_t accumulators (16 columns of one packn channel group)
+// m4 path : NR vfloat32m4_t accumulators (4 channel groups x NR columns),
+//           4 * NR + 4 (the wide A load) <= 32 registers, so NR <= 7.
+// the A tile is repacked so that 4 channel groups are interleaved per k step,
+// which keeps the wide A load contiguous and avoids runtime gathers.
+// NCNN_RVV_WINOGRAD_GEMM_LMUL=1 falls back to baseline completely;
+// NCNN_RVV_WINOGRAD_GEMM_NR selects the register budget (4 / 6 / 7).
+#ifndef NCNN_RVV_WINOGRAD_GEMM_LMUL
+#define NCNN_RVV_WINOGRAD_GEMM_LMUL 4
+#endif
+#ifndef NCNN_RVV_WINOGRAD_GEMM_NR
+#define NCNN_RVV_WINOGRAD_GEMM_NR 7
+#endif
+
+#if __riscv_vector && !defined(__riscv_xtheadvector) && NCNN_RVV_WINOGRAD_GEMM_LMUL == 4 && NCNN_RVV_WINOGRAD_GEMM_NR >= 2 && NCNN_RVV_WINOGRAD_GEMM_NR <= 7
+#define NCNN_RVV_WINOGRAD_GEMM_M4 1
+#else
+#define NCNN_RVV_WINOGRAD_GEMM_M4 0
+#endif
+
+// widen TILE_M to 4*packn so the m4 tile is reachable; can be enabled alone
+// to measure the tiling effect without the register-aware gemm
+#ifndef NCNN_RVV_WINOGRAD_GEMM_TILE16
+#define NCNN_RVV_WINOGRAD_GEMM_TILE16 NCNN_RVV_WINOGRAD_GEMM_M4
+#endif
+
+#if NCNN_RVV_WINOGRAD_GEMM_M4
+static inline vfloat32m4_t rvv_wino_join4_f32m1_m4(vfloat32m1_t v0, vfloat32m1_t v1, vfloat32m1_t v2, vfloat32m1_t v3, size_t vl1)
+{
+    vfloat32m2_t a = __riscv_vlmul_ext_v_f32m1_f32m2(v0);
+    vfloat32m2_t b = __riscv_vlmul_ext_v_f32m1_f32m2(v1);
+    a = __riscv_vslideup_vx_f32m2(a, b, vl1, vl1 * 2);
+
+    vfloat32m2_t c = __riscv_vlmul_ext_v_f32m1_f32m2(v2);
+    vfloat32m2_t d = __riscv_vlmul_ext_v_f32m1_f32m2(v3);
+    c = __riscv_vslideup_vx_f32m2(c, d, vl1, vl1 * 2);
+
+    vfloat32m4_t e = __riscv_vlmul_ext_v_f32m2_f32m4(a);
+    vfloat32m4_t f = __riscv_vlmul_ext_v_f32m2_f32m4(c);
+    e = __riscv_vslideup_vx_f32m4(e, f, vl1 * 2, vl1 * 4);
+    return e;
+}
+
+// rvv sizeless vector types cannot be array elements, so the accumulators of
+// one block are built up by template recursion, one live m4 value per level.
+static inline void rvv_wino_fma_step(const float*, vfloat32m4_t, size_t, int)
+{
+}
+
+template<typename... S>
+static inline void rvv_wino_fma_step(const float* pb, vfloat32m4_t _w, size_t vlw, int c, vfloat32m4_t& s0, S&... s)
+{
+    s0 = __riscv_vfmacc_vf_f32m4(s0, pb[c], _w, vlw);
+    rvv_wino_fma_step(pb, _w, vlw, c + 1, s...);
+}
+
+template<typename... S>
+static inline void rvv_wino_kk(int max_kk, const float* pA0, const float* pB, int w, int s, int lw, size_t vlw, S&... sums)
+{
+    for (int kk = 0; kk < max_kk; kk++)
+    {
+        vfloat32m4_t _w = __riscv_vle32_v_f32m4(pA0 + (size_t)kk * lw, vlw);
+        const float* pb = pB + (size_t)kk * w + s;
+        rvv_wino_fma_step(pb, _w, vlw, 0, sums...);
+    }
+}
+
+template<int N, typename... S>
+struct rvv_wino_block_impl;
+
+template<typename... S>
+struct rvv_wino_block_impl<0, S...>
+{
+    static inline void run(const float* pA0, const float* pB, float*, size_t, int w, int s, int max_kk, int, int lw, size_t vlw, size_t, S&... sums)
+    {
+        rvv_wino_kk(max_kk, pA0, pB, w, s, lw, vlw, sums...);
+    }
+};
+
+template<int N, typename... S>
+struct rvv_wino_block_impl
+{
+    // compute column N-1 of one BT block, with N m4 accumulators spanning 4 channel groups
+    static inline void run(const float* pA0, const float* pB, float* ob, size_t group_step,
+                           int w, int s, int max_kk, int k, int lw, size_t vlw, size_t vl, S&... sums)
+    {
+        const int c = N - 1;
+        const size_t off = (size_t)(s + c) * (lw / 4);
+
+        vfloat32m4_t _sum;
+        if (k == 0)
+            _sum = __riscv_vfmv_v_f_f32m4(0.f, vlw);
+        else
+            _sum = rvv_wino_join4_f32m1_m4(
+                       __riscv_vle32_v_f32m1(ob + off, vl),
+                       __riscv_vle32_v_f32m1(ob + group_step + off, vl),
+                       __riscv_vle32_v_f32m1(ob + group_step * 2 + off, vl),
+                       __riscv_vle32_v_f32m1(ob + group_step * 3 + off, vl), vl);
+
+        rvv_wino_block_impl<N - 1, vfloat32m4_t, S...>::run(pA0, pB, ob, group_step, w, s, max_kk, k, lw, vlw, vl, _sum, sums...);
+
+        __riscv_vse32_v_f32m1(ob + off, __riscv_vget_v_f32m4_f32m1(_sum, 0), vl);
+        __riscv_vse32_v_f32m1(ob + group_step + off, __riscv_vget_v_f32m4_f32m1(_sum, 1), vl);
+        __riscv_vse32_v_f32m1(ob + group_step * 2 + off, __riscv_vget_v_f32m4_f32m1(_sum, 2), vl);
+        __riscv_vse32_v_f32m1(ob + group_step * 3 + off, __riscv_vget_v_f32m4_f32m1(_sum, 3), vl);
+    }
+};
+
+static inline void rvv_wino_gemm_m4_dispatch(int na, const float* pA0, const float* pB, float* ob, size_t group_step,
+        int w, int s, int max_kk, int k, int lw, size_t vlw, size_t vl)
+{
+    switch (na)
+    {
+    case 7: rvv_wino_block_impl<7>::run(pA0, pB, ob, group_step, w, s, max_kk, k, lw, vlw, vl); break;
+    case 6: rvv_wino_block_impl<6>::run(pA0, pB, ob, group_step, w, s, max_kk, k, lw, vlw, vl); break;
+    case 5: rvv_wino_block_impl<5>::run(pA0, pB, ob, group_step, w, s, max_kk, k, lw, vlw, vl); break;
+    case 4: rvv_wino_block_impl<4>::run(pA0, pB, ob, group_step, w, s, max_kk, k, lw, vlw, vl); break;
+    case 3: rvv_wino_block_impl<3>::run(pA0, pB, ob, group_step, w, s, max_kk, k, lw, vlw, vl); break;
+    case 2: rvv_wino_block_impl<2>::run(pA0, pB, ob, group_step, w, s, max_kk, k, lw, vlw, vl); break;
+    default: rvv_wino_block_impl<1>::run(pA0, pB, ob, group_step, w, s, max_kk, k, lw, vlw, vl); break;
+    }
+}
+#endif // NCNN_RVV_WINOGRAD_GEMM_M4
+
 static void conv3x3s1_winograd_pack_A_tile_rvv(const Mat& A, Mat& AT, int batch, int max_ii, int max_kk)
 {
     const int N = max_kk * batch;
@@ -13,6 +139,24 @@ static void conv3x3s1_winograd_pack_A_tile_rvv(const Mat& A, Mat& AT, int batch,
 #if __riscv_vector
         const int packn = csrr_vlenb() / 4;
         const size_t vl = __riscv_vsetvl_e32m1(packn);
+
+#if NCNN_RVV_WINOGRAD_GEMM_M4
+        // interleave 4 channel groups per k step: [kk][g0 packn][g1 packn][g2 packn][g3 packn]
+        for (; ii + (4 * packn - 1) < max_ii; ii += 4 * packn)
+        {
+            for (int kk = 0; kk < max_kk; kk++)
+            {
+                for (int q = 0; q < 4; q++)
+                {
+                    const float* k00 = (const float*)A + (size_t)(ii + q * packn) * N + b + (size_t)kk * batch;
+                    vfloat32m1_t _r0 = __riscv_vlse32_v_f32m1(k00, N * sizeof(float), vl);
+                    __riscv_vse32_v_f32m1(pp + q * packn, _r0, vl);
+                }
+
+                pp += 4 * packn;
+            }
+        }
+#endif // NCNN_RVV_WINOGRAD_GEMM_M4
 
         for (; ii + (packn - 1) < max_ii; ii += packn)
         {
@@ -260,6 +404,49 @@ static void conv3x3s1_winograd_gemm_transB_packed_tile_rvv(const Mat& AT_tile, c
         vl = __riscv_vsetvl_e32m1(8);
     else
         vl = __riscv_vsetvl_e32m1(packn);
+
+#if NCNN_RVV_WINOGRAD_GEMM_M4
+    // register budget: NR accumulators * lmul4 + 4 for the wide A load <= 32
+    const int lw = 4 * packn;
+    const size_t vlw = __riscv_vsetvl_e32m4(lw);
+    const size_t group_step = (size_t)max_jj * batch * packn;
+    const int NR = NCNN_RVV_WINOGRAD_GEMM_NR;
+
+    for (; ii + (lw - 1) < max_ii; ii += lw)
+    {
+        float* outptr_base = outptr;
+
+        for (int b = 0; b < batch; b++)
+        {
+            const float* pA0 = AT_tile.row(b) + (size_t)max_kk * ii;
+            const float* pB = BT_tile.row(b);
+            float* ob_base = outptr_base + (size_t)b * max_jj * packn;
+
+            int jj = 0;
+            for (; jj + 15 < max_jj; jj += 16)
+            {
+                float* ob = ob_base + (size_t)jj * packn;
+                for (int s = 0; s < 16; s += NR)
+                    rvv_wino_gemm_m4_dispatch(std::min(NR, 16 - s), pA0, pB, ob, group_step, 16, s, max_kk, k, lw, vlw, vl);
+
+                pB += (size_t)max_kk * 16;
+            }
+            for (int w = 8; w >= 1; w >>= 1)
+            {
+                for (; jj + w - 1 < max_jj; jj += w)
+                {
+                    float* ob = ob_base + (size_t)jj * packn;
+                    for (int s = 0; s < w; s += NR)
+                        rvv_wino_gemm_m4_dispatch(std::min(NR, w - s), pA0, pB, ob, group_step, w, s, max_kk, k, lw, vlw, vl);
+
+                    pB += (size_t)max_kk * w;
+                }
+            }
+        }
+
+        outptr += 4 * group_step;
+    }
+#endif // NCNN_RVV_WINOGRAD_GEMM_M4
 
     for (; ii + (packn - 1) < max_ii; ii += packn)
     {
@@ -1385,7 +1572,12 @@ static void conv3x3s1_winograd_get_optimal_tile_mnk_rvv(int M, int N, int K, int
 
     // solve M
     {
-#if __riscv_vector
+#if NCNN_RVV_WINOGRAD_GEMM_TILE16
+        // keep TILE_M a multiple of 4*packn so the m4 gemm tile is actually used
+        const int tile_m_unit = 4 * packn;
+        const int nn_M = (M + tile_m_unit - 1) / tile_m_unit;
+        TILE_M = std::max(tile_m_unit, ((M + nn_M - 1) / nn_M + tile_m_unit - 1) / tile_m_unit * tile_m_unit);
+#elif __riscv_vector
         TILE_M = packn;
 #else
         TILE_M = 2;
@@ -1396,7 +1588,10 @@ static void conv3x3s1_winograd_get_optimal_tile_mnk_rvv(int M, int N, int K, int
         TILE_M *= std::min(nT, get_physical_cpu_count());
 
         int nn_M = (M + TILE_M - 1) / TILE_M;
-#if __riscv_vector
+#if NCNN_RVV_WINOGRAD_GEMM_TILE16
+        const int tile_m_unit = 4 * packn;
+        TILE_M = std::min(TILE_M, ((M + nn_M - 1) / nn_M + tile_m_unit - 1) / tile_m_unit * tile_m_unit);
+#elif __riscv_vector
         TILE_M = std::min(TILE_M, ((M + nn_M - 1) / nn_M + packn - 1) / packn * packn);
 #else
         TILE_M = std::min(TILE_M, ((M + nn_M - 1) / nn_M + 1) / 2 * 2);

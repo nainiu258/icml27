@@ -1,0 +1,42 @@
+-- CMAKE_TOOLCHAIN_FILE = /data/workspace/chenpengfei/ncnn/docs/acl2027/results/raw/T01/E2/32/workspace/results/raw/T01/verify_opt_tree/toolchains/riscv64-unknown-linux-gnu.toolchain.cmake
+-- CMAKE_INSTALL_PREFIX = /data/workspace/chenpengfei/ncnn/docs/acl2027/results/raw/T01/E2/32/workspace/results/raw/T01/verify_opt_build/install
+-- NCNN_VERSION_STRING = 1.0.20261215
+-- The C compiler identification is GNU 15.1.0
+-- The CXX compiler identification is GNU 15.1.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /tmp/riscv-toolchain22/riscv/bin/riscv64-unknown-linux-gnu-gcc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /tmp/riscv-toolchain22/riscv/bin/riscv64-unknown-linux-gnu-g++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Performing Test NCNN_COMPILER_SUPPORT_GNU_INLINE_ASM
+-- Performing Test NCNN_COMPILER_SUPPORT_GNU_INLINE_ASM - Success
+-- Performing Test NCNN_COMPILER_SUPPORT_RISCV_V
+-- Performing Test NCNN_COMPILER_SUPPORT_RISCV_V - Success
+-- Performing Test NCNN_COMPILER_SUPPORT_RISCV_ZFH
+-- Performing Test NCNN_COMPILER_SUPPORT_RISCV_ZFH - Success
+-- Performing Test NCNN_COMPILER_SUPPORT_RISCV_ZVFH
+-- Performing Test NCNN_COMPILER_SUPPORT_RISCV_ZVFH - Success
+-- Performing Test NCNN_COMPILER_SUPPORT_RISCV_ZVFBFMIN
+-- Performing Test NCNN_COMPILER_SUPPORT_RISCV_ZVFBFMIN - Success
+-- Performing Test NCNN_COMPILER_SUPPORT_RISCV_ZVFBFWMA
+-- Performing Test NCNN_COMPILER_SUPPORT_RISCV_ZVFBFWMA - Success
+-- Performing Test NCNN_COMPILER_SUPPORT_RISCV_XTHEADVECTOR
+-- Performing Test NCNN_COMPILER_SUPPORT_RISCV_XTHEADVECTOR - Success
+-- Target arch: riscv 64bit
+-- Performing Test COMPILER_HAS_HIDDEN_VISIBILITY
+-- Performing Test COMPILER_HAS_HIDDEN_VISIBILITY - Success
+-- Performing Test COMPILER_HAS_HIDDEN_INLINE_VISIBILITY
+-- Performing Test COMPILER_HAS_HIDDEN_INLINE_VISIBILITY - Success
+-- Performing Test COMPILER_HAS_DEPRECATED_ATTR
+-- Performing Test COMPILER_HAS_DEPRECATED_ATTR - Success
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- Configuring done (3.2s)
+-- Generating done (0.2s)
+-- Build files have been written to: /data/workspace/chenpengfei/ncnn/docs/acl2027/results/raw/T01/E2/32/workspace/results/raw/T01/verify_opt_build

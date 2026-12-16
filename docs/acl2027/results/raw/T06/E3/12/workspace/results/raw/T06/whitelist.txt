@@ -1,0 +1,3 @@
+src/layer/riscv/convolution1d_riscv.cpp
+src/layer/riscv/convolution1d_riscv.h
+src/layer/riscv/convolution1d_riscv_zfh.cpp

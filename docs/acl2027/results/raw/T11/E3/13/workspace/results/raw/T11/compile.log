@@ -1,0 +1,24 @@
+# build_task.sh 编译日志
+# task=T11
+# gxx=/tmp/riscv-toolchain22/riscv/bin/riscv64-unknown-linux-gnu-g++
+# cxxflags=-march=rv64gcv -mabi=lp64d -static -std=c++11
+# base_commit=71f73185 (git archive，未用工作区 src/)
+# build_ref=/data/workspace/chenpengfei/ncnn/build-k230/src (CMake 生成头)
+# src_overlay=/data/workspace/chenpengfei/ncnn/docs/acl2027/results/raw/T11/E3/13/workspace/tasks/T11/src (仅白名单 6 个文件覆盖)
+# build_tree=/data/workspace/chenpengfei/ncnn/docs/acl2027/results/raw/T11/E3/13/workspace/results/raw/T11/build_tree
+# whitelist=src/layer/riscv/selu_riscv.cpp src/layer/riscv/relu_riscv.cpp src/layer/riscv/gelu_riscv.cpp src/layer/riscv/erf_riscv.cpp src/layer/riscv/selu_bf16s.h src/layer/riscv/relu_bf16s.h 
+@@COMPILE src/layer/riscv/selu_riscv.cpp
+@@COMPILE_STATUS=ok file=src/layer/riscv/selu_riscv.cpp
+@@COMPILE src/layer/riscv/relu_riscv.cpp
+@@COMPILE_STATUS=ok file=src/layer/riscv/relu_riscv.cpp
+@@COMPILE src/layer/riscv/gelu_riscv.cpp
+@@COMPILE_STATUS=ok file=src/layer/riscv/gelu_riscv.cpp
+@@COMPILE src/layer/riscv/erf_riscv.cpp
+@@COMPILE_STATUS=ok file=src/layer/riscv/erf_riscv.cpp
+@@COMPILE src/layer/riscv/selu_bf16s.h
+# ISA_PROFILE extended (-march=rv64gcv_zfh_zvfh, -D__fp16=_Float16) for src/layer/riscv/selu_bf16s.h
+@@COMPILE_STATUS=ok file=src/layer/riscv/selu_bf16s.h
+@@COMPILE src/layer/riscv/relu_bf16s.h
+# ISA_PROFILE extended (-march=rv64gcv_zfh_zvfh, -D__fp16=_Float16) for src/layer/riscv/relu_bf16s.h
+@@COMPILE_STATUS=ok file=src/layer/riscv/relu_bf16s.h
+@@COMPILE_STATUS=ok task=T11

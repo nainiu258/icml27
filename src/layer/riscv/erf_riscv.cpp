@@ -11,6 +11,20 @@
 #include "cpu.h"
 #include "riscv_usability.h"
 
+// register-aware erf: erf_ps keeps several vectors live at once.  With the real
+// 32-vector-register budget (K230/C908: VLEN=128, packn=4), LMUL=4 allows up to
+// 8 groups in flight while LMUL=8 allows only 4.  NCNN_RVV_ELEMWISE_LMUL=8
+// selects the wide variant; any other value (including 1) restores the m4
+// baseline.  xtheadvector (C906) always uses the baseline.
+#ifndef NCNN_RVV_ELEMWISE_LMUL
+#define NCNN_RVV_ELEMWISE_LMUL 4
+#endif
+#if __riscv_vector && !defined(__riscv_xtheadvector) && NCNN_RVV_ELEMWISE_LMUL == 8
+#define NCNN_RVV_ERF_M8 1
+#else
+#define NCNN_RVV_ERF_M8 0
+#endif
+
 namespace ncnn {
 
 #if NCNN_BF16
@@ -71,11 +85,19 @@ int Erf_riscv::forward_inplace(Mat& bottom_top_blob, const Option& opt) const
         int n = size;
         while (n > 0)
         {
+#if NCNN_RVV_ERF_M8
+            size_t vl = __riscv_vsetvl_e32m8(n);
+
+            vfloat32m8_t _p = __riscv_vle32_v_f32m8(ptr, vl);
+            _p = erf_ps(_p, vl);
+            __riscv_vse32_v_f32m8(ptr, _p, vl);
+#else
             size_t vl = __riscv_vsetvl_e32m4(n);
 
             vfloat32m4_t _p = __riscv_vle32_v_f32m4(ptr, vl);
             _p = erf_ps(_p, vl);
             __riscv_vse32_v_f32m4(ptr, _p, vl);
+#endif
 
             ptr += vl;
             n -= vl;

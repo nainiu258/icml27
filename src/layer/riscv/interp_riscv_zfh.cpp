@@ -8,6 +8,77 @@
 #include "riscv_usability.h"
 #endif // __riscv_vector
 
+// register-aware vresize (fp16 storage paths): beta is constant across dx for
+// one output row; the rowsbuf [dx][packn] layout is already k-step interleaved
+// so a wide LMUL load stays contiguous. 1 = baseline, 2/4/8 = wide LMUL.
+// Keep L*NR + R_op <= 32 vregs; alpha/beta stay scalar broadcasts.
+#ifndef NCNN_RVV_INTERP_VRESIZE_LMUL
+#define NCNN_RVV_INTERP_VRESIZE_LMUL 8
+#endif
+#if __riscv_vector && !defined(__riscv_xtheadvector) && NCNN_RVV_INTERP_VRESIZE_LMUL != 1
+#define NCNN_RVV_INTERP_VRESIZE_WIDE 1
+#else
+#define NCNN_RVV_INTERP_VRESIZE_WIDE 0
+#endif
+
+// fp16s: rowsbuf holds fp32, one baseline vfloat32m2 covers packn=8 lanes
+#if NCNN_RVV_INTERP_VRESIZE_WIDE && NCNN_RVV_INTERP_VRESIZE_LMUL >= 4
+#define IT2_VRF_WIDE 1
+#if NCNN_RVV_INTERP_VRESIZE_LMUL == 4
+#define IT2_VRF_N   2
+#define IT2_VRF_T   vfloat32m4_t
+#define IT2_VRF_H   vfloat16m2_t
+#define IT2_VRF_VL(n) __riscv_vsetvl_e32m4(n)
+#define IT2_VRF_LE(p, vl) __riscv_vle32_v_f32m4(p, vl)
+#define IT2_VRF_SE(p, v, vl) __riscv_vse16_v_f16m2(p, __riscv_vfncvt_f_f_w_f16m2(v, vl), vl)
+#define IT2_VRF_MUL(v, s, vl) __riscv_vfmul_vf_f32m4(v, s, vl)
+#define IT2_VRF_MACC(a, s, b, vl) __riscv_vfmacc_vf_f32m4(a, s, b, vl)
+#else // 8
+#define IT2_VRF_N   4
+#define IT2_VRF_T   vfloat32m8_t
+#define IT2_VRF_H   vfloat16m4_t
+#define IT2_VRF_VL(n) __riscv_vsetvl_e32m8(n)
+#define IT2_VRF_LE(p, vl) __riscv_vle32_v_f32m8(p, vl)
+#define IT2_VRF_SE(p, v, vl) __riscv_vse16_v_f16m4(p, __riscv_vfncvt_f_f_w_f16m4(v, vl), vl)
+#define IT2_VRF_MUL(v, s, vl) __riscv_vfmul_vf_f32m8(v, s, vl)
+#define IT2_VRF_MACC(a, s, b, vl) __riscv_vfmacc_vf_f32m8(a, s, b, vl)
+#endif
+#else
+#define IT2_VRF_WIDE 0
+#endif
+
+// fp16sa: rowsbuf holds __fp16, baseline is vfloat16m1 with packn=8 lanes
+#if NCNN_RVV_INTERP_VRESIZE_WIDE
+#define IT2_VRA_WIDE 1
+#if NCNN_RVV_INTERP_VRESIZE_LMUL == 2
+#define IT2_VRA_N   2
+#define IT2_VRA_T   vfloat16m2_t
+#define IT2_VRA_VL(n) __riscv_vsetvl_e16m2(n)
+#define IT2_VRA_LE(p, vl) __riscv_vle16_v_f16m2(p, vl)
+#define IT2_VRA_SE(p, v, vl) __riscv_vse16_v_f16m2(p, v, vl)
+#define IT2_VRA_MUL(v, s, vl) __riscv_vfmul_vf_f16m2(v, s, vl)
+#define IT2_VRA_MACC(a, s, b, vl) __riscv_vfmacc_vf_f16m2(a, s, b, vl)
+#elif NCNN_RVV_INTERP_VRESIZE_LMUL == 4
+#define IT2_VRA_N   4
+#define IT2_VRA_T   vfloat16m4_t
+#define IT2_VRA_VL(n) __riscv_vsetvl_e16m4(n)
+#define IT2_VRA_LE(p, vl) __riscv_vle16_v_f16m4(p, vl)
+#define IT2_VRA_SE(p, v, vl) __riscv_vse16_v_f16m4(p, v, vl)
+#define IT2_VRA_MUL(v, s, vl) __riscv_vfmul_vf_f16m4(v, s, vl)
+#define IT2_VRA_MACC(a, s, b, vl) __riscv_vfmacc_vf_f16m4(a, s, b, vl)
+#else // 8
+#define IT2_VRA_N   8
+#define IT2_VRA_T   vfloat16m8_t
+#define IT2_VRA_VL(n) __riscv_vsetvl_e16m8(n)
+#define IT2_VRA_LE(p, vl) __riscv_vle16_v_f16m8(p, vl)
+#define IT2_VRA_SE(p, v, vl) __riscv_vse16_v_f16m8(p, v, vl)
+#define IT2_VRA_MUL(v, s, vl) __riscv_vfmul_vf_f16m8(v, s, vl)
+#define IT2_VRA_MACC(a, s, b, vl) __riscv_vfmacc_vf_f16m8(a, s, b, vl)
+#endif
+#else
+#define IT2_VRA_WIDE 0
+#endif
+
 namespace ncnn {
 
 #include "interp_bicubic.h"

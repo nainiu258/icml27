@@ -1,0 +1,22 @@
+{
+  "id": "T02",
+  "family": "Winograd",
+  "category": "直接适用",
+  "src_files": [
+    "src/layer/riscv/convolution_3x3_winograd.h",
+    "src/layer/riscv/convolution_3x3_winograd_fp16s.h",
+    "src/layer/riscv/convolution_3x3_winograd_int8.h"
+  ],
+  "test_binaries": [
+    "test_convolution",
+    "test_convolution_1",
+    "test_convolution_2",
+    "test_convolution_3a"
+  ],
+  "shapes": [
+    "28 28 64 64 3 1 1 1",
+    "14 14 128 128 3 1 1 1",
+    "16 16 32 32 3 1 1 1",
+    "56 56 16 16 3 1 1 1"
+  ]
+}

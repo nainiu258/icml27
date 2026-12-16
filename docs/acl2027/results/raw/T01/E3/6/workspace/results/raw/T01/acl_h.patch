@@ -1,0 +1,30 @@
+--- a/tasks/T01/src/src/layer/riscv/innerproduct_riscv.h
++++ b/tasks/T01/src/src/layer/riscv/innerproduct_riscv.h
+@@ -7,2 +7,17 @@
+ 
++// Rollback switch for the wide-LMUL InnerProduct path.
++// Compile with -DNCNN_INNERPRODUCT_RISCV_WIDE=0 (or flip the default below) to
++// get the original implementation back; the default build stays unchanged.
++#ifndef NCNN_INNERPRODUCT_RISCV_WIDE
++#define NCNN_INNERPRODUCT_RISCV_WIDE 1
++#endif
++
++// Keep the original xtheadvector protection: the wide path uses RVV 1.0
++// intrinsics, so it is disabled automatically on xtheadvector builds.
++#if __riscv_vector && !defined(__riscv_xtheadvector) && NCNN_INNERPRODUCT_RISCV_WIDE
++#define NCNN_INNERPRODUCT_RISCV_WIDE_PATH 1
++#else
++#define NCNN_INNERPRODUCT_RISCV_WIDE_PATH 0
++#endif
++
+ namespace ncnn {
+@@ -30,3 +45,8 @@
+ 
+     Mat weight_data_tm;
+ 
++#if NCNN_INNERPRODUCT_RISCV_WIDE_PATH
++    // interleaved packing feeding one wide (LMUL=4) accumulator group
++    Mat weight_data_tm_wide;
++#endif
++
+     // fp16

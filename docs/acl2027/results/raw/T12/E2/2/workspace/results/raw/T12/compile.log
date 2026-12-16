@@ -1,0 +1,24 @@
+# build_task.sh 编译日志
+# task=T12
+# gxx=/tmp/riscv-toolchain22/riscv/bin/riscv64-unknown-linux-gnu-g++
+# cxxflags=-march=rv64gcv -mabi=lp64d -static -O2 -DCONVDW_RVV_WIDE_LMUL=0 -std=c++11
+# base_commit=71f73185 (git archive，未用工作区 src/)
+# build_ref=/data/workspace/chenpengfei/ncnn/build-k230/src (CMake 生成头)
+# src_overlay=/data/workspace/chenpengfei/ncnn/docs/acl2027/results/raw/T12/E2/2/workspace/tasks/T12/src (仅白名单 6 个文件覆盖)
+# build_tree=/data/workspace/chenpengfei/ncnn/docs/acl2027/results/raw/T12/E2/2/workspace/results/raw/T12/build_tree
+# whitelist=src/layer/riscv/convolutiondepthwise_riscv.cpp src/layer/riscv/convolutiondepthwise_riscv.h src/layer/riscv/convolutiondepthwise_riscv_zfh.cpp src/layer/riscv/convolutiondepthwise_3x3_packn.h src/layer/riscv/convolutiondepthwise_5x5_packn.h src/layer/riscv/convolutiondepthwise_3x3_packn_fp16s.h 
+@@COMPILE src/layer/riscv/convolutiondepthwise_riscv.cpp
+@@COMPILE_STATUS=ok file=src/layer/riscv/convolutiondepthwise_riscv.cpp
+@@COMPILE src/layer/riscv/convolutiondepthwise_riscv.h
+@@COMPILE_STATUS=ok file=src/layer/riscv/convolutiondepthwise_riscv.h
+@@COMPILE src/layer/riscv/convolutiondepthwise_riscv_zfh.cpp
+# ISA_PROFILE extended (-march=rv64gcv_zfh_zvfh, -D__fp16=_Float16) for src/layer/riscv/convolutiondepthwise_riscv_zfh.cpp
+@@COMPILE_STATUS=ok file=src/layer/riscv/convolutiondepthwise_riscv_zfh.cpp
+@@COMPILE src/layer/riscv/convolutiondepthwise_3x3_packn.h
+@@COMPILE_STATUS=ok file=src/layer/riscv/convolutiondepthwise_3x3_packn.h
+@@COMPILE src/layer/riscv/convolutiondepthwise_5x5_packn.h
+@@COMPILE_STATUS=ok file=src/layer/riscv/convolutiondepthwise_5x5_packn.h
+@@COMPILE src/layer/riscv/convolutiondepthwise_3x3_packn_fp16s.h
+# ISA_PROFILE extended (-march=rv64gcv_zfh_zvfh, -D__fp16=_Float16) for src/layer/riscv/convolutiondepthwise_3x3_packn_fp16s.h
+@@COMPILE_STATUS=ok file=src/layer/riscv/convolutiondepthwise_3x3_packn_fp16s.h
+@@COMPILE_STATUS=ok task=T12

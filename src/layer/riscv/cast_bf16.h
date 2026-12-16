@@ -42,9 +42,16 @@ static void cast_fp32_to_bf16(const Mat& bottom_blob, Mat& top_blob, const Optio
 #endif
         while (n > 0)
         {
+#if NCNN_RVV_MISC_LMULX && NCNN_RVV_MISC_LMUL == 8
+            // 8 f32 vregs in flight + 4 u16 vregs for the narrowing chain
+            size_t vl = __riscv_vsetvl_e32m8(n);
+            vfloat32m8_t _p = __riscv_vle32_v_f32m8(ptr, vl);
+            __riscv_vse16_v_u16m4(outptr, float2bfloat_rvv(_p, vl), vl);
+#else
             size_t vl = __riscv_vsetvl_e32m4(n);
             vfloat32m4_t _p = __riscv_vle32_v_f32m4(ptr, vl);
             __riscv_vse16_v_u16m2(outptr, float2bfloat_rvv(_p, vl), vl);
+#endif
             ptr += vl;
             outptr += vl;
             n -= vl;
@@ -98,9 +105,16 @@ static void cast_bf16_to_fp32(const Mat& bottom_blob, Mat& top_blob, const Optio
 #endif
         while (n > 0)
         {
+#if NCNN_RVV_MISC_LMULX && NCNN_RVV_MISC_LMUL == 8
+            // 4 u16 vregs in flight + 8 f32 vregs for the widening chain
+            size_t vl = __riscv_vsetvl_e32m8(n);
+            vuint16m4_t _p = __riscv_vle16_v_u16m4(ptr, vl);
+            __riscv_vse32_v_f32m8(outptr, bfloat2float_rvv(_p, vl), vl);
+#else
             size_t vl = __riscv_vsetvl_e32m4(n);
             vuint16m2_t _p = __riscv_vle16_v_u16m2(ptr, vl);
             __riscv_vse32_v_f32m4(outptr, bfloat2float_rvv(_p, vl), vl);
+#endif
             ptr += vl;
             outptr += vl;
             n -= vl;

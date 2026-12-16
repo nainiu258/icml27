@@ -1,0 +1,27 @@
+{
+  "id": "T10",
+  "family": "Layout (flatten/reshape/concat/cast)",
+  "category": "需上下文适配",
+  "src_files": [
+    "src/layer/riscv/concat_riscv.cpp",
+    "src/layer/riscv/concat_riscv.h",
+    "src/layer/riscv/flatten_riscv.cpp",
+    "src/layer/riscv/flatten_riscv.h",
+    "src/layer/riscv/reshape_riscv.cpp",
+    "src/layer/riscv/cast_riscv.cpp"
+  ],
+  "test_binaries": [
+    "test_concat",
+    "test_flatten",
+    "test_reshape",
+    "test_cast"
+  ],
+  "shapes": [
+    "flatten 64 64 16 100 0",
+    "flatten 32 32 32 100 0",
+    "flatten 56 56 16 100 0",
+    "reshape 64 64 16 100 0",
+    "reshape 32 32 32 100 0",
+    "cast 64 64 16 1000 0"
+  ]
+}

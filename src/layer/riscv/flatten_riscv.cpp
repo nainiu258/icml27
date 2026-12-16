@@ -13,6 +13,45 @@
 
 namespace ncnn {
 
+#if __riscv_vector && NCNN_RVV_MISC_LMULX
+// register-aware flatten of a packed blob: [n][packn] -> [packn][n].
+// A 4-field segment load de-interleaves the packn channels and the four
+// stores become contiguous instead of strided (vsse32). nf * LMUL = L
+// (4 for m1x4, 8 for m2x4) is capped at 8 by the RVV segment constraint,
+// so L is also the register budget: L * NR + R_op = L <= 32.
+#if NCNN_RVV_MISC_LMUL == 8
+static void flatten_packn_to_1_rvv(const float* ptr, float* outptr, int n, int stride)
+{
+    int i = 0;
+    while (i < n)
+    {
+        size_t vl = __riscv_vsetvl_e32m2(n - i);
+        vfloat32m2x4_t _p = __riscv_vlseg4e32_v_f32m2x4(ptr + i * 4, vl);
+        __riscv_vse32_v_f32m2(outptr + i, __riscv_vget_v_f32m2x4_f32m2(_p, 0), vl);
+        __riscv_vse32_v_f32m2(outptr + i + stride, __riscv_vget_v_f32m2x4_f32m2(_p, 1), vl);
+        __riscv_vse32_v_f32m2(outptr + i + stride * 2, __riscv_vget_v_f32m2x4_f32m2(_p, 2), vl);
+        __riscv_vse32_v_f32m2(outptr + i + stride * 3, __riscv_vget_v_f32m2x4_f32m2(_p, 3), vl);
+        i += vl;
+    }
+}
+#else  // NCNN_RVV_MISC_LMUL == 4
+static void flatten_packn_to_1_rvv(const float* ptr, float* outptr, int n, int stride)
+{
+    int i = 0;
+    while (i < n)
+    {
+        size_t vl = __riscv_vsetvl_e32m1(n - i);
+        vfloat32m1x4_t _p = __riscv_vlseg4e32_v_f32m1x4(ptr + i * 4, vl);
+        __riscv_vse32_v_f32m1(outptr + i, __riscv_vget_v_f32m1x4_f32m1(_p, 0), vl);
+        __riscv_vse32_v_f32m1(outptr + i + stride, __riscv_vget_v_f32m1x4_f32m1(_p, 1), vl);
+        __riscv_vse32_v_f32m1(outptr + i + stride * 2, __riscv_vget_v_f32m1x4_f32m1(_p, 2), vl);
+        __riscv_vse32_v_f32m1(outptr + i + stride * 3, __riscv_vget_v_f32m1x4_f32m1(_p, 3), vl);
+        i += vl;
+    }
+}
+#endif // NCNN_RVV_MISC_LMUL
+#endif // __riscv_vector && NCNN_RVV_MISC_LMULX
+
 Flatten_riscv::Flatten_riscv()
 {
 #if __riscv_vector
@@ -105,6 +144,20 @@ int Flatten_riscv::forward(const Mat& bottom_blob, Mat& top_blob, const Option& 
 #if __riscv_vector
         if (elempack == packn) // out_elempack == packn
         {
+#if NCNN_RVV_MISC_LMULX
+            if (packn == 4)
+            {
+                #pragma omp parallel for num_threads(opt.num_threads)
+                for (int i = 0; i < h; i++)
+                {
+                    const float* ptr = bottom_blob.row(i);
+                    float* outptr = (float*)top_blob + w * i * packn;
+                    flatten_packn_to_1_rvv(ptr, outptr, w, w);
+                }
+            }
+            else
+#endif
+            {
             #pragma omp parallel for num_threads(opt.num_threads)
             for (int i = 0; i < h; i++)
             {
@@ -124,6 +177,7 @@ int Flatten_riscv::forward(const Mat& bottom_blob, Mat& top_blob, const Option& 
                     n -= vl;
                 }
             }
+            }
         }
 #endif // __riscv_vector
     }
@@ -133,6 +187,20 @@ int Flatten_riscv::forward(const Mat& bottom_blob, Mat& top_blob, const Option& 
 #if __riscv_vector
         if (elempack == packn) // out_elempack == packn
         {
+#if NCNN_RVV_MISC_LMULX
+            if (packn == 4)
+            {
+                #pragma omp parallel for num_threads(opt.num_threads)
+                for (int q = 0; q < channels; q++)
+                {
+                    const float* ptr = bottom_blob.channel(q);
+                    float* outptr = (float*)top_blob + size * q * packn;
+                    flatten_packn_to_1_rvv(ptr, outptr, size, size);
+                }
+            }
+            else
+#endif
+            {
             #pragma omp parallel for num_threads(opt.num_threads)
             for (int q = 0; q < channels; q++)
             {
@@ -151,6 +219,7 @@ int Flatten_riscv::forward(const Mat& bottom_blob, Mat& top_blob, const Option& 
                     outptr += 1;
                     n -= vl;
                 }
+            }
             }
         }
 #endif // __riscv_vector

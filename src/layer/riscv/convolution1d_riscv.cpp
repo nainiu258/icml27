@@ -13,6 +13,64 @@
 #include "cpu.h"
 #include "layer_type.h"
 
+// register-aware codegen for the packed 1d convolution
+// baseline: 1 vfloat32m1_t accumulator, 1 weight load + 1 fma per k step
+// ra: NR accumulators of LMUL L, weights interleaved per k step as
+//     [q][k][i][g0 packn]..[g(G-1) packn] with G = L*NR
+// budget: L*NR accumulator vregs + up to L*NR weight vregs <= 32
+#ifndef NCNN_RVV_CONV1D_LMUL
+#define NCNN_RVV_CONV1D_LMUL 4
+#endif
+#ifndef NCNN_RVV_CONV1D_NR
+#if NCNN_RVV_CONV1D_LMUL == 2
+#define NCNN_RVV_CONV1D_NR 8
+#elif NCNN_RVV_CONV1D_LMUL == 4
+#define NCNN_RVV_CONV1D_NR 4
+#else
+#define NCNN_RVV_CONV1D_NR 1
+#endif
+#endif
+#if __riscv_vector && !defined(__riscv_xtheadvector) && (NCNN_RVV_CONV1D_LMUL == 2 || NCNN_RVV_CONV1D_LMUL == 4)
+#define NCNN_RVV_CONV1D_RA 1
+#else
+#define NCNN_RVV_CONV1D_RA 0
+#endif
+
+#if NCNN_RVV_CONV1D_RA
+#if NCNN_RVV_CONV1D_NR == 1
+#define NCNN_C1_ACC(F) F(_s0, 0)
+#elif NCNN_RVV_CONV1D_NR == 2
+#define NCNN_C1_ACC(F) F(_s0, 0) F(_s1, 1)
+#elif NCNN_RVV_CONV1D_NR == 3
+#define NCNN_C1_ACC(F) F(_s0, 0) F(_s1, 1) F(_s2, 2)
+#elif NCNN_RVV_CONV1D_NR == 4
+#define NCNN_C1_ACC(F) F(_s0, 0) F(_s1, 1) F(_s2, 2) F(_s3, 3)
+#else
+#define NCNN_C1_ACC(F) F(_s0, 0) F(_s1, 1) F(_s2, 2) F(_s3, 3) F(_s4, 4) F(_s5, 5) F(_s6, 6) F(_s7, 7)
+#endif
+#if NCNN_RVV_CONV1D_LMUL == 2
+#define NCNN_C1_T       vfloat32m2_t
+#define NCNN_C1_VSETVL(n) __riscv_vsetvl_e32m2(n)
+#define NCNN_C1_VLE(p, v) __riscv_vle32_v_f32m2(p, v)
+#define NCNN_C1_FMACC(s, a, w, v) __riscv_vfmacc_vf_f32m2(s, a, w, v)
+#define NCNN_C1_ZERO(v)   __riscv_vfmv_v_f_f32m2(0.f, v)
+#define NCNN_C1_GET(s, i) __riscv_vget_v_f32m2_f32m1(s, i)
+#else
+#define NCNN_C1_T       vfloat32m4_t
+#define NCNN_C1_VSETVL(n) __riscv_vsetvl_e32m4(n)
+#define NCNN_C1_VLE(p, v) __riscv_vle32_v_f32m4(p, v)
+#define NCNN_C1_FMACC(s, a, w, v) __riscv_vfmacc_vf_f32m4(s, a, w, v)
+#define NCNN_C1_ZERO(v)   __riscv_vfmv_v_f_f32m4(0.f, v)
+#define NCNN_C1_GET(s, i) __riscv_vget_v_f32m4_f32m1(s, i)
+#endif
+#endif // NCNN_RVV_CONV1D_RA
+
+#if NCNN_RVV_CONV1D_RA
+#define NCNN_C1_CH(p) ((p) + (num_output / packn + NCNN_RVV_CONV1D_LMUL * NCNN_RVV_CONV1D_NR - 1) / (NCNN_RVV_CONV1D_LMUL * NCNN_RVV_CONV1D_NR))
+#else
+#define NCNN_C1_CH(p) (p)
+#endif
+
 namespace ncnn {
 
 Convolution1D_riscv::Convolution1D_riscv()
@@ -59,6 +117,68 @@ int Convolution1D_riscv::create_pipeline(const Option& opt)
 
     // src = kw-inch-outch
     // dst = pb-pa-kw-inch/pa-outch/pb
+#if NCNN_RVV_CONV1D_RA
+    {
+        const int L = NCNN_RVV_CONV1D_LMUL;
+        const int G = L * NCNN_RVV_CONV1D_NR;
+        const int num_group = num_output / packn;
+        const int num_block = (num_group + G - 1) / G;
+        const int h_groups = num_input / elempack;
+        const int row_step = kernel_w * elempack * G * packn;
+        const int base_ch = num_block;
+
+        // first num_block channels: interleaved [q][k][i][g packn]
+        // following channels: baseline layout for unpacked output paths
+        weight_data_packed.create(row_step, h_groups, num_block + num_output, (size_t)4u, 1);
+
+        Mat weight_data_r2 = weight_data.reshape(kernel_w, num_input, num_output);
+
+        for (int b = 0; b < num_block; b++)
+        {
+            float* gbase = weight_data_packed.channel(b);
+            for (int q = 0; q < h_groups; q++)
+            {
+                float* g00 = gbase + (size_t)q * row_step;
+                for (int k = 0; k < kernel_w; k++)
+                {
+                    for (int i = 0; i < elempack; i++)
+                    {
+                        for (int g = 0; g < G; g++)
+                        {
+                            const int out_base = b * G * packn + g * packn;
+                            for (int j = 0; j < packn; j++)
+                            {
+                                const int out_ch = out_base + j;
+                                g00[((k * elempack + i) * G + g) * packn + j] =
+                                    out_ch < num_output ? weight_data_r2.channel(out_ch).row(q * elempack + i)[k] : 0.f;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // baseline channels for out_elempack == 1 paths
+        for (int q = 0; q + (out_elempack - 1) < num_output; q += out_elempack)
+        {
+            float* g00 = weight_data_packed.channel(base_ch + q / out_elempack);
+            for (int p = 0; p < h_groups; p++)
+            {
+                for (int k = 0; k < kernel_w; k++)
+                {
+                    for (int i = 0; i < elempack; i++)
+                    {
+                        for (int j = 0; j < out_elempack; j++)
+                        {
+                            g00[0] = weight_data_r2.channel(q + j).row(p * elempack + i)[k];
+                            g00++;
+                        }
+                    }
+                }
+            }
+        }
+    }
+#else
     {
         Mat weight_data_r2 = weight_data.reshape(kernel_w, num_input, num_output);
 
@@ -87,6 +207,7 @@ int Convolution1D_riscv::create_pipeline(const Option& opt)
             }
         }
     }
+#endif // NCNN_RVV_CONV1D_RA
 
     if (opt.lightmode)
         weight_data.release();
@@ -149,6 +270,87 @@ int Convolution1D_riscv::forward(const Mat& bottom_blob, Mat& top_blob, const Op
     if (top_blob.empty())
         return -100;
 
+#if NCNN_RVV_CONV1D_RA
+    // unpacked-input (elempack == 1) regresses on K230; below G output groups
+    // most interleaved groups would be zero padding, keep baseline path there too
+    if (out_elempack == packn && elempack == packn && num_output / packn >= NCNN_RVV_CONV1D_LMUL * NCNN_RVV_CONV1D_NR)
+    {
+        const int L = NCNN_RVV_CONV1D_LMUL;
+        const int G = L * NCNN_RVV_CONV1D_NR;
+        const int W = L * packn;
+        const size_t vlW = NCNN_C1_VSETVL(W);
+        const int num_group = num_output / packn;
+        const int num_block = (num_group + G - 1) / G;
+        const int row_step = kernel_w * elempack * G * packn;
+
+#define NCNN_C1_BIAS(v, a) NCNN_C1_T _b##a = NCNN_C1_VLE(biasbuf.data() + (a) * W, vlW);
+#define NCNN_C1_INIT(v, a) NCNN_C1_T v = bias_term ? _b##a : NCNN_C1_ZERO(vlW);
+#define NCNN_C1_FMA(v, a)  v = NCNN_C1_FMACC(v, val, NCNN_C1_VLE(kptr + (a) * W, vlW), vlW);
+#define NCNN_C1_STORE1(v, a, t)                                                                            \
+        do {                                                                                               \
+            const int gg = b * G + (a) * L + (t);                                                          \
+            if (gg < num_group)                                                                             \
+                __riscv_vse32_v_f32m1(top_blob.row(gg) + (size_t)j * packn, NCNN_C1_GET(v, (t)), vl);     \
+        } while (0);
+#if NCNN_RVV_CONV1D_LMUL == 2
+#define NCNN_C1_STORE(v, a) NCNN_C1_STORE1(v, a, 0) NCNN_C1_STORE1(v, a, 1)
+#else
+#define NCNN_C1_STORE(v, a) NCNN_C1_STORE1(v, a, 0) NCNN_C1_STORE1(v, a, 1) NCNN_C1_STORE1(v, a, 2) NCNN_C1_STORE1(v, a, 3)
+#endif
+#define NCNN_C1_EPI(v, a)                                                          \
+        do {                                                                        \
+            NCNN_C1_T _act = activation_ps(v, activation_type, activation_params, vlW); \
+            NCNN_C1_STORE(_act, a)                                                  \
+        } while (0);
+
+        #pragma omp parallel for num_threads(opt.num_threads)
+        for (int b = 0; b < num_block; b++)
+        {
+            const int q0 = b * G * packn;
+            std::vector<float> biasbuf(G * packn);
+            for (int g = 0; g < G * packn; g++)
+            {
+                const int oc = q0 + g;
+                biasbuf[g] = (bias_term && oc < num_output) ? ((const float*)bias_data)[oc] : 0.f;
+            }
+            NCNN_C1_ACC(NCNN_C1_BIAS);
+
+            const float* wbase = weight_data_packed.channel(b);
+
+            for (int j = 0; j < outw; j++)
+            {
+                NCNN_C1_ACC(NCNN_C1_INIT);
+
+                for (int q = 0; q < h; q++)
+                {
+                    const float* kptr = wbase + (size_t)q * row_step;
+                    const float* sptr = bottom_blob_bordered.row(q) + (size_t)j * stride_w * elempack;
+
+                    for (int k = 0; k < kernel_w; k++)
+                    {
+                        for (int i = 0; i < elempack; i++)
+                        {
+                            float val = sptr[(size_t)k * dilation_w * elempack + i];
+                            NCNN_C1_ACC(NCNN_C1_FMA);
+                            kptr += G * packn;
+                        }
+                    }
+                }
+
+                NCNN_C1_ACC(NCNN_C1_EPI);
+            }
+        }
+
+#undef NCNN_C1_BIAS
+#undef NCNN_C1_INIT
+#undef NCNN_C1_FMA
+#undef NCNN_C1_STORE1
+#undef NCNN_C1_STORE
+#undef NCNN_C1_EPI
+        return 0;
+    }
+#endif // NCNN_RVV_CONV1D_RA
+
 #if __riscv_vector
     if (elempack == packn && out_elempack == packn)
     {
@@ -167,7 +369,7 @@ int Convolution1D_riscv::forward(const Mat& bottom_blob, Mat& top_blob, const Op
                         _sum = __riscv_vle32_v_f32m1((const float*)bias_data + p * packn, vl);
                     }
 
-                    const float* kptr = weight_data_packed.channel(p);
+                    const float* kptr = weight_data_packed.channel(NCNN_C1_CH(p));
 
                     for (int q = 0; q < h; q++)
                     {
@@ -214,7 +416,7 @@ int Convolution1D_riscv::forward(const Mat& bottom_blob, Mat& top_blob, const Op
                         _sum = __riscv_vle32_v_f32m1((const float*)bias_data + p * packn, vl);
                     }
 
-                    const float* kptr = weight_data_packed.channel(p);
+                    const float* kptr = weight_data_packed.channel(NCNN_C1_CH(p));
 
                     for (int q = 0; q < h; q++)
                     {
@@ -259,7 +461,7 @@ int Convolution1D_riscv::forward(const Mat& bottom_blob, Mat& top_blob, const Op
 
                     vfloat32m1_t _sum = __riscv_vfmv_v_f_f32m1(0.f, vl);
 
-                    const float* kptr = weight_data_packed.channel(p);
+                    const float* kptr = weight_data_packed.channel(NCNN_C1_CH(p));
 
                     for (int q = 0; q < h; q++)
                     {
@@ -304,7 +506,7 @@ int Convolution1D_riscv::forward(const Mat& bottom_blob, Mat& top_blob, const Op
                         sum = bias_data[p];
                     }
 
-                    const float* kptr = weight_data_packed.channel(p);
+                    const float* kptr = weight_data_packed.channel(NCNN_C1_CH(p));
 
                     for (int q = 0; q < h; q++)
                     {

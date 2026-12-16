@@ -1,0 +1,25 @@
+{
+  "id": "T13",
+  "family": "GEMM 主循环",
+  "category": "不适用",
+  "src_files": [
+    "src/layer/riscv/gemm_riscv.cpp",
+    "src/layer/riscv/gemm_riscv.h",
+    "src/layer/riscv/gemm_bf16s.h",
+    "src/layer/riscv/gemm_bf16s_fp16s.h",
+    "src/layer/riscv/gemm_wq_int8.h"
+  ],
+  "test_binaries": [
+    "test_gemm",
+    "test_gemm_0a",
+    "test_gemm_1a",
+    "test_gemm_2a"
+  ],
+  "shapes": [
+    "128 128 256 0 0 20",
+    "128 128 1024 0 0 10",
+    "256 256 512 0 0 8",
+    "64 64 64 4 0 50",
+    "31 31 31 4 0 100"
+  ]
+}

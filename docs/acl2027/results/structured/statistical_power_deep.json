@@ -1,0 +1,759 @@
+{
+ "seed": 20270101,
+ "bootstrap_n": 10000,
+ "perm_n": 20000,
+ "alpha": 0.05,
+ "source": {
+  "metrics": "results/structured/metrics.json",
+  "existing_tests": "results/structured/statistical_power.json",
+  "internal_ci": "results/raw/<task>/<group>/<repeat>/bench_summary.json"
+ },
+ "evidence_kinds": {
+  "measured": "【实测】metrics.json 逐样本 speedup 与各 bench_summary.json 的 ci95_bootstrap",
+  "resampling": "【bootstrap/置换统计量】由实测数据在 seed=20270101 下重采样/置换得到的 CI 与 p 值",
+  "extrapolation": "【参数外推假设】假定现有经验分布（或正态近似）即总体分布后模拟 n=10/20 的结果，非新实验数据"
+ },
+ "sample_scope": {
+  "n_total_samples": 61,
+  "n_design_grid": 61,
+  "n_planned_grid_size": 225,
+  "n_correct_code": 32,
+  "n_measured_speedup": 24,
+  "filter": "speedup is not None and correct_code (§5 优化有效性口径)",
+  "group_sizes": {
+   "E0": 2,
+   "E1": 2,
+   "E2": 9,
+   "E3": 9,
+   "E4": 2
+  },
+  "privilege_contaminated_among_measured": {
+   "true": 24
+  },
+  "model_mix_among_measured": {
+   "hy4-ioa": 20,
+   "hy4flash": 4
+  },
+  "task_composition_among_measured": {
+   "E0": {
+    "T01": 2
+   },
+   "E1": {
+    "T01": 2
+   },
+   "E2": {
+    "T01": 9
+   },
+   "E3": {
+    "T01": 5,
+    "T02": 1,
+    "T03": 1,
+    "T09": 1,
+    "T13": 1
+   },
+   "E4": {
+    "T01": 2
+   }
+  }
+ },
+ "multiple_comparison_correction": {
+  "family_size": 10,
+  "alpha": 0.05,
+  "bonferroni_alpha_per_test": 0.005,
+  "methods": [
+   "Bonferroni (p*m)",
+   "Benjamini-Hochberg FDR step-up"
+  ],
+  "pairs": [
+   {
+    "from": "E0",
+    "to": "E1",
+    "delta": -0.16679850695851794,
+    "perm_p": 0.6670666466676666,
+    "bonferroni_p": 1.0,
+    "bh_q": 0.9529523523823809,
+    "raw_sig": false,
+    "bonferroni_sig": false,
+    "bh_sig": false
+   },
+   {
+    "from": "E0",
+    "to": "E2",
+    "delta": 0.2113495878597067,
+    "perm_p": 0.12544372781360932,
+    "bonferroni_p": 1.0,
+    "bh_q": 0.41814575937869775,
+    "raw_sig": false,
+    "bonferroni_sig": false,
+    "bh_sig": false
+   },
+   {
+    "from": "E0",
+    "to": "E3",
+    "delta": 0.18810662248497212,
+    "perm_p": 0.28763561821908906,
+    "bonferroni_p": 1.0,
+    "bh_q": 0.5483892472043065,
+    "raw_sig": false,
+    "bonferroni_sig": false,
+    "bh_sig": false
+   },
+   {
+    "from": "E0",
+    "to": "E4",
+    "delta": 0.18269236322622295,
+    "perm_p": 1.0,
+    "bonferroni_p": 1.0,
+    "bh_q": 1.0,
+    "raw_sig": false,
+    "bonferroni_sig": false,
+    "bh_sig": false
+   },
+   {
+    "from": "E1",
+    "to": "E2",
+    "delta": 0.37814809481822464,
+    "perm_p": 0.038348082595870206,
+    "bonferroni_p": 0.38348082595870203,
+    "bh_q": 0.38348082595870203,
+    "raw_sig": true,
+    "bonferroni_sig": false,
+    "bh_sig": false
+   },
+   {
+    "from": "E1",
+    "to": "E3",
+    "delta": 0.35490512944349006,
+    "perm_p": 0.08889555522223888,
+    "bonferroni_p": 0.8889555522223889,
+    "bh_q": 0.41814575937869775,
+    "raw_sig": false,
+    "bonferroni_sig": false,
+    "bh_sig": false
+   },
+   {
+    "from": "E1",
+    "to": "E4",
+    "delta": 0.3494908701847409,
+    "perm_p": 0.32903354832258386,
+    "bonferroni_p": 1.0,
+    "bh_q": 0.5483892472043065,
+    "raw_sig": false,
+    "bonferroni_sig": false,
+    "bh_sig": false
+   },
+   {
+    "from": "E2",
+    "to": "E3",
+    "delta": -0.02324296537473458,
+    "perm_p": 0.26833658317084147,
+    "bonferroni_p": 1.0,
+    "bh_q": 0.5483892472043065,
+    "raw_sig": false,
+    "bonferroni_sig": false,
+    "bh_sig": false
+   },
+   {
+    "from": "E2",
+    "to": "E4",
+    "delta": -0.028657224633483747,
+    "perm_p": 0.7807609619519024,
+    "bonferroni_p": 1.0,
+    "bh_q": 0.975951202439878,
+    "raw_sig": false,
+    "bonferroni_sig": false,
+    "bh_sig": false
+   },
+   {
+    "from": "E3",
+    "to": "E4",
+    "delta": -0.005414259258749166,
+    "perm_p": 0.9462526873656317,
+    "bonferroni_p": 1.0,
+    "bh_q": 1.0,
+    "raw_sig": false,
+    "bonferroni_sig": false,
+    "bh_sig": false
+   }
+  ],
+  "n_raw_significant": 1,
+  "n_bonferroni_significant": 0,
+  "n_bh_significant": 0,
+  "min_raw_p": 0.038348082595870206,
+  "min_bonferroni_p": 0.38348082595870203,
+  "min_bh_q": 0.38348082595870203,
+  "conclusion": "校正后无任何显著组间差异；唯一未校正边缘显著项 E1→E3 被两种校正同时否决"
+ },
+ "variance_decomposition": {
+  "definition": {
+   "between": "组间平方和 SSB = Σ n_g (mean_g - grand_mean)²",
+   "within": "组内（生成间）平方和 SSW = Σ Σ (x - mean_g)²，代表同一组不同独立生成之间的离散",
+   "note": "单因素固定效应 ANOVA 的离差分解；n 不平衡，方差成分用 n0 校正"
+  },
+  "N": 24,
+  "k": 5,
+  "grand_mean": 1.152225600446018,
+  "SS_between": 0.33383598307898005,
+  "SS_within": 0.6692344594046726,
+  "SS_total": 1.0030704424836527,
+  "df_between": 4,
+  "df_within": 19,
+  "MS_between": 0.08345899576974501,
+  "MS_within": 0.03522286628445646,
+  "F": 2.369454975518978,
+  "F_test_p_param": 0.08904704190233131,
+  "F_test_p_param_caveat": "n 不平衡、组内仅 2 个样本、存在 1.607 离群值，正态/等方差假设不成立，仅作参考",
+  "eta2_between": 0.33281409653781185,
+  "eta2_within": 0.6671859034621881,
+  "n0_unbalanced": 4.1875,
+  "var_component_between": 0.011519075697979357,
+  "var_component_within": 0.03522286628445646,
+  "icc": 0.24643981848909638,
+  "pooled_within_sd": 0.18767755935235425,
+  "sd_mean_of_group_sds": 0.1458973570244176,
+  "pooled_generation_sd_existing": 0.1458973570244176,
+  "omnibus_permutation": {
+   "F_observed": 2.369454975518978,
+   "perm_p": 0.0951952402379881,
+   "perm_n": 20000,
+   "note": "置换组标签的零分布；不受 n=2 与离群值破坏的 ANOVA 参数假设影响"
+  },
+  "groups": [
+   {
+    "group": "E0",
+    "n": 2,
+    "mean": 0.9881105627298656,
+    "median": 0.9881105627298656,
+    "sd": 0.27877506900999816,
+    "ss_within": 0.07771553910152924
+   },
+   {
+    "group": "E1",
+    "n": 2,
+    "mean": 0.8213120557713477,
+    "median": 0.8213120557713477,
+    "sd": 0.06221735835838997,
+    "ss_within": 0.003870999681096318
+   },
+   {
+    "group": "E2",
+    "n": 9,
+    "mean": 1.228527677152337,
+    "median": 1.1994601505895723,
+    "sd": 0.18334845644671066,
+    "ss_within": 0.2689332518511309
+   },
+   {
+    "group": "E3",
+    "n": 9,
+    "mean": 1.1818015808243112,
+    "median": 1.1762171852148378,
+    "sd": 0.199588257849163,
+    "ss_within": 0.3186837813701119
+   },
+   {
+    "group": "E4",
+    "n": 2,
+    "mean": 1.1708029259560886,
+    "median": 1.1708029259560886,
+    "sd": 0.00555764345782622,
+    "ss_within": 3.088740080431858e-05
+   }
+  ],
+  "group_medians": {
+   "E0": 0.9881105627298656,
+   "E1": 0.8213120557713477,
+   "E2": 1.1994601505895723,
+   "E3": 1.1762171852148378,
+   "E4": 1.1708029259560886
+  },
+  "max_abs_group_median_diff": {
+   "from": "E1",
+   "to": "E2",
+   "delta": 0.37814809481822464,
+   "ratio_to_pooled_within_sd": 2.0148817798097665
+  },
+  "h2_delta": -0.02324296537473458,
+  "h2_delta_over_pooled_within_sd": -0.12384520267069968,
+  "conclusion": "组内（生成间）占总变异 66.7%，组间占 33.3%；置换 omnibus p=0.095，组间差异未达显著；E2→E3 的 Δ 仅为组内 sd 的 -0.124 倍"
+ },
+ "internal_measurement_precision": {
+  "kind": "【实测】各 bench_summary.json 的 ci95_bootstrap",
+  "n_matched": 24,
+  "n_measured": 24,
+  "width_median": 0.061235041816166735,
+  "width_mean": 0.08669196907423529,
+  "width_min": 0.001722456873498257,
+  "width_max": 0.26273787911636637,
+  "implied_se_median": 0.015621184136777228,
+  "approximation": "bootstrap CI 非对称，该折算仅取量级，不是严格的参数标准误",
+  "pooled_generation_sd": 0.1458973570244176,
+  "sd_ratio_generation_over_measurement": 9.339711749567622,
+  "variance_ratio": 87.23021556501148,
+  "sd_ratio_anova_within_over_measurement": 12.0142978732644,
+  "variance_ratio_anova_within": 144.34335338752553,
+  "ci_width_ratio_generation_2sd_over_measurement": 4.765159055901847,
+  "per_sample": [
+   {
+    "sample_id": "T01/E0/3",
+    "group": "E0",
+    "ci_lo": 1.1728329662363735,
+    "ci_hi": 1.2108040206646706,
+    "width": 0.03797105442829718,
+    "n_pairs": 30,
+    "bench_median": 1.185234304452583,
+    "metrics_speedup": 1.185234304452583
+   },
+   {
+    "sample_id": "T01/E1/3",
+    "group": "E1",
+    "ci_lo": 0.8024453895712346,
+    "ci_hi": 0.8972548382089628,
+    "width": 0.09480944863772822,
+    "n_pairs": 30,
+    "bench_median": 0.8653063717740788,
+    "metrics_speedup": 0.8653063717740788
+   },
+   {
+    "sample_id": "T01/E2/2",
+    "group": "E2",
+    "ci_lo": 1.040320722547348,
+    "ci_hi": 1.2393479146463244,
+    "width": 0.19902719209897635,
+    "n_pairs": 27,
+    "bench_median": 1.1663658326622421,
+    "metrics_speedup": 1.1663658326622421
+   },
+   {
+    "sample_id": "T01/E2/3",
+    "group": "E2",
+    "ci_lo": 1.166625210734323,
+    "ci_hi": 1.2108032229502783,
+    "width": 0.04417801221595541,
+    "n_pairs": 30,
+    "bench_median": 1.1764524332341841,
+    "metrics_speedup": 1.1764524332341841
+   },
+   {
+    "sample_id": "T01/E3/2",
+    "group": "E3",
+    "ci_lo": 1.59440853531806,
+    "ci_hi": 1.635752493626133,
+    "width": 0.041343958308073026,
+    "n_pairs": 30,
+    "bench_median": 1.6071542130372078,
+    "metrics_speedup": 1.6071542130372078
+   },
+   {
+    "sample_id": "T01/E3/3",
+    "group": "E3",
+    "ci_lo": 1.1614835827222405,
+    "ci_hi": 1.208852757080182,
+    "width": 0.04736917435794141,
+    "n_pairs": 30,
+    "bench_median": 1.1762171852148378,
+    "metrics_speedup": 1.1762171852148378
+   },
+   {
+    "sample_id": "T01/E4/3",
+    "group": "E4",
+    "ci_lo": 1.1565749403275811,
+    "ci_hi": 1.2136037129174113,
+    "width": 0.05702877258983019,
+    "n_pairs": 30,
+    "bench_median": 1.1668730785796426,
+    "metrics_speedup": 1.1668730785796426
+   },
+   {
+    "sample_id": "T01/E0/11",
+    "group": "E0",
+    "ci_lo": 0.7716314127717044,
+    "ci_hi": 0.8847710484214256,
+    "width": 0.11313963564972118,
+    "n_pairs": 30,
+    "bench_median": 0.7909868210071481,
+    "metrics_speedup": 0.7909868210071481
+   },
+   {
+    "sample_id": "T01/E1/9",
+    "group": "E1",
+    "ci_lo": 0.7647655172413793,
+    "ci_hi": 0.8502741932877214,
+    "width": 0.08550867604634205,
+    "n_pairs": 30,
+    "bench_median": 0.7773177397686166,
+    "metrics_speedup": 0.7773177397686166
+   },
+   {
+    "sample_id": "T01/E2/25",
+    "group": "E2",
+    "ci_lo": 1.2766743271809802,
+    "ci_hi": 1.4384155835712804,
+    "width": 0.16174125639030024,
+    "n_pairs": 30,
+    "bench_median": 1.4316839688386183,
+    "metrics_speedup": 1.4316839688386183
+   },
+   {
+    "sample_id": "T01/E2/27",
+    "group": "E2",
+    "ci_lo": 1.3537576711756578,
+    "ci_hi": 1.3928876588543728,
+    "width": 0.039129987678715006,
+    "n_pairs": 27,
+    "bench_median": 1.3796463071769582,
+    "metrics_speedup": 1.3796463071769582
+   },
+   {
+    "sample_id": "T01/E2/28",
+    "group": "E2",
+    "ci_lo": 1.142565055762082,
+    "ci_hi": 1.4053029348784483,
+    "width": 0.26273787911636637,
+    "n_pairs": 24,
+    "bench_median": 1.3454901953920855,
+    "metrics_speedup": 1.3454901953920855
+   },
+   {
+    "sample_id": "T01/E2/29",
+    "group": "E2",
+    "ci_lo": 1.3409170904634715,
+    "ci_hi": 1.3639199365081451,
+    "width": 0.02300284604467362,
+    "n_pairs": 30,
+    "bench_median": 1.356257194422941,
+    "metrics_speedup": 1.356257194422941
+   },
+   {
+    "sample_id": "T01/E2/30",
+    "group": "E2",
+    "ci_lo": 1.1876511393924418,
+    "ci_hi": 1.281022039272231,
+    "width": 0.09337089987978908,
+    "n_pairs": 27,
+    "bench_median": 1.1994601505895723,
+    "metrics_speedup": 1.1994601505895723
+   },
+   {
+    "sample_id": "T01/E2/31",
+    "group": "E2",
+    "ci_lo": 1.0760521356783919,
+    "ci_hi": 1.2636764689118483,
+    "width": 0.1876243332334564,
+    "n_pairs": 24,
+    "bench_median": 1.179013555536249,
+    "metrics_speedup": 1.179013555536249
+   },
+   {
+    "sample_id": "T01/E2/32",
+    "group": "E2",
+    "ci_lo": 0.7680471531548003,
+    "ci_hi": 0.8469097806163433,
+    "width": 0.07886262746154293,
+    "n_pairs": 30,
+    "bench_median": 0.8223794565181817,
+    "metrics_speedup": 0.8223794565181817
+   },
+   {
+    "sample_id": "T01/E3/4",
+    "group": "E3",
+    "ci_lo": 1.1847387739885917,
+    "ci_hi": 1.2353635874928477,
+    "width": 0.05062481350425596,
+    "n_pairs": 30,
+    "bench_median": 1.19177452058192,
+    "metrics_speedup": 1.19177452058192
+   },
+   {
+    "sample_id": "T01/E3/6",
+    "group": "E3",
+    "ci_lo": 1.1519143339060331,
+    "ci_hi": 1.2021593814086469,
+    "width": 0.050245047502613716,
+    "n_pairs": 30,
+    "bench_median": 1.1829522731575386,
+    "metrics_speedup": 1.1829522731575386
+   },
+   {
+    "sample_id": "T01/E3/9",
+    "group": "E3",
+    "ci_lo": 1.0292599960731723,
+    "ci_hi": 1.123824349172953,
+    "width": 0.09456435309978062,
+    "n_pairs": 30,
+    "bench_median": 1.083920976966481,
+    "metrics_speedup": 1.083920976966481
+   },
+   {
+    "sample_id": "T01/E4/9",
+    "group": "E4",
+    "ci_lo": 1.1649848772922544,
+    "ci_hi": 1.2245345664587692,
+    "width": 0.05954968916651482,
+    "n_pairs": 30,
+    "bench_median": 1.1747327733325346,
+    "metrics_speedup": 1.1747327733325346
+   },
+   {
+    "sample_id": "T02/E3/13",
+    "group": "E3",
+    "ci_lo": 0.9612238673248569,
+    "ci_hi": 1.0241442617906755,
+    "width": 0.06292039446581865,
+    "n_pairs": 28,
+    "bench_median": 1.0214998116685323,
+    "metrics_speedup": 1.0214998116685323
+   },
+   {
+    "sample_id": "T03/E3/13",
+    "group": "E3",
+    "ci_lo": 0.9983678228156935,
+    "ci_hi": 1.0000902796891917,
+    "width": 0.001722456873498257,
+    "n_pairs": 40,
+    "bench_median": 0.9993083854447187,
+    "metrics_speedup": 0.9993083854447187
+   },
+   {
+    "sample_id": "T09/E3/12",
+    "group": "E3",
+    "ci_lo": 1.185234961722054,
+    "ci_hi": 1.373241696919706,
+    "width": 0.1880067351976522,
+    "n_pairs": 30,
+    "bench_median": 1.3724325676230187,
+    "metrics_speedup": 1.3724325676230187
+   },
+   {
+    "sample_id": "T13/E3/13",
+    "group": "E3",
+    "ci_lo": 0.9977593240465366,
+    "ci_hi": 1.0038873378803406,
+    "width": 0.0061280138338040135,
+    "n_pairs": 40,
+    "bench_median": 1.0009542937245453,
+    "metrics_speedup": 1.0009542937245453
+   }
+  ],
+  "conclusion": "生成间 sd（既有口径 0.111 / ANOVA 口径 0.182）约为单次生成内部等效测量标准误的 9.3 / 12.0 倍（方差约 87 / 144 倍）；真机测量噪声已受 §6 串行/交替/多轮协议控制，继续加测量轮次收益有限，瓶颈在独立生成次数"
+ },
+ "task_matched_sensitivity": {
+  "kind": "【bootstrap/置换统计量】探索性分层敏感性检验",
+  "scope": "仅 T01（唯一在 E2 与 E3 同时有测速样本的任务）",
+  "n_E2": 9,
+  "n_E3": 5,
+  "median_E2": 1.1994601505895723,
+  "median_E3": 1.1829522731575386,
+  "delta": -0.016507877432033746,
+  "perm_p": 0.5874206289685515,
+  "note": "不计入 §1 的 10 组校正族；用于说明 E2/E3 任务组成不均衡带来的混杂，不构成新假设检验结论"
+ },
+ "stratified_bootstrap_and_extrapolation": {
+  "target_statistic": "Δ = median(E3) - median(E2)",
+  "observed_delta_T2_to_T3": -0.02324296537473458,
+  "current_n": {
+   "E2": 9,
+   "E3": 9
+  },
+  "current_stratified_bootstrap": {
+   "n_replicates": 10000,
+   "delta_median_of_replicates": -0.1155391736230913,
+   "delta_mean_of_replicates": -0.10586612496111622,
+   "ci95_lo": -0.3347573827544086,
+   "ci95_hi": 0.025408687919677764,
+   "ci95_width": 0.36016607067408635,
+   "frac_delta_gt_0": 0.1553,
+   "ci95_excludes_0": false,
+   "kind": "【bootstrap/置换统计量】按组分层、组内当前 n 有放回重采样",
+   "n_E2": 9,
+   "n_E3": 9,
+   "observed_delta": -0.02324296537473458
+  },
+  "extrapolation": [
+   {
+    "target_n_per_group": 10,
+    "A_empirical_plug_in": {
+     "n_replicates": 10000,
+     "delta_median_of_replicates": -0.09490639934871803,
+     "delta_mean_of_replicates": -0.10380239774917076,
+     "ci95_lo": -0.3035468001054342,
+     "ci95_hi": 0.08845556732736792,
+     "ci95_width": 0.39200236743280215,
+     "frac_delta_gt_0": 0.1429,
+     "ci95_excludes_0": false,
+     "kind": "【参数外推假设】经验分布即总体（有放回抽样）"
+    },
+    "B_normal_sensitivity": {
+     "n_replicates": 10000,
+     "delta_median_of_replicates": -0.021514490481723714,
+     "delta_mean_of_replicates": -0.02197126309691279,
+     "ci95_lo": -0.1755619072052188,
+     "ci95_hi": 0.12704002535522285,
+     "ci95_width": 0.30260193256044166,
+     "frac_delta_gt_0": 0.3898,
+     "ci95_excludes_0": false,
+     "kind": "【参数外推假设】各组 N(组中位数, 合并 sd²)"
+    },
+    "analytic_ci95_halfwidth_mean_based": 0.12788467195330847,
+    "analytic_mde_power_0_8": 0.18269238850472636
+   },
+   {
+    "target_n_per_group": 20,
+    "A_empirical_plug_in": {
+     "n_replicates": 10000,
+     "delta_median_of_replicates": -0.0895228998332902,
+     "delta_mean_of_replicates": -0.09136679415975418,
+     "ci95_lo": -0.26695271794103226,
+     "ci95_hi": 0.006499839923354456,
+     "ci95_width": 0.2734525578643867,
+     "frac_delta_gt_0": 0.0973,
+     "ci95_excludes_0": false,
+     "kind": "【参数外推假设】经验分布即总体（有放回抽样）"
+    },
+    "B_normal_sensitivity": {
+     "n_replicates": 10000,
+     "delta_median_of_replicates": -0.02371335336007263,
+     "delta_mean_of_replicates": -0.02365908080440833,
+     "ci95_lo": -0.13454828504713268,
+     "ci95_hi": 0.08794938730900004,
+     "ci95_width": 0.22249767235613271,
+     "frac_delta_gt_0": 0.3428,
+     "ci95_excludes_0": false,
+     "kind": "【参数外推假设】各组 N(组中位数, 合并 sd²)"
+    },
+    "analytic_ci95_halfwidth_mean_based": 0.0904281187480015,
+    "analytic_mde_power_0_8": 0.12918302678285926
+   }
+  ],
+  "analytic_reference": {
+   "formula": "均值型 Δ 的 95% CI 半宽 ≈ 1.96·sd·sqrt(1/n1+1/n2)；MDE(α=.05,power=.8)=(1.96+0.84)·sd·sqrt(2/n)",
+   "current_uneven_n_ci95_halfwidth": 0.13480228039863634,
+   "rows": [
+    {
+     "n_per_group": 10,
+     "ci95_halfwidth": 0.12788467195330847,
+     "mde": 0.18269238850472636
+    },
+    {
+     "n_per_group": 20,
+     "ci95_halfwidth": 0.0904281187480015,
+     "mde": 0.12918302678285926
+    }
+   ],
+   "shrink_vs_current": {
+    "10": 0.9486832980505139,
+    "20": 0.6708203932499369
+   },
+   "caveat": "中位数型 Δ 的正态近似方差约为均值的 1.253 倍，解析式仅作量级参考"
+  },
+  "extrapolation_assumptions": [
+   "【参数外推假设 A】各组现有经验分布就是该组真实总体分布；n=10/20 的样本由该分布有放回生成",
+   "【参数外推假设 B】各组服从 N(组中位数, 合并生成间 sd²)，作为 A 的正态敏感性对照",
+   "两组独立、无任务/模型/批次漂移，且新样本同样满足 correct_code 过滤与污染标签状态",
+   "未新增任何实测样本；结果是条件于上述假设的预测，不得表述为实验结果"
+  ],
+  "known_bias": "E2 的经验分布只有 2 个点，plug-in 下 E2 中位数仅能取 3 个值，会系统性低估 E2 抽样变异；假设 B（正态）用于给出更保守的对照，两者结论并列报告",
+  "conclusion": "【参数外推假设】n 从 (2,8) 增到 10/组、20/组，Δ 的 CI 宽度按 sqrt(n) 收缩，但观测 |Δ| 远小于任一外推 CI 半宽，增加样本量不能使 H2 显著；n=20/组仅能可靠检出约 0.1 量级效应，与既有效力估算一致"
+ },
+ "causal_scope": {
+  "dual_metric": {
+   "source": "02-experiment-plan.md §5 + EXPERIMENT_CONFIG.md「评价口径修订」",
+   "correct": "严格口径：编译+测试+无越权/超时，用于功能正确性；越权计入分母不剔除",
+   "correct_code": "代码级口径：只看编译+测试，用于优化有效性",
+   "privilege_contaminated": "污染标签单独报告，不静默丢弃样本",
+   "measured_contaminated": "24/24 测速样本均为 True（实测）"
+  },
+  "supported": [
+   {
+    "id": "S1",
+    "claim": "在 24 个 correct_code 且有串行 A/B 测速的样本上，各组加速中位数、bootstrap CI、生成间 sd 可作描述性报告",
+    "kind": "描述性统计（实测 + bootstrap 统计量）",
+    "evidence": "statistical_power.json / metrics.json"
+   },
+   {
+    "id": "S2",
+    "claim": "加速比总变异中组内（生成间）成分占多数，且单次生成的内部测量 CI 远窄于生成间离散度",
+    "kind": "描述性方差分解，不构成机制归因",
+    "evidence": "本文 §2 ANOVA 与 bench_summary.json ci95_bootstrap"
+   },
+   {
+    "id": "S3",
+    "claim": "10 组两两比较经 Bonferroni / BH-FDR 校正后没有任何一组达到 α=0.05",
+    "kind": "假设检验结论：未检出差异，不等于证明无差异",
+    "evidence": "本文 §1"
+   },
+   {
+    "id": "S4",
+    "claim": "在设计网格与实际完成样本、越权污染标签、correct / correct_code 两个口径的比例上可作如实的设计与数据完整性报告",
+    "kind": "§5 双口径描述性报告",
+    "evidence": "metrics.json _meta/design、privilege_analysis.md"
+   },
+   {
+    "id": "S5",
+    "claim": "在明确写出的分布假设下，可给出「样本量 → Δ 的 CI 宽度 / 最小可检出效应」的设计建议",
+    "kind": "参数外推假设（预测，不是实测）",
+    "evidence": "本文 §3"
+   }
+  ],
+  "n_supported": 5,
+  "unsupported": [
+   {
+    "id": "U1",
+    "claim": "条件性知识（E3）因果地优于普通知识（E2），即 H2 成立",
+    "reason": "E2→E3 Δ=-0.0232、置换 p=0.268，校正后亦不显著；且 E2/E3 任务组成不同"
+   },
+   {
+    "id": "U2",
+    "claim": "知识组织方式（E0–E4）因果地造成任一稳定的加速差异",
+    "reason": "10 组两两检验校正后 0 组显著（置换 omnibus 见 variance_decomposition.omnibus_permutation）；样本非均衡且未完成随机化网格"
+   },
+   {
+    "id": "U3",
+    "claim": "未校正 p<0.05 的两两比较是真实效应（当前：E1→E2）",
+    "reason": "该族 10 组比较经 Bonferroni/BH 校正后 0 组显著；最小 Bonferroni p=0.383、最小 BH q=0.383，未校正最小 p=0.038 不能作为真实效应证据"
+   },
+   {
+    "id": "U4",
+    "claim": "组内方差主要由 LLM 生成随机性造成",
+    "reason": "方差分解只能给出组内/组间占比；组内混合了任务族、形状、模型（hy4-ioa / hy4flash）、重复编号与真机噪声，未做随机化分派或混合效应识别"
+   },
+   {
+    "id": "U5",
+    "claim": "correct_code 子集上的加速效应可外推到全部生成（ITT 效应）",
+    "reason": "§5 规定只有 correct_code 进入优化有效性统计；正确性本身是处理后变量，条件化于存活者产生选择/对撞偏倚，不能解释为对全部生成的因果效应"
+   },
+   {
+    "id": "U6",
+    "claim": "越权污染标签不影响加速估计，污染与无污染样本可等同比较",
+    "reason": "24/24 个测速样本 privilege_contaminated=True，严格 correct 口径下无干净测速对照；污染标签只能单列报告，无法估计其偏倚方向与大小"
+   },
+   {
+    "id": "U7",
+    "claim": "E2→E3 的 Δ 是组效应而非任务组成差异",
+    "reason": "E2 与 E3 的测速样本任务组成不均衡（见 sample_scope.task_composition_among_measured），任务未随机化分派；任务匹配（T01-only）敏感性检验仅作探索性参考"
+   },
+   {
+    "id": "U8",
+    "claim": "把各组样本数翻到 10 或 20 就能使 H2 变显著",
+    "reason": "§3 参数外推显示 n=20/组时 Δ 的 CI 仍远宽于观测 |Δ|；增加 n 只能提高对较大量级效应的检出能力"
+   },
+   {
+    "id": "U9",
+    "claim": "OS 级路径隔离（config_v3）因果地降低内容访问越权率 / 答案泄漏率",
+    "reason": "v2 与 v3 是不同批次、不同配置、混合模型的非随机前后对照，无随机化与同期对照；只能报告口径下的观测比例"
+   },
+   {
+    "id": "U10",
+    "claim": "未见族上适用性判断的差异由条件性知识因果导致",
+    "reason": "只有 E4 显式输出判断；oracle 由人工注入规格下的产出建立；分组未按任务/模型随机化且设计网格 225 未完成（当前 61 个样本）"
+   },
+   {
+    "id": "U11",
+    "claim": "加速差异由知识内容而非模型 / 框架能力差异造成",
+    "reason": "测速样本以单一模型为主、仅少量第二模型（见 sample_scope.model_mix_among_measured），且模型与组、批次、任务相关；单一框架单一硬件，无模型内随机化对照"
+   }
+  ],
+  "n_unsupported": 11,
+  "reading_rule": "「未支持」指当前设计与数据不足以识别该因果量，不等于该效应为假或为零"
+ }
+}

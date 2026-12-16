@@ -1,0 +1,5 @@
+src/layer/riscv/deconvolution_riscv.cpp
+src/layer/riscv/deconvolution_riscv.h
+src/layer/riscv/deconvolution_riscv_zfh.cpp
+src/layer/riscv/deconvolution_packed.h
+src/layer/riscv/deconvolution_packed_fp16s.h

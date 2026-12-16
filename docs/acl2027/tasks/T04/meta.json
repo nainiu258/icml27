@@ -1,0 +1,19 @@
+{
+  "id": "T04",
+  "family": "InstanceNorm",
+  "category": "直接适用",
+  "src_files": [
+    "src/layer/riscv/instancenorm_riscv.cpp",
+    "src/layer/riscv/instancenorm_riscv.h",
+    "src/layer/riscv/instancenorm_riscv_zfh.cpp"
+  ],
+  "test_binaries": [
+    "test_instancenorm"
+  ],
+  "shapes": [
+    "instancenorm 32 32 64 200 1 1",
+    "instancenorm 64 64 128 20 1 1",
+    "instancenorm 32 32 64 200 0 1",
+    "instancenorm 16 16 32 200 0 1"
+  ]
+}

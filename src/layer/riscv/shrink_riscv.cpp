@@ -10,6 +10,13 @@
 #include "cpu.h"
 #include "riscv_usability.h"
 
+// register-aware (LMUL, NR) trade for fp32 elementwise kernels: LMUL=8 costs
+// 8 registers per chain; NR<=4 chains stay inside the 32-register budget.
+// 1 = baseline (NR=1).
+#ifndef NCNN_RVV_EL2_F32_NR
+#define NCNN_RVV_EL2_F32_NR 1
+#endif
+
 namespace ncnn {
 
 #if NCNN_BF16
@@ -68,6 +75,32 @@ int Shrink_riscv::forward_inplace(Mat& bottom_top_blob, const Option& opt) const
 
 #if __riscv_vector
         int n = size;
+#if __riscv_vector && !defined(__riscv_xtheadvector) && NCNN_RVV_EL2_F32_NR >= 2
+        // (L=8, NR=N): N interleaved chains over consecutive chunks
+#define EL2_SHRINK_CHAIN(i)                                                        \
+        vfloat32m8_t _p##i = __riscv_vle32_v_f32m8(ptr + vl * i, vl);              \
+        vbool4_t _lower##i = __riscv_vmflt_vf_f32m8_b4(_p##i, -lambd, vl);         \
+        vbool4_t _higher##i = __riscv_vmfgt_vf_f32m8_b4(_p##i, lambd, vl);         \
+        vfloat32m8_t _out##i = __riscv_vfmv_v_f_f32m8(0.f, vl);                    \
+        _out##i = __riscv_vfadd_vf_f32m8_mu(_lower##i, _out##i, _p##i, bias, vl);  \
+        _out##i = __riscv_vfsub_vf_f32m8_mu(_higher##i, _out##i, _p##i, bias, vl); \
+        __riscv_vse32_v_f32m8(ptr + vl * i, _out##i, vl);
+        while (n >= 32 * NCNN_RVV_EL2_F32_NR)
+        {
+            size_t vl = __riscv_vsetvl_e32m8(n / NCNN_RVV_EL2_F32_NR);
+            EL2_SHRINK_CHAIN(0)
+            EL2_SHRINK_CHAIN(1)
+#if NCNN_RVV_EL2_F32_NR >= 3
+            EL2_SHRINK_CHAIN(2)
+#endif
+#if NCNN_RVV_EL2_F32_NR >= 4
+            EL2_SHRINK_CHAIN(3)
+#endif
+            ptr += vl * NCNN_RVV_EL2_F32_NR;
+            n -= vl * NCNN_RVV_EL2_F32_NR;
+        }
+#undef EL2_SHRINK_CHAIN
+#endif
         while (n > 0)
         {
             size_t vl = __riscv_vsetvl_e32m8(n);

@@ -1,6 +1,8 @@
 // Copyright 2026 <pchar.cn> futz12
 // SPDX-License-Identifier: BSD-3-Clause
 
+#include "regaware_bf16s.h"
+
 #if NCNN_RUNTIME_CPU && NCNN_ZVFBFMIN && __riscv_vector && !__riscv_zvfbfmin
 void gelu_bf16s_zvfbfmin(Mat& bottom_top_blob, int fast_gelu, const Option& opt);
 #endif
@@ -30,6 +32,26 @@ static void gelu_bf16s(Mat& bottom_top_blob, int fast_gelu, const Option& opt)
             old_fxcr = csrrw_fxcr((old_fxcr | (1ul << 31)) & ~(7ul << 24));
 #endif
             int n = size;
+#if NCNN_RVV_BF16S_M8 && NCNN_RVV_BF16S_M8_MATH
+            while (n > 0)
+            {
+                size_t vl = __riscv_vsetvl_e16m4(n);
+                vfloat32m8_t _p = bfloat2float_rvv(__riscv_vle16_v_u16m4(ptr, vl), vl);
+
+                vfloat32m8_t _arg = __riscv_vfmul_vf_f32m8(
+                                        __riscv_vfmul_vv_f32m8(__riscv_vfmul_vv_f32m8(_p, _p, vl), _p, vl), 0.044715f, vl);
+
+                _arg = __riscv_vfadd_vv_f32m8(_p, _arg, vl);
+                _arg = __riscv_vfmul_vf_f32m8(_arg, 0.79788452f, vl);
+                vfloat32m8_t _tanharg = tanh_ps(_arg, vl);
+                _p = __riscv_vfmul_vf_f32m8(
+                         __riscv_vfmul_vv_f32m8(_p, __riscv_vfadd_vf_f32m8(_tanharg, 1.f, vl), vl), .5f, vl);
+
+                __riscv_vse16_v_u16m4(ptr, float2bfloat_rvv(_p, vl), vl);
+                n -= vl;
+                ptr += vl;
+            }
+#else
             while (n > 0)
             {
                 size_t vl = __riscv_vsetvl_e16m2(n);
@@ -48,6 +70,7 @@ static void gelu_bf16s(Mat& bottom_top_blob, int fast_gelu, const Option& opt)
                 n -= vl;
                 ptr += vl;
             }
+#endif // NCNN_RVV_BF16S_M8
 #if __riscv_xtheadvector && !(NCNN_ZVFBFMIN && __riscv_zvfbfmin)
             csrrw_fxcr(old_fxcr | (csrr_fxcr() & 0x3f));
 #endif
@@ -73,6 +96,24 @@ static void gelu_bf16s(Mat& bottom_top_blob, int fast_gelu, const Option& opt)
             old_fxcr = csrrw_fxcr((old_fxcr | (1ul << 31)) & ~(7ul << 24));
 #endif
             int n = size;
+#if NCNN_RVV_BF16S_M8 && NCNN_RVV_BF16S_M8_MATH
+            while (n > 0)
+            {
+                size_t vl = __riscv_vsetvl_e16m4(n);
+                vfloat32m8_t _p = bfloat2float_rvv(__riscv_vle16_v_u16m4(ptr, vl), vl);
+                vfloat32m8_t _perfc = __riscv_vfmul_vf_f32m8(_p, -.70710678f, vl);
+                _p = __riscv_vfmul_vf_f32m8(_p, .5f, vl);
+                // y = x * P(X <= x) where X ~ N(0, 1)
+
+                _perfc = erfc_ps(_perfc, vl);
+
+                _p = __riscv_vfmul_vv_f32m8(_p, _perfc, vl);
+                __riscv_vse16_v_u16m4(ptr, float2bfloat_rvv(_p, vl), vl);
+
+                n -= vl;
+                ptr += vl;
+            }
+#else
             while (n > 0)
             {
                 size_t vl = __riscv_vsetvl_e16m2(n);
@@ -89,6 +130,7 @@ static void gelu_bf16s(Mat& bottom_top_blob, int fast_gelu, const Option& opt)
                 n -= vl;
                 ptr += vl;
             }
+#endif // NCNN_RVV_BF16S_M8
 #if __riscv_xtheadvector && !(NCNN_ZVFBFMIN && __riscv_zvfbfmin)
             csrrw_fxcr(old_fxcr | (csrr_fxcr() & 0x3f));
 #endif

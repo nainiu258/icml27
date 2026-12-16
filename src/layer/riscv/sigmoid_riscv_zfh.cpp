@@ -11,6 +11,13 @@
 #endif
 #endif // __riscv_vector
 
+// register-aware (LMUL, NR) trade for fp16-storage/fp32-arithmetic kernels.
+// 8 = (L=8,NR=1) baseline, 4 = (L=4,NR=2): two interleaved independent
+// chains over contiguous chunks, same 8-register data budget.  1 = baseline.
+#ifndef NCNN_RVV_EL2_FP16S_LMUL
+#define NCNN_RVV_EL2_FP16S_LMUL 8
+#endif
+
 namespace ncnn {
 
 #if NCNN_ZFH
@@ -30,6 +37,23 @@ int Sigmoid_riscv::forward_inplace_fp16s(Mat& bottom_top_blob, const Option& opt
 
 #if __riscv_zvfh
         int n = size;
+#if __riscv_vector && !defined(__riscv_xtheadvector) && NCNN_RVV_EL2_FP16S_LMUL == 4
+        // (L=4, NR=2): 2 x vfloat32m4_t = 8 data registers, no gather
+        while (n >= 32)
+        {
+            size_t vl = __riscv_vsetvl_e32m4(n / 2);
+
+            vfloat32m4_t _p0 = __riscv_vfwcvt_f_f_v_f32m4(__riscv_vle16_v_f16m2(ptr, vl), vl);
+            vfloat32m4_t _p1 = __riscv_vfwcvt_f_f_v_f32m4(__riscv_vle16_v_f16m2(ptr + vl, vl), vl);
+            _p0 = sigmoid_ps(_p0, vl);
+            _p1 = sigmoid_ps(_p1, vl);
+            __riscv_vse16_v_f16m2(ptr, __riscv_vfncvt_f_f_w_f16m2(_p0, vl), vl);
+            __riscv_vse16_v_f16m2(ptr + vl, __riscv_vfncvt_f_f_w_f16m2(_p1, vl), vl);
+
+            ptr += vl * 2;
+            n -= vl * 2;
+        }
+#endif
         while (n > 0)
         {
             size_t vl = __riscv_vsetvl_e16m4(n);

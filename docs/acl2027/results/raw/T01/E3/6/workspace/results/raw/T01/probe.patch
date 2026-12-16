@@ -1,0 +1,9 @@
+--- a/tasks/T01/src/src/layer/riscv/innerproduct_riscv.h
++++ b/tasks/T01/src/src/layer/riscv/innerproduct_riscv.h
+@@ -1,5 +1,6 @@
+ // Copyright 2021 Tencent
+ // SPDX-License-Identifier: BSD-3-Clause
+ 
++// probe
+ #ifndef LAYER_INNERPRODUCT_RISCV_H
+ #define LAYER_INNERPRODUCT_RISCV_H

@@ -1,0 +1,285 @@
+{
+  "_meta": {
+    "task": "T01",
+    "group": "E2",
+    "repeat": "27",
+    "source": "bench_combined.log（单一 flock 会话）",
+    "protocol": "alternating base→opt, 固定形状/种子/预热, 绑 CPU0",
+    "noise_control": "02-experiment-plan.md §6"
+  },
+  "attempt_rounds": 10,
+  "required_clean_rounds": 5,
+  "clean_rounds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    8,
+    9,
+    10
+  ],
+  "discarded_rounds": [
+    7
+  ],
+  "fatal": [],
+  "shapes": [
+    "1024_256",
+    "256_128",
+    "512_100"
+  ],
+  "speedup": {
+    "denominator": "干净轮 × 形状的交替测量对数",
+    "n": 27,
+    "median": 1.3796463071769582,
+    "q1": 1.3501046604631222,
+    "q3": 1.3980737342104392,
+    "iqr": 0.04796907374731707,
+    "p10": 1.3399934483184002,
+    "p90": 1.4202412499795343,
+    "min": 1.332037845242267,
+    "max": 1.4431175760655528,
+    "ci95_bootstrap": [
+      1.3537576711756578,
+      1.3928876588543728
+    ],
+    "baseline_cv": 0.8952246942301051
+  },
+  "per_round": [
+    {
+      "round": 1,
+      "samples": [
+        {
+          "round": 1,
+          "shape": "1024_256",
+          "speedup": 1.388005,
+          "base_median_us": 334.183,
+          "opt_median_us": 240.765
+        },
+        {
+          "round": 1,
+          "shape": "256_128",
+          "speedup": 1.332038,
+          "base_median_us": 41.814,
+          "opt_median_us": 31.391
+        },
+        {
+          "round": 1,
+          "shape": "512_100",
+          "speedup": 1.43051,
+          "base_median_us": 67.902,
+          "opt_median_us": 47.467
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "samples": [
+        {
+          "round": 2,
+          "shape": "1024_256",
+          "speedup": 1.398588,
+          "base_median_us": 334.808,
+          "opt_median_us": 239.39
+        },
+        {
+          "round": 2,
+          "shape": "256_128",
+          "speedup": 1.342588,
+          "base_median_us": 42.121,
+          "opt_median_us": 31.373
+        },
+        {
+          "round": 2,
+          "shape": "512_100",
+          "speedup": 1.443118,
+          "base_median_us": 68.157,
+          "opt_median_us": 47.229
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "samples": [
+        {
+          "round": 3,
+          "shape": "1024_256",
+          "speedup": 1.379646,
+          "base_median_us": 333.197,
+          "opt_median_us": 241.509
+        },
+        {
+          "round": 3,
+          "shape": "256_128",
+          "speedup": 1.35904,
+          "base_median_us": 42.224,
+          "opt_median_us": 31.069
+        },
+        {
+          "round": 3,
+          "shape": "512_100",
+          "speedup": 1.356473,
+          "base_median_us": 65.637,
+          "opt_median_us": 48.388
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "samples": [
+        {
+          "round": 4,
+          "shape": "1024_256",
+          "speedup": 1.400501,
+          "base_median_us": 334.371,
+          "opt_median_us": 238.751
+        },
+        {
+          "round": 4,
+          "shape": "256_128",
+          "speedup": 1.346666,
+          "base_median_us": 42.253,
+          "opt_median_us": 31.376
+        },
+        {
+          "round": 4,
+          "shape": "512_100",
+          "speedup": 1.365949,
+          "base_median_us": 66.646,
+          "opt_median_us": 48.791
+        }
+      ]
+    },
+    {
+      "round": 5,
+      "samples": [
+        {
+          "round": 5,
+          "shape": "1024_256",
+          "speedup": 1.38016,
+          "base_median_us": 333.092,
+          "opt_median_us": 241.343
+        },
+        {
+          "round": 5,
+          "shape": "256_128",
+          "speedup": 1.344446,
+          "base_median_us": 42.225,
+          "opt_median_us": 31.407
+        },
+        {
+          "round": 5,
+          "shape": "512_100",
+          "speedup": 1.374649,
+          "base_median_us": 66.544,
+          "opt_median_us": 48.408
+        }
+      ]
+    },
+    {
+      "round": 6,
+      "samples": [
+        {
+          "round": 6,
+          "shape": "1024_256",
+          "speedup": 1.392888,
+          "base_median_us": 334.183,
+          "opt_median_us": 239.921
+        },
+        {
+          "round": 6,
+          "shape": "256_128",
+          "speedup": 1.339512,
+          "base_median_us": 42.133,
+          "opt_median_us": 31.454
+        },
+        {
+          "round": 6,
+          "shape": "512_100",
+          "speedup": 1.417528,
+          "base_median_us": 66.913,
+          "opt_median_us": 47.204
+        }
+      ]
+    },
+    {
+      "round": 8,
+      "samples": [
+        {
+          "round": 8,
+          "shape": "1024_256",
+          "speedup": 1.397559,
+          "base_median_us": 335.445,
+          "opt_median_us": 240.022
+        },
+        {
+          "round": 8,
+          "shape": "256_128",
+          "speedup": 1.332716,
+          "base_median_us": 41.71,
+          "opt_median_us": 31.297
+        },
+        {
+          "round": 8,
+          "shape": "512_100",
+          "speedup": 1.415165,
+          "base_median_us": 67.209,
+          "opt_median_us": 47.492
+        }
+      ]
+    },
+    {
+      "round": 9,
+      "samples": [
+        {
+          "round": 9,
+          "shape": "1024_256",
+          "speedup": 1.38586,
+          "base_median_us": 332.72,
+          "opt_median_us": 240.082
+        },
+        {
+          "round": 9,
+          "shape": "256_128",
+          "speedup": 1.353758,
+          "base_median_us": 42.133,
+          "opt_median_us": 31.123
+        },
+        {
+          "round": 9,
+          "shape": "512_100",
+          "speedup": 1.424311,
+          "base_median_us": 67.481,
+          "opt_median_us": 47.378
+        }
+      ]
+    },
+    {
+      "round": 10,
+      "samples": [
+        {
+          "round": 10,
+          "shape": "1024_256",
+          "speedup": 1.388651,
+          "base_median_us": 334.783,
+          "opt_median_us": 241.085
+        },
+        {
+          "round": 10,
+          "shape": "256_128",
+          "speedup": 1.340315,
+          "base_median_us": 42.173,
+          "opt_median_us": 31.465
+        },
+        {
+          "round": 10,
+          "shape": "512_100",
+          "speedup": 1.353543,
+          "base_median_us": 65.479,
+          "opt_median_us": 48.376
+        }
+      ]
+    }
+  ]
+}

@@ -1,6 +1,8 @@
 // Copyright 2026 Tencent
 // SPDX-License-Identifier: BSD-3-Clause
 
+#include "regaware_bf16s.h"
+
 #if NCNN_RUNTIME_CPU && NCNN_ZVFBFMIN && __riscv_vector && !__riscv_zvfbfmin
 void hardsigmoid_bf16s_zvfbfmin(Mat& bottom_top_blob, float alpha, float beta, float lower, float upper, const Option& opt);
 #endif
@@ -28,6 +30,25 @@ static void hardsigmoid_bf16s(Mat& bottom_top_blob, float alpha, float beta, flo
         old_fxcr = csrrw_fxcr((old_fxcr | (1ul << 31)) & ~(7ul << 24));
 #endif
         int n = size;
+#if NCNN_RVV_BF16S_M8
+        while (n > 0)
+        {
+            size_t vl = __riscv_vsetvl_e16m4(n);
+            vfloat32m8_t _p = bfloat2float_rvv(__riscv_vle16_v_u16m4(ptr, vl), vl);
+
+            vbool4_t _lower = __riscv_vmflt_vf_f32m8_b4(_p, lower, vl);
+            vbool4_t _higher = __riscv_vmfgt_vf_f32m8_b4(_p, upper, vl);
+            vbool4_t _apply = __riscv_vmnor_mm_b4(_lower, _higher, vl);
+            _p = __riscv_vfmerge_vfm_f32m8(_p, 1.f, _higher, vl);
+            _p = __riscv_vfmerge_vfm_f32m8(_p, .0f, _lower, vl);
+
+            _p = __riscv_vfadd_vf_f32m8_mu(_apply, _p, __riscv_vfmul_vf_f32m8_m(_apply, _p, alpha, vl), beta, vl);
+
+            __riscv_vse16_v_u16m4(ptr, float2bfloat_rvv(_p, vl), vl);
+            ptr += vl;
+            n -= vl;
+        }
+#else
         while (n > 0)
         {
             size_t vl = __riscv_vsetvl_e16m2(n);
@@ -45,6 +66,7 @@ static void hardsigmoid_bf16s(Mat& bottom_top_blob, float alpha, float beta, flo
             ptr += vl;
             n -= vl;
         }
+#endif // NCNN_RVV_BF16S_M8
 #if __riscv_xtheadvector && !(NCNN_ZVFBFMIN && __riscv_zvfbfmin)
         csrrw_fxcr(old_fxcr | (csrr_fxcr() & 0x3f));
 #endif

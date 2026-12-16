@@ -1,0 +1,74 @@
+// Copyright 2021 Tencent
+// SPDX-License-Identifier: BSD-3-Clause
+
+#ifndef LAYER_INNERPRODUCT_RISCV_H
+#define LAYER_INNERPRODUCT_RISCV_H
+
+#include "innerproduct.h"
+
+// register-aware innerproduct: trade NR against LMUL under the 32-vector-
+// register budget (K230/C908: VLEN=128, packn=4).  LMUL=4 packs 4 output
+// groups (4*packn lanes) into one accumulator and interleaves their weights
+// per input element.  NCNN_RVV_INNERPRODUCT_NR is the number of m4
+// accumulators in flight; each costs 4 regs for the accumulator and 4 regs
+// for the m4 weight operand, so the live set is L*NR + R_op = 4*NR + 4*NR
+// (plus hidden scalar operands / temporaries) <= 32, i.e. NR <= 4.
+// NR=2 leaves half of the register file for hidden operands and temporaries
+// so widening cannot be eaten by spills, while keeping two independent
+// accumulator chains in flight.
+// Set NCNN_RVV_INNERPRODUCT_LMUL=1 (or an out-of-budget NR) to close the
+// widened path and fall back to the original m1 layout, without changing the
+// default build.  This is the knob to turn off the change path on regression.
+#ifndef NCNN_RVV_INNERPRODUCT_LMUL
+#define NCNN_RVV_INNERPRODUCT_LMUL 4
+#endif
+#ifndef NCNN_RVV_INNERPRODUCT_NR
+#define NCNN_RVV_INNERPRODUCT_NR 2
+#endif
+#if NCNN_RVV_INNERPRODUCT_LMUL == 4 && (NCNN_RVV_INNERPRODUCT_NR < 1 || NCNN_RVV_INNERPRODUCT_NR > 4)
+#undef NCNN_RVV_INNERPRODUCT_LMUL
+#define NCNN_RVV_INNERPRODUCT_LMUL 1
+#endif
+// xtheadvector has its own intrinsics/layout; keep the original path there.
+#if __riscv_vector && !defined(__riscv_xtheadvector) && NCNN_RVV_INNERPRODUCT_LMUL == 4
+#define NCNN_RVV_INNERPRODUCT_LMUL4 1
+#else
+#define NCNN_RVV_INNERPRODUCT_LMUL4 0
+#endif
+
+namespace ncnn {
+
+class InnerProduct_riscv : public InnerProduct
+{
+public:
+    InnerProduct_riscv();
+
+    virtual int create_pipeline(const Option& opt);
+    virtual int destroy_pipeline(const Option& opt);
+
+    virtual int forward(const Mat& bottom_blob, Mat& top_blob, const Option& opt) const;
+
+protected:
+#if NCNN_ZFH
+    int create_pipeline_fp16s(const Option& opt);
+    int forward_fp16s(const Mat& bottom_blob, Mat& top_blob, const Option& opt) const;
+    int forward_fp16sa(const Mat& bottom_blob, Mat& top_blob, const Option& opt) const;
+#endif
+
+public:
+    Layer* flatten;
+
+    Mat weight_data_tm;
+
+#if NCNN_RVV_INNERPRODUCT_LMUL == 4
+    // register-aware layout: [num_input][num_output/(4*NR*packn)][4*NR*packn]
+    Mat weight_data_tm_lmul4;
+#endif
+
+    // fp16
+    Mat bias_data_fp16;
+};
+
+} // namespace ncnn
+
+#endif // LAYER_INNERPRODUCT_RISCV_H

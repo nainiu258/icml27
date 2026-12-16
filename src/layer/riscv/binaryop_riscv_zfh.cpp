@@ -14,6 +14,43 @@
 
 namespace ncnn {
 
+// register-aware binaryop broadcast: replicate the packn fp16 coefficients with
+// vset (no index gather) into the f16m8 coefficient vector (8 vregs of 32).
+//   1 = baseline gather (set 1 to fall back), 2 = vset replication
+#ifndef NCNN_RVV_BINARYOP_BCAST
+#define NCNN_RVV_BINARYOP_BCAST 1 // measured 0.97~1.02x vs baseline gather: no gain
+#endif
+#if __riscv_vector && !defined(__riscv_xtheadvector) && __riscv_zvfh && NCNN_RVV_BINARYOP_BCAST != 1
+#define NCNN_RVV_BINARYOP_BCAST_VSET 1
+#else
+#define NCNN_RVV_BINARYOP_BCAST_VSET 0
+#endif
+#if NCNN_RVV_BINARYOP_BCAST_VSET
+static inline vfloat16m8_t binaryop_f16m8_bcast(const __fp16* ptr)
+{
+    if (csrr_vlenb() != 16)
+        return __riscv_vle16_v_f16m8_f16m1(ptr);
+
+    const size_t vl1 = __riscv_vsetvl_e16m1(8);
+    const vfloat16m1_t s = __riscv_vle16_v_f16m1(ptr, vl1);
+    vfloat16m8_t v = __riscv_vundefined_f16m8();
+#define NCNN_RVV_BOP16_SET(G) v = __riscv_vset_v_f16m1_f16m8(v, G, s)
+    NCNN_RVV_BOP16_SET(0);
+    NCNN_RVV_BOP16_SET(1);
+    NCNN_RVV_BOP16_SET(2);
+    NCNN_RVV_BOP16_SET(3);
+    NCNN_RVV_BOP16_SET(4);
+    NCNN_RVV_BOP16_SET(5);
+    NCNN_RVV_BOP16_SET(6);
+    NCNN_RVV_BOP16_SET(7);
+#undef NCNN_RVV_BOP16_SET
+    return v;
+}
+#define binaryop_bcast16(p) binaryop_f16m8_bcast(p)
+#else
+#define binaryop_bcast16(p) __riscv_vle16_v_f16m8_f16m1(p)
+#endif
+
 #if NCNN_ZFH
 template<typename Op>
 static void binary_op_vector_no_broadcast_fp16s(const __fp16* ptr, const __fp16* ptr1, __fp16* outptr, int size)
@@ -54,7 +91,7 @@ static void binary_op_vector_broadcast_b_fp16s(const __fp16* ptr, const __fp16* 
 
 #if __riscv_zvfh
     int n = size;
-    vfloat16m8_t _bx = (elempack == 1) ? __riscv_vfmv_v_f_f16m8(b, __riscv_vsetvl_e16m8(n)) : __riscv_vle16_v_f16m8_f16m1(ptr1);
+    vfloat16m8_t _bx = (elempack == 1) ? __riscv_vfmv_v_f_f16m8(b, __riscv_vsetvl_e16m8(n)) : binaryop_bcast16(ptr1);
     while (n > 0)
     {
         size_t vl = __riscv_vsetvl_e16m8(n);
@@ -84,7 +121,7 @@ static void binary_op_vector_broadcast_a_fp16s(const __fp16* ptr, const __fp16* 
 
 #if __riscv_zvfh
     int n = size;
-    vfloat16m8_t _ax = (elempack == 1) ? __riscv_vfmv_v_f_f16m8(a, __riscv_vsetvl_e16m8(n)) : __riscv_vle16_v_f16m8_f16m1(ptr);
+    vfloat16m8_t _ax = (elempack == 1) ? __riscv_vfmv_v_f_f16m8(a, __riscv_vsetvl_e16m8(n)) : binaryop_bcast16(ptr);
     while (n > 0)
     {
         size_t vl = __riscv_vsetvl_e16m8(n);
@@ -159,7 +196,7 @@ static void binary_op_vector_broadcast_pb_a_fp16s(const __fp16* ptr, const __fp1
     // if (elempack == packn)
     {
         size_t vl = __riscv_vsetvl_e16m8(elempack);
-        vfloat16m8_t _ax = __riscv_vle16_v_f16m8_f16m1(ptr);
+        vfloat16m8_t _ax = binaryop_bcast16(ptr);
         for (int i = 0; i < w; i++)
         {
             vfloat16m8_t _outp = op(_ax, *ptr1, vl);

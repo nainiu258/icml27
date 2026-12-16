@@ -78,6 +78,61 @@ int Pooling_riscv::forward(const Mat& bottom_blob, Mat& top_blob, const Option& 
 #if __riscv_vector
     //     NCNN_LOGE("Pooling     input %d x %d  pad = %d %d %d %d  ksize=%d %d  stride=%d %d", w, h, pad_left, pad_right, pad_top, pad_bottom, kernel_w, kernel_h, stride_w, stride_h);
 
+#if !__riscv_xtheadvector
+    // unpacked global pooling used to fall back to the scalar reference path
+    // a flat reduction only keeps two vectors live, so m8 fits and vectorizes it
+    if (elempack == 1 && global_pooling)
+    {
+        top_blob.create(channels, elemsize, opt.blob_allocator);
+        if (top_blob.empty())
+            return -100;
+
+        const int size = w * h;
+        const size_t vlmax8 = __riscv_vsetvlmax_e32m8();
+
+        #pragma omp parallel for num_threads(opt.num_threads)
+        for (int q = 0; q < channels; q++)
+        {
+            const float* ptr = bottom_blob.channel(q);
+
+            if (pooling_type == PoolMethod_MAX)
+            {
+                vfloat32m8_t _max = __riscv_vfmv_v_f_f32m8(-FLT_MAX, vlmax8);
+                int n = size;
+                while (n > 0)
+                {
+                    size_t vln = __riscv_vsetvl_e32m8(n);
+                    vfloat32m8_t _val = __riscv_vle32_v_f32m8(ptr, vln);
+                    _max = __riscv_vfmax_vv_f32m8_tu(_max, _max, _val, vln);
+                    ptr += vln;
+                    n -= vln;
+                }
+
+                vfloat32m1_t _max1 = __riscv_vfredmax_vs_f32m8_f32m1(_max, __riscv_vfmv_v_f_f32m1(-FLT_MAX, __riscv_vsetvlmax_e32m1()), vlmax8);
+                top_blob[q] = __riscv_vfmv_f_s_f32m1_f32(_max1);
+            }
+            else if (pooling_type == PoolMethod_AVE)
+            {
+                vfloat32m8_t _sum = __riscv_vfmv_v_f_f32m8(0.f, vlmax8);
+                int n = size;
+                while (n > 0)
+                {
+                    size_t vln = __riscv_vsetvl_e32m8(n);
+                    vfloat32m8_t _val = __riscv_vle32_v_f32m8(ptr, vln);
+                    _sum = __riscv_vfadd_vv_f32m8_tu(_sum, _sum, _val, vln);
+                    ptr += vln;
+                    n -= vln;
+                }
+
+                vfloat32m1_t _sum1 = __riscv_vfredusum_vs_f32m8_f32m1(_sum, __riscv_vfmv_v_f_f32m1(0.f, __riscv_vsetvlmax_e32m1()), vlmax8);
+                top_blob[q] = __riscv_vfmv_f_s_f32m1_f32(_sum1) / size;
+            }
+        }
+
+        return 0;
+    }
+#endif // !__riscv_xtheadvector
+
     if (elempack == packn)
     {
         if (global_pooling)
@@ -88,6 +143,73 @@ int Pooling_riscv::forward(const Mat& bottom_blob, Mat& top_blob, const Option& 
 
             int size = w * h;
 
+#if !__riscv_xtheadvector
+            // global pooling keeps only two vectors live (accumulator + input),
+            // so the widest lmul fits the register budget and cuts the loop count 8x
+            const int total = size * packn;
+            const size_t vlmax8 = __riscv_vsetvlmax_e32m8();
+            const size_t vlmax4 = __riscv_vsetvlmax_e32m4();
+            const size_t vlmax2 = __riscv_vsetvlmax_e32m2();
+            const size_t vlmax1 = __riscv_vsetvlmax_e32m1();
+
+            if (pooling_type == PoolMethod_MAX)
+            {
+                #pragma omp parallel for num_threads(opt.num_threads)
+                for (int q = 0; q < channels; q++)
+                {
+                    const float* ptr = bottom_blob.channel(q);
+
+                    vfloat32m8_t _max = __riscv_vfmv_v_f_f32m8(-FLT_MAX, vlmax8);
+                    int n = total;
+                    while (n > 0)
+                    {
+                        size_t vln = __riscv_vsetvl_e32m8(n);
+                        vfloat32m8_t _val = __riscv_vle32_v_f32m8(ptr, vln);
+                        // tail undisturbed keeps the maxima of earlier chunks
+                        _max = __riscv_vfmax_vv_f32m8_tu(_max, _max, _val, vln);
+                        ptr += vln;
+                        n -= vln;
+                    }
+
+                    // fold the 8 register groups back to one packn vector
+                    vfloat32m4_t _max4 = __riscv_vfmax_vv_f32m4(__riscv_vget_v_f32m8_f32m4(_max, 0), __riscv_vget_v_f32m8_f32m4(_max, 1), vlmax4);
+                    vfloat32m2_t _max2 = __riscv_vfmax_vv_f32m2(__riscv_vget_v_f32m4_f32m2(_max4, 0), __riscv_vget_v_f32m4_f32m2(_max4, 1), vlmax2);
+                    vfloat32m1_t _max1 = __riscv_vfmax_vv_f32m1(__riscv_vget_v_f32m2_f32m1(_max2, 0), __riscv_vget_v_f32m2_f32m1(_max2, 1), vlmax1);
+
+                    float* outptr = top_blob;
+                    __riscv_vse32_v_f32m1(outptr + q * packn, _max1, vlmax1);
+                }
+            }
+            else if (pooling_type == PoolMethod_AVE)
+            {
+                #pragma omp parallel for num_threads(opt.num_threads)
+                for (int q = 0; q < channels; q++)
+                {
+                    const float* ptr = bottom_blob.channel(q);
+
+                    vfloat32m8_t _sum = __riscv_vfmv_v_f_f32m8(0.f, vlmax8);
+                    int n = total;
+                    while (n > 0)
+                    {
+                        size_t vln = __riscv_vsetvl_e32m8(n);
+                        vfloat32m8_t _val = __riscv_vle32_v_f32m8(ptr, vln);
+                        // tail undisturbed keeps the partial sums of earlier chunks
+                        _sum = __riscv_vfadd_vv_f32m8_tu(_sum, _sum, _val, vln);
+                        ptr += vln;
+                        n -= vln;
+                    }
+
+                    // fold the 8 register groups back to one packn vector
+                    vfloat32m4_t _sum4 = __riscv_vfadd_vv_f32m4(__riscv_vget_v_f32m8_f32m4(_sum, 0), __riscv_vget_v_f32m8_f32m4(_sum, 1), vlmax4);
+                    vfloat32m2_t _sum2 = __riscv_vfadd_vv_f32m2(__riscv_vget_v_f32m4_f32m2(_sum4, 0), __riscv_vget_v_f32m4_f32m2(_sum4, 1), vlmax2);
+                    vfloat32m1_t _sum1 = __riscv_vfadd_vv_f32m1(__riscv_vget_v_f32m2_f32m1(_sum2, 0), __riscv_vget_v_f32m2_f32m1(_sum2, 1), vlmax1);
+                    _sum1 = __riscv_vfmul_vf_f32m1(_sum1, 1.f / size, vlmax1);
+
+                    float* outptr = top_blob;
+                    __riscv_vse32_v_f32m1(outptr + q * packn, _sum1, vlmax1);
+                }
+            }
+#else
             if (pooling_type == PoolMethod_MAX)
             {
                 #pragma omp parallel for num_threads(opt.num_threads)
@@ -128,6 +250,7 @@ int Pooling_riscv::forward(const Mat& bottom_blob, Mat& top_blob, const Option& 
                     __riscv_vse32_v_f32m1(outptr + q * packn, _avg, vl);
                 }
             }
+#endif // !__riscv_xtheadvector
 
             return 0;
         }

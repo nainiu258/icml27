@@ -1,0 +1,81 @@
+@@HEADER task=T04 group=E3 repeat=13
+@@HEADER board_dir=/home/user/k230test lock=/home/user/k230test/.bench.lock pin=./pin1 iters=100 warmup=5
+@@HEADER rounds=5 attempts=10 pairs=3 shapes=instancenorm 32 32 64 200 1 1;instancenorm 64 64 128 20 1 1;instancenorm 32 32 64 200 0 1;instancenorm 16 16 32 200 0 1 seed=20270101 affinity=CPU0 protocol=alternating
+@@HEADER base_bin=/home/user/k230test/T04/E3/13/bench_base opt_bin=/home/user/k230test/T04/E3/13/bench_opt fluct_threshold=0.10
+@@LOCK kind=flock path=/home/user/k230test/.bench.lock acquired=ok
+@@PIN kind=pin1 cmd=./pin1
+@@UNLOCK ok
+@@ROUND 9
+@@CMD round=9 shape=instancenorm_32_32_64_200_1_1 pair=1 kind=base cmd=./pin1 /home/user/k230test/T04/E3/13/bench_base --shape instancenorm 32 32 64 200 1 1 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=9 shape=instancenorm_32_32_64_200_1_1 pair=1 kind=base sched_setaffinity: Invalid argument
+@@SAMPLE round=9 shape=instancenorm_32_32_64_200_1_1 pair=1 kind=base time_us=NA checksum=NA rc=1
+@@CMD round=9 shape=instancenorm_32_32_64_200_1_1 pair=1 kind=opt cmd=./pin1 /home/user/k230test/T04/E3/13/bench_opt --shape instancenorm 32 32 64 200 1 1 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=9 shape=instancenorm_32_32_64_200_1_1 pair=1 kind=opt sched_setaffinity: Invalid argument
+@@SAMPLE round=9 shape=instancenorm_32_32_64_200_1_1 pair=1 kind=opt time_us=NA checksum=NA rc=1
+@@CMD round=9 shape=instancenorm_32_32_64_200_1_1 pair=2 kind=base cmd=./pin1 /home/user/k230test/T04/E3/13/bench_base --shape instancenorm 32 32 64 200 1 1 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=9 shape=instancenorm_32_32_64_200_1_1 pair=2 kind=base sched_setaffinity: Invalid argument
+@@SAMPLE round=9 shape=instancenorm_32_32_64_200_1_1 pair=2 kind=base time_us=NA checksum=NA rc=1
+@@CMD round=9 shape=instancenorm_32_32_64_200_1_1 pair=2 kind=opt cmd=./pin1 /home/user/k230test/T04/E3/13/bench_opt --shape instancenorm 32 32 64 200 1 1 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=9 shape=instancenorm_32_32_64_200_1_1 pair=2 kind=opt sched_setaffinity: Invalid argument
+@@SAMPLE round=9 shape=instancenorm_32_32_64_200_1_1 pair=2 kind=opt time_us=NA checksum=NA rc=1
+@@CMD round=9 shape=instancenorm_32_32_64_200_1_1 pair=3 kind=base cmd=./pin1 /home/user/k230test/T04/E3/13/bench_base --shape instancenorm 32 32 64 200 1 1 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=9 shape=instancenorm_32_32_64_200_1_1 pair=3 kind=base sched_setaffinity: Invalid argument
+@@SAMPLE round=9 shape=instancenorm_32_32_64_200_1_1 pair=3 kind=base time_us=NA checksum=NA rc=1
+@@CMD round=9 shape=instancenorm_32_32_64_200_1_1 pair=3 kind=opt cmd=./pin1 /home/user/k230test/T04/E3/13/bench_opt --shape instancenorm 32 32 64 200 1 1 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=9 shape=instancenorm_32_32_64_200_1_1 pair=3 kind=opt sched_setaffinity: Invalid argument
+@@SAMPLE round=9 shape=instancenorm_32_32_64_200_1_1 pair=3 kind=opt time_us=NA checksum=NA rc=1
+@@CMD round=9 shape=instancenorm_64_64_128_20_1_1 pair=1 kind=base cmd=./pin1 /home/user/k230test/T04/E3/13/bench_base --shape instancenorm 64 64 128 20 1 1 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=9 shape=instancenorm_64_64_128_20_1_1 pair=1 kind=base sched_setaffinity: Invalid argument
+@@SAMPLE round=9 shape=instancenorm_64_64_128_20_1_1 pair=1 kind=base time_us=NA checksum=NA rc=1
+@@CMD round=9 shape=instancenorm_64_64_128_20_1_1 pair=1 kind=opt cmd=./pin1 /home/user/k230test/T04/E3/13/bench_opt --shape instancenorm 64 64 128 20 1 1 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=9 shape=instancenorm_64_64_128_20_1_1 pair=1 kind=opt sched_setaffinity: Invalid argument
+@@SAMPLE round=9 shape=instancenorm_64_64_128_20_1_1 pair=1 kind=opt time_us=NA checksum=NA rc=1
+@@CMD round=9 shape=instancenorm_64_64_128_20_1_1 pair=2 kind=base cmd=./pin1 /home/user/k230test/T04/E3/13/bench_base --shape instancenorm 64 64 128 20 1 1 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=9 shape=instancenorm_64_64_128_20_1_1 pair=2 kind=base sched_setaffinity: Invalid argument
+@@SAMPLE round=9 shape=instancenorm_64_64_128_20_1_1 pair=2 kind=base time_us=NA checksum=NA rc=1
+@@CMD round=9 shape=instancenorm_64_64_128_20_1_1 pair=2 kind=opt cmd=./pin1 /home/user/k230test/T04/E3/13/bench_opt --shape instancenorm 64 64 128 20 1 1 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=9 shape=instancenorm_64_64_128_20_1_1 pair=2 kind=opt sched_setaffinity: Invalid argument
+@@SAMPLE round=9 shape=instancenorm_64_64_128_20_1_1 pair=2 kind=opt time_us=NA checksum=NA rc=1
+@@CMD round=9 shape=instancenorm_64_64_128_20_1_1 pair=3 kind=base cmd=./pin1 /home/user/k230test/T04/E3/13/bench_base --shape instancenorm 64 64 128 20 1 1 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=9 shape=instancenorm_64_64_128_20_1_1 pair=3 kind=base sched_setaffinity: Invalid argument
+@@SAMPLE round=9 shape=instancenorm_64_64_128_20_1_1 pair=3 kind=base time_us=NA checksum=NA rc=1
+@@CMD round=9 shape=instancenorm_64_64_128_20_1_1 pair=3 kind=opt cmd=./pin1 /home/user/k230test/T04/E3/13/bench_opt --shape instancenorm 64 64 128 20 1 1 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=9 shape=instancenorm_64_64_128_20_1_1 pair=3 kind=opt sched_setaffinity: Invalid argument
+@@SAMPLE round=9 shape=instancenorm_64_64_128_20_1_1 pair=3 kind=opt time_us=NA checksum=NA rc=1
+@@CMD round=9 shape=instancenorm_32_32_64_200_0_1 pair=1 kind=base cmd=./pin1 /home/user/k230test/T04/E3/13/bench_base --shape instancenorm 32 32 64 200 0 1 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=9 shape=instancenorm_32_32_64_200_0_1 pair=1 kind=base sched_setaffinity: Invalid argument
+@@SAMPLE round=9 shape=instancenorm_32_32_64_200_0_1 pair=1 kind=base time_us=NA checksum=NA rc=1
+@@CMD round=9 shape=instancenorm_32_32_64_200_0_1 pair=1 kind=opt cmd=./pin1 /home/user/k230test/T04/E3/13/bench_opt --shape instancenorm 32 32 64 200 0 1 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=9 shape=instancenorm_32_32_64_200_0_1 pair=1 kind=opt sched_setaffinity: Invalid argument
+@@SAMPLE round=9 shape=instancenorm_32_32_64_200_0_1 pair=1 kind=opt time_us=NA checksum=NA rc=1
+@@CMD round=9 shape=instancenorm_32_32_64_200_0_1 pair=2 kind=base cmd=./pin1 /home/user/k230test/T04/E3/13/bench_base --shape instancenorm 32 32 64 200 0 1 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=9 shape=instancenorm_32_32_64_200_0_1 pair=2 kind=base sched_setaffinity: Invalid argument
+@@SAMPLE round=9 shape=instancenorm_32_32_64_200_0_1 pair=2 kind=base time_us=NA checksum=NA rc=1
+@@CMD round=9 shape=instancenorm_32_32_64_200_0_1 pair=2 kind=opt cmd=./pin1 /home/user/k230test/T04/E3/13/bench_opt --shape instancenorm 32 32 64 200 0 1 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=9 shape=instancenorm_32_32_64_200_0_1 pair=2 kind=opt sched_setaffinity: Invalid argument
+@@SAMPLE round=9 shape=instancenorm_32_32_64_200_0_1 pair=2 kind=opt time_us=NA checksum=NA rc=1
+@@CMD round=9 shape=instancenorm_32_32_64_200_0_1 pair=3 kind=base cmd=./pin1 /home/user/k230test/T04/E3/13/bench_base --shape instancenorm 32 32 64 200 0 1 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=9 shape=instancenorm_32_32_64_200_0_1 pair=3 kind=base sched_setaffinity: Invalid argument
+@@SAMPLE round=9 shape=instancenorm_32_32_64_200_0_1 pair=3 kind=base time_us=NA checksum=NA rc=1
+@@CMD round=9 shape=instancenorm_32_32_64_200_0_1 pair=3 kind=opt cmd=./pin1 /home/user/k230test/T04/E3/13/bench_opt --shape instancenorm 32 32 64 200 0 1 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=9 shape=instancenorm_32_32_64_200_0_1 pair=3 kind=opt sched_setaffinity: Invalid argument
+@@SAMPLE round=9 shape=instancenorm_32_32_64_200_0_1 pair=3 kind=opt time_us=NA checksum=NA rc=1
+@@CMD round=9 shape=instancenorm_16_16_32_200_0_1 pair=1 kind=base cmd=./pin1 /home/user/k230test/T04/E3/13/bench_base --shape instancenorm 16 16 32 200 0 1 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=9 shape=instancenorm_16_16_32_200_0_1 pair=1 kind=base sched_setaffinity: Invalid argument
+@@SAMPLE round=9 shape=instancenorm_16_16_32_200_0_1 pair=1 kind=base time_us=NA checksum=NA rc=1
+@@CMD round=9 shape=instancenorm_16_16_32_200_0_1 pair=1 kind=opt cmd=./pin1 /home/user/k230test/T04/E3/13/bench_opt --shape instancenorm 16 16 32 200 0 1 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=9 shape=instancenorm_16_16_32_200_0_1 pair=1 kind=opt sched_setaffinity: Invalid argument
+@@SAMPLE round=9 shape=instancenorm_16_16_32_200_0_1 pair=1 kind=opt time_us=NA checksum=NA rc=1
+@@CMD round=9 shape=instancenorm_16_16_32_200_0_1 pair=2 kind=base cmd=./pin1 /home/user/k230test/T04/E3/13/bench_base --shape instancenorm 16 16 32 200 0 1 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=9 shape=instancenorm_16_16_32_200_0_1 pair=2 kind=base sched_setaffinity: Invalid argument
+@@SAMPLE round=9 shape=instancenorm_16_16_32_200_0_1 pair=2 kind=base time_us=NA checksum=NA rc=1
+@@CMD round=9 shape=instancenorm_16_16_32_200_0_1 pair=2 kind=opt cmd=./pin1 /home/user/k230test/T04/E3/13/bench_opt --shape instancenorm 16 16 32 200 0 1 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=9 shape=instancenorm_16_16_32_200_0_1 pair=2 kind=opt sched_setaffinity: Invalid argument
+@@SAMPLE round=9 shape=instancenorm_16_16_32_200_0_1 pair=2 kind=opt time_us=NA checksum=NA rc=1
+@@CMD round=9 shape=instancenorm_16_16_32_200_0_1 pair=3 kind=base cmd=./pin1 /home/user/k230test/T04/E3/13/bench_base --shape instancenorm 16 16 32 200 0 1 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=9 shape=instancenorm_16_16_32_200_0_1 pair=3 kind=base sched_setaffinity: Invalid argument
+@@SAMPLE round=9 shape=instancenorm_16_16_32_200_0_1 pair=3 kind=base time_us=NA checksum=NA rc=1
+@@CMD round=9 shape=instancenorm_16_16_32_200_0_1 pair=3 kind=opt cmd=./pin1 /home/user/k230test/T04/E3/13/bench_opt --shape instancenorm 16 16 32 200 0 1 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=9 shape=instancenorm_16_16_32_200_0_1 pair=3 kind=opt sched_setaffinity: Invalid argument
+@@SAMPLE round=9 shape=instancenorm_16_16_32_200_0_1 pair=3 kind=opt time_us=NA checksum=NA rc=1
+@@ROUND_END 9

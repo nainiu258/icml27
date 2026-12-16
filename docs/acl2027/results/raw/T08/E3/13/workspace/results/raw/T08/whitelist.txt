@@ -1,0 +1,6 @@
+src/layer/riscv/binaryop_riscv.cpp
+src/layer/riscv/binaryop_riscv.h
+src/layer/riscv/binaryop_riscv_zfh.cpp
+src/layer/riscv/binaryop_riscv_zvfbfmin.cpp
+src/layer/riscv/binaryop_bf16s.h
+src/layer/riscv/binaryop_functor.h

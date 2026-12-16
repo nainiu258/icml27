@@ -1,0 +1,927 @@
+@@HEADER task=T13 group=E3 repeat=13
+@@HEADER board_dir=/home/user/k230test lock=/home/user/k230test/.bench.lock pin=/nonexistent iters=100 warmup=5
+@@HEADER rounds=5 attempts=10 pairs=3 shapes=128 128 256 0 0 20;128 128 1024 0 0 10;256 256 512 0 0 8;64 64 64 4 0 50;31 31 31 4 0 100 seed=20270101 affinity=CPU0 protocol=alternating
+@@HEADER base_bin=/home/user/k230test/acl_gemmbench_base opt_bin=/home/user/k230test/acl_gemmbench_opt fluct_threshold=0.10
+@@LOCK kind=flock path=/home/user/k230test/.bench.lock acquired=ok
+@@PIN kind=taskset cmd=taskset -c 0
+@@ROUND 1
+@@CMD round=1 shape=128_128_256_0_0_20 pair=1 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 128 128 256 0 0 20 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=1 shape=128_128_256_0_0_20 pair=1 kind=base variant=base shape=128 128 256 0 0 20 seed=20270101 M=128 N=128 K=256 ctype=0 mode=0 checksum=-32.541308 time_us=2318.318
+@@SAMPLE round=1 shape=128_128_256_0_0_20 pair=1 kind=base time_us=2318.318 checksum=-32.541308 rc=0
+@@CMD round=1 shape=128_128_256_0_0_20 pair=1 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 128 128 256 0 0 20 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=1 shape=128_128_256_0_0_20 pair=1 kind=opt variant=opt shape=128 128 256 0 0 20 seed=20270101 M=128 N=128 K=256 ctype=0 mode=0 checksum=-32.541308 time_us=2306.322
+@@SAMPLE round=1 shape=128_128_256_0_0_20 pair=1 kind=opt time_us=2306.322 checksum=-32.541308 rc=0
+@@CMD round=1 shape=128_128_256_0_0_20 pair=2 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 128 128 256 0 0 20 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=1 shape=128_128_256_0_0_20 pair=2 kind=base variant=base shape=128 128 256 0 0 20 seed=20270101 M=128 N=128 K=256 ctype=0 mode=0 checksum=-32.541308 time_us=2303.136
+@@SAMPLE round=1 shape=128_128_256_0_0_20 pair=2 kind=base time_us=2303.136 checksum=-32.541308 rc=0
+@@CMD round=1 shape=128_128_256_0_0_20 pair=2 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 128 128 256 0 0 20 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=1 shape=128_128_256_0_0_20 pair=2 kind=opt variant=opt shape=128 128 256 0 0 20 seed=20270101 M=128 N=128 K=256 ctype=0 mode=0 checksum=-32.541308 time_us=2310.905
+@@SAMPLE round=1 shape=128_128_256_0_0_20 pair=2 kind=opt time_us=2310.905 checksum=-32.541308 rc=0
+@@CMD round=1 shape=128_128_256_0_0_20 pair=3 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 128 128 256 0 0 20 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=1 shape=128_128_256_0_0_20 pair=3 kind=base variant=base shape=128 128 256 0 0 20 seed=20270101 M=128 N=128 K=256 ctype=0 mode=0 checksum=-32.541308 time_us=2307.089
+@@SAMPLE round=1 shape=128_128_256_0_0_20 pair=3 kind=base time_us=2307.089 checksum=-32.541308 rc=0
+@@CMD round=1 shape=128_128_256_0_0_20 pair=3 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 128 128 256 0 0 20 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=1 shape=128_128_256_0_0_20 pair=3 kind=opt variant=opt shape=128 128 256 0 0 20 seed=20270101 M=128 N=128 K=256 ctype=0 mode=0 checksum=-32.541308 time_us=2321.394
+@@SAMPLE round=1 shape=128_128_256_0_0_20 pair=3 kind=opt time_us=2321.394 checksum=-32.541308 rc=0
+@@CMD round=1 shape=128_128_1024_0_0_10 pair=1 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 128 128 1024 0 0 10 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=1 shape=128_128_1024_0_0_10 pair=1 kind=base variant=base shape=128 128 1024 0 0 10 seed=20270101 M=128 N=128 K=1024 ctype=0 mode=0 checksum=103.825409 time_us=9846.688
+@@SAMPLE round=1 shape=128_128_1024_0_0_10 pair=1 kind=base time_us=9846.688 checksum=103.825409 rc=0
+@@CMD round=1 shape=128_128_1024_0_0_10 pair=1 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 128 128 1024 0 0 10 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=1 shape=128_128_1024_0_0_10 pair=1 kind=opt variant=opt shape=128 128 1024 0 0 10 seed=20270101 M=128 N=128 K=1024 ctype=0 mode=0 checksum=103.825409 time_us=9385.222
+@@SAMPLE round=1 shape=128_128_1024_0_0_10 pair=1 kind=opt time_us=9385.222 checksum=103.825409 rc=0
+@@CMD round=1 shape=128_128_1024_0_0_10 pair=2 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 128 128 1024 0 0 10 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=1 shape=128_128_1024_0_0_10 pair=2 kind=base variant=base shape=128 128 1024 0 0 10 seed=20270101 M=128 N=128 K=1024 ctype=0 mode=0 checksum=103.825409 time_us=9834.515
+@@SAMPLE round=1 shape=128_128_1024_0_0_10 pair=2 kind=base time_us=9834.515 checksum=103.825409 rc=0
+@@CMD round=1 shape=128_128_1024_0_0_10 pair=2 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 128 128 1024 0 0 10 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=1 shape=128_128_1024_0_0_10 pair=2 kind=opt variant=opt shape=128 128 1024 0 0 10 seed=20270101 M=128 N=128 K=1024 ctype=0 mode=0 checksum=103.825409 time_us=9852.256
+@@SAMPLE round=1 shape=128_128_1024_0_0_10 pair=2 kind=opt time_us=9852.256 checksum=103.825409 rc=0
+@@CMD round=1 shape=128_128_1024_0_0_10 pair=3 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 128 128 1024 0 0 10 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=1 shape=128_128_1024_0_0_10 pair=3 kind=base variant=base shape=128 128 1024 0 0 10 seed=20270101 M=128 N=128 K=1024 ctype=0 mode=0 checksum=103.825409 time_us=9849.018
+@@SAMPLE round=1 shape=128_128_1024_0_0_10 pair=3 kind=base time_us=9849.018 checksum=103.825409 rc=0
+@@CMD round=1 shape=128_128_1024_0_0_10 pair=3 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 128 128 1024 0 0 10 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=1 shape=128_128_1024_0_0_10 pair=3 kind=opt variant=opt shape=128 128 1024 0 0 10 seed=20270101 M=128 N=128 K=1024 ctype=0 mode=0 checksum=103.825409 time_us=9380.944
+@@SAMPLE round=1 shape=128_128_1024_0_0_10 pair=3 kind=opt time_us=9380.944 checksum=103.825409 rc=0
+@@CMD round=1 shape=256_256_512_0_0_8 pair=1 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 256 256 512 0 0 8 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=1 shape=256_256_512_0_0_8 pair=1 kind=base variant=base shape=256 256 512 0 0 8 seed=20270101 M=256 N=256 K=512 ctype=0 mode=0 checksum=-50.669500 time_us=16827.343
+@@SAMPLE round=1 shape=256_256_512_0_0_8 pair=1 kind=base time_us=16827.343 checksum=-50.669500 rc=0
+@@CMD round=1 shape=256_256_512_0_0_8 pair=1 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 256 256 512 0 0 8 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=1 shape=256_256_512_0_0_8 pair=1 kind=opt variant=opt shape=256 256 512 0 0 8 seed=20270101 M=256 N=256 K=512 ctype=0 mode=0 checksum=-50.669500 time_us=16586.287
+@@SAMPLE round=1 shape=256_256_512_0_0_8 pair=1 kind=opt time_us=16586.287 checksum=-50.669500 rc=0
+@@CMD round=1 shape=256_256_512_0_0_8 pair=2 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 256 256 512 0 0 8 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=1 shape=256_256_512_0_0_8 pair=2 kind=base variant=base shape=256 256 512 0 0 8 seed=20270101 M=256 N=256 K=512 ctype=0 mode=0 checksum=-50.669500 time_us=16602.547
+@@SAMPLE round=1 shape=256_256_512_0_0_8 pair=2 kind=base time_us=16602.547 checksum=-50.669500 rc=0
+@@CMD round=1 shape=256_256_512_0_0_8 pair=2 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 256 256 512 0 0 8 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=1 shape=256_256_512_0_0_8 pair=2 kind=opt variant=opt shape=256 256 512 0 0 8 seed=20270101 M=256 N=256 K=512 ctype=0 mode=0 checksum=-50.669500 time_us=16613.607
+@@SAMPLE round=1 shape=256_256_512_0_0_8 pair=2 kind=opt time_us=16613.607 checksum=-50.669500 rc=0
+@@CMD round=1 shape=256_256_512_0_0_8 pair=3 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 256 256 512 0 0 8 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=1 shape=256_256_512_0_0_8 pair=3 kind=base variant=base shape=256 256 512 0 0 8 seed=20270101 M=256 N=256 K=512 ctype=0 mode=0 checksum=-50.669500 time_us=16626.704
+@@SAMPLE round=1 shape=256_256_512_0_0_8 pair=3 kind=base time_us=16626.704 checksum=-50.669500 rc=0
+@@CMD round=1 shape=256_256_512_0_0_8 pair=3 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 256 256 512 0 0 8 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=1 shape=256_256_512_0_0_8 pair=3 kind=opt variant=opt shape=256 256 512 0 0 8 seed=20270101 M=256 N=256 K=512 ctype=0 mode=0 checksum=-50.669500 time_us=16833.550
+@@SAMPLE round=1 shape=256_256_512_0_0_8 pair=3 kind=opt time_us=16833.550 checksum=-50.669500 rc=0
+@@CMD round=1 shape=64_64_64_4_0_50 pair=1 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 64 64 64 4 0 50 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=1 shape=64_64_64_4_0_50 pair=1 kind=base variant=base shape=64 64 64 4 0 50 seed=20270101 M=64 N=64 K=64 ctype=4 mode=0 checksum=18.153140 time_us=144.313
+@@SAMPLE round=1 shape=64_64_64_4_0_50 pair=1 kind=base time_us=144.313 checksum=18.153140 rc=0
+@@CMD round=1 shape=64_64_64_4_0_50 pair=1 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 64 64 64 4 0 50 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=1 shape=64_64_64_4_0_50 pair=1 kind=opt variant=opt shape=64 64 64 4 0 50 seed=20270101 M=64 N=64 K=64 ctype=4 mode=0 checksum=18.153140 time_us=144.420
+@@SAMPLE round=1 shape=64_64_64_4_0_50 pair=1 kind=opt time_us=144.420 checksum=18.153140 rc=0
+@@CMD round=1 shape=64_64_64_4_0_50 pair=2 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 64 64 64 4 0 50 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=1 shape=64_64_64_4_0_50 pair=2 kind=base variant=base shape=64 64 64 4 0 50 seed=20270101 M=64 N=64 K=64 ctype=4 mode=0 checksum=18.153140 time_us=143.894
+@@SAMPLE round=1 shape=64_64_64_4_0_50 pair=2 kind=base time_us=143.894 checksum=18.153140 rc=0
+@@CMD round=1 shape=64_64_64_4_0_50 pair=2 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 64 64 64 4 0 50 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=1 shape=64_64_64_4_0_50 pair=2 kind=opt variant=opt shape=64 64 64 4 0 50 seed=20270101 M=64 N=64 K=64 ctype=4 mode=0 checksum=18.153140 time_us=144.073
+@@SAMPLE round=1 shape=64_64_64_4_0_50 pair=2 kind=opt time_us=144.073 checksum=18.153140 rc=0
+@@CMD round=1 shape=64_64_64_4_0_50 pair=3 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 64 64 64 4 0 50 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=1 shape=64_64_64_4_0_50 pair=3 kind=base variant=base shape=64 64 64 4 0 50 seed=20270101 M=64 N=64 K=64 ctype=4 mode=0 checksum=18.153140 time_us=144.254
+@@SAMPLE round=1 shape=64_64_64_4_0_50 pair=3 kind=base time_us=144.254 checksum=18.153140 rc=0
+@@CMD round=1 shape=64_64_64_4_0_50 pair=3 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 64 64 64 4 0 50 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=1 shape=64_64_64_4_0_50 pair=3 kind=opt variant=opt shape=64 64 64 4 0 50 seed=20270101 M=64 N=64 K=64 ctype=4 mode=0 checksum=18.153140 time_us=144.538
+@@SAMPLE round=1 shape=64_64_64_4_0_50 pair=3 kind=opt time_us=144.538 checksum=18.153140 rc=0
+@@CMD round=1 shape=31_31_31_4_0_100 pair=1 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 31 31 31 4 0 100 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=1 shape=31_31_31_4_0_100 pair=1 kind=base variant=base shape=31 31 31 4 0 100 seed=20270101 M=31 N=31 K=31 ctype=4 mode=0 checksum=-41.387721 time_us=28.168
+@@SAMPLE round=1 shape=31_31_31_4_0_100 pair=1 kind=base time_us=28.168 checksum=-41.387721 rc=0
+@@CMD round=1 shape=31_31_31_4_0_100 pair=1 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 31 31 31 4 0 100 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=1 shape=31_31_31_4_0_100 pair=1 kind=opt variant=opt shape=31 31 31 4 0 100 seed=20270101 M=31 N=31 K=31 ctype=4 mode=0 checksum=-41.387721 time_us=26.854
+@@SAMPLE round=1 shape=31_31_31_4_0_100 pair=1 kind=opt time_us=26.854 checksum=-41.387721 rc=0
+@@CMD round=1 shape=31_31_31_4_0_100 pair=2 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 31 31 31 4 0 100 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=1 shape=31_31_31_4_0_100 pair=2 kind=base variant=base shape=31 31 31 4 0 100 seed=20270101 M=31 N=31 K=31 ctype=4 mode=0 checksum=-41.387721 time_us=30.094
+@@SAMPLE round=1 shape=31_31_31_4_0_100 pair=2 kind=base time_us=30.094 checksum=-41.387721 rc=0
+@@CMD round=1 shape=31_31_31_4_0_100 pair=2 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 31 31 31 4 0 100 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=1 shape=31_31_31_4_0_100 pair=2 kind=opt variant=opt shape=31 31 31 4 0 100 seed=20270101 M=31 N=31 K=31 ctype=4 mode=0 checksum=-41.387721 time_us=27.854
+@@SAMPLE round=1 shape=31_31_31_4_0_100 pair=2 kind=opt time_us=27.854 checksum=-41.387721 rc=0
+@@CMD round=1 shape=31_31_31_4_0_100 pair=3 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 31 31 31 4 0 100 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=1 shape=31_31_31_4_0_100 pair=3 kind=base variant=base shape=31 31 31 4 0 100 seed=20270101 M=31 N=31 K=31 ctype=4 mode=0 checksum=-41.387721 time_us=29.946
+@@SAMPLE round=1 shape=31_31_31_4_0_100 pair=3 kind=base time_us=29.946 checksum=-41.387721 rc=0
+@@CMD round=1 shape=31_31_31_4_0_100 pair=3 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 31 31 31 4 0 100 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=1 shape=31_31_31_4_0_100 pair=3 kind=opt variant=opt shape=31 31 31 4 0 100 seed=20270101 M=31 N=31 K=31 ctype=4 mode=0 checksum=-41.387721 time_us=29.088
+@@SAMPLE round=1 shape=31_31_31_4_0_100 pair=3 kind=opt time_us=29.088 checksum=-41.387721 rc=0
+@@ROUND_END 1
+@@ROUND 2
+@@CMD round=2 shape=128_128_256_0_0_20 pair=1 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 128 128 256 0 0 20 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=2 shape=128_128_256_0_0_20 pair=1 kind=base variant=base shape=128 128 256 0 0 20 seed=20270101 M=128 N=128 K=256 ctype=0 mode=0 checksum=-32.541308 time_us=2314.328
+@@SAMPLE round=2 shape=128_128_256_0_0_20 pair=1 kind=base time_us=2314.328 checksum=-32.541308 rc=0
+@@CMD round=2 shape=128_128_256_0_0_20 pair=1 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 128 128 256 0 0 20 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=2 shape=128_128_256_0_0_20 pair=1 kind=opt variant=opt shape=128 128 256 0 0 20 seed=20270101 M=128 N=128 K=256 ctype=0 mode=0 checksum=-32.541308 time_us=2302.491
+@@SAMPLE round=2 shape=128_128_256_0_0_20 pair=1 kind=opt time_us=2302.491 checksum=-32.541308 rc=0
+@@CMD round=2 shape=128_128_256_0_0_20 pair=2 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 128 128 256 0 0 20 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=2 shape=128_128_256_0_0_20 pair=2 kind=base variant=base shape=128 128 256 0 0 20 seed=20270101 M=128 N=128 K=256 ctype=0 mode=0 checksum=-32.541308 time_us=2303.518
+@@SAMPLE round=2 shape=128_128_256_0_0_20 pair=2 kind=base time_us=2303.518 checksum=-32.541308 rc=0
+@@CMD round=2 shape=128_128_256_0_0_20 pair=2 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 128 128 256 0 0 20 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=2 shape=128_128_256_0_0_20 pair=2 kind=opt variant=opt shape=128 128 256 0 0 20 seed=20270101 M=128 N=128 K=256 ctype=0 mode=0 checksum=-32.541308 time_us=2324.976
+@@SAMPLE round=2 shape=128_128_256_0_0_20 pair=2 kind=opt time_us=2324.976 checksum=-32.541308 rc=0
+@@CMD round=2 shape=128_128_256_0_0_20 pair=3 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 128 128 256 0 0 20 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=2 shape=128_128_256_0_0_20 pair=3 kind=base variant=base shape=128 128 256 0 0 20 seed=20270101 M=128 N=128 K=256 ctype=0 mode=0 checksum=-32.541308 time_us=2317.739
+@@SAMPLE round=2 shape=128_128_256_0_0_20 pair=3 kind=base time_us=2317.739 checksum=-32.541308 rc=0
+@@CMD round=2 shape=128_128_256_0_0_20 pair=3 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 128 128 256 0 0 20 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=2 shape=128_128_256_0_0_20 pair=3 kind=opt variant=opt shape=128 128 256 0 0 20 seed=20270101 M=128 N=128 K=256 ctype=0 mode=0 checksum=-32.541308 time_us=2317.344
+@@SAMPLE round=2 shape=128_128_256_0_0_20 pair=3 kind=opt time_us=2317.344 checksum=-32.541308 rc=0
+@@CMD round=2 shape=128_128_1024_0_0_10 pair=1 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 128 128 1024 0 0 10 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=2 shape=128_128_1024_0_0_10 pair=1 kind=base variant=base shape=128 128 1024 0 0 10 seed=20270101 M=128 N=128 K=1024 ctype=0 mode=0 checksum=103.825409 time_us=9392.737
+@@SAMPLE round=2 shape=128_128_1024_0_0_10 pair=1 kind=base time_us=9392.737 checksum=103.825409 rc=0
+@@CMD round=2 shape=128_128_1024_0_0_10 pair=1 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 128 128 1024 0 0 10 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=2 shape=128_128_1024_0_0_10 pair=1 kind=opt variant=opt shape=128 128 1024 0 0 10 seed=20270101 M=128 N=128 K=1024 ctype=0 mode=0 checksum=103.825409 time_us=9851.639
+@@SAMPLE round=2 shape=128_128_1024_0_0_10 pair=1 kind=opt time_us=9851.639 checksum=103.825409 rc=0
+@@CMD round=2 shape=128_128_1024_0_0_10 pair=2 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 128 128 1024 0 0 10 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=2 shape=128_128_1024_0_0_10 pair=2 kind=base variant=base shape=128 128 1024 0 0 10 seed=20270101 M=128 N=128 K=1024 ctype=0 mode=0 checksum=103.825409 time_us=9379.196
+@@SAMPLE round=2 shape=128_128_1024_0_0_10 pair=2 kind=base time_us=9379.196 checksum=103.825409 rc=0
+@@CMD round=2 shape=128_128_1024_0_0_10 pair=2 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 128 128 1024 0 0 10 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=2 shape=128_128_1024_0_0_10 pair=2 kind=opt variant=opt shape=128 128 1024 0 0 10 seed=20270101 M=128 N=128 K=1024 ctype=0 mode=0 checksum=103.825409 time_us=9834.552
+@@SAMPLE round=2 shape=128_128_1024_0_0_10 pair=2 kind=opt time_us=9834.552 checksum=103.825409 rc=0
+@@CMD round=2 shape=128_128_1024_0_0_10 pair=3 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 128 128 1024 0 0 10 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=2 shape=128_128_1024_0_0_10 pair=3 kind=base variant=base shape=128 128 1024 0 0 10 seed=20270101 M=128 N=128 K=1024 ctype=0 mode=0 checksum=103.825409 time_us=9383.822
+@@SAMPLE round=2 shape=128_128_1024_0_0_10 pair=3 kind=base time_us=9383.822 checksum=103.825409 rc=0
+@@CMD round=2 shape=128_128_1024_0_0_10 pair=3 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 128 128 1024 0 0 10 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=2 shape=128_128_1024_0_0_10 pair=3 kind=opt variant=opt shape=128 128 1024 0 0 10 seed=20270101 M=128 N=128 K=1024 ctype=0 mode=0 checksum=103.825409 time_us=9848.739
+@@SAMPLE round=2 shape=128_128_1024_0_0_10 pair=3 kind=opt time_us=9848.739 checksum=103.825409 rc=0
+@@CMD round=2 shape=256_256_512_0_0_8 pair=1 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 256 256 512 0 0 8 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=2 shape=256_256_512_0_0_8 pair=1 kind=base variant=base shape=256 256 512 0 0 8 seed=20270101 M=256 N=256 K=512 ctype=0 mode=0 checksum=-50.669500 time_us=16596.782
+@@SAMPLE round=2 shape=256_256_512_0_0_8 pair=1 kind=base time_us=16596.782 checksum=-50.669500 rc=0
+@@CMD round=2 shape=256_256_512_0_0_8 pair=1 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 256 256 512 0 0 8 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=2 shape=256_256_512_0_0_8 pair=1 kind=opt variant=opt shape=256 256 512 0 0 8 seed=20270101 M=256 N=256 K=512 ctype=0 mode=0 checksum=-50.669500 time_us=16587.954
+@@SAMPLE round=2 shape=256_256_512_0_0_8 pair=1 kind=opt time_us=16587.954 checksum=-50.669500 rc=0
+@@CMD round=2 shape=256_256_512_0_0_8 pair=2 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 256 256 512 0 0 8 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=2 shape=256_256_512_0_0_8 pair=2 kind=base variant=base shape=256 256 512 0 0 8 seed=20270101 M=256 N=256 K=512 ctype=0 mode=0 checksum=-50.669500 time_us=16608.674
+@@SAMPLE round=2 shape=256_256_512_0_0_8 pair=2 kind=base time_us=16608.674 checksum=-50.669500 rc=0
+@@CMD round=2 shape=256_256_512_0_0_8 pair=2 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 256 256 512 0 0 8 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=2 shape=256_256_512_0_0_8 pair=2 kind=opt variant=opt shape=256 256 512 0 0 8 seed=20270101 M=256 N=256 K=512 ctype=0 mode=0 checksum=-50.669500 time_us=16845.710
+@@SAMPLE round=2 shape=256_256_512_0_0_8 pair=2 kind=opt time_us=16845.710 checksum=-50.669500 rc=0
+@@CMD round=2 shape=256_256_512_0_0_8 pair=3 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 256 256 512 0 0 8 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=2 shape=256_256_512_0_0_8 pair=3 kind=base variant=base shape=256 256 512 0 0 8 seed=20270101 M=256 N=256 K=512 ctype=0 mode=0 checksum=-50.669500 time_us=16820.265
+@@SAMPLE round=2 shape=256_256_512_0_0_8 pair=3 kind=base time_us=16820.265 checksum=-50.669500 rc=0
+@@CMD round=2 shape=256_256_512_0_0_8 pair=3 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 256 256 512 0 0 8 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=2 shape=256_256_512_0_0_8 pair=3 kind=opt variant=opt shape=256 256 512 0 0 8 seed=20270101 M=256 N=256 K=512 ctype=0 mode=0 checksum=-50.669500 time_us=28692.323
+@@SAMPLE round=2 shape=256_256_512_0_0_8 pair=3 kind=opt time_us=28692.323 checksum=-50.669500 rc=0
+@@CMD round=2 shape=64_64_64_4_0_50 pair=1 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 64 64 64 4 0 50 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=2 shape=64_64_64_4_0_50 pair=1 kind=base variant=base shape=64 64 64 4 0 50 seed=20270101 M=64 N=64 K=64 ctype=4 mode=0 checksum=18.153140 time_us=315.739
+@@SAMPLE round=2 shape=64_64_64_4_0_50 pair=1 kind=base time_us=315.739 checksum=18.153140 rc=0
+@@CMD round=2 shape=64_64_64_4_0_50 pair=1 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 64 64 64 4 0 50 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=2 shape=64_64_64_4_0_50 pair=1 kind=opt variant=opt shape=64 64 64 4 0 50 seed=20270101 M=64 N=64 K=64 ctype=4 mode=0 checksum=18.153140 time_us=320.595
+@@SAMPLE round=2 shape=64_64_64_4_0_50 pair=1 kind=opt time_us=320.595 checksum=18.153140 rc=0
+@@CMD round=2 shape=64_64_64_4_0_50 pair=2 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 64 64 64 4 0 50 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=2 shape=64_64_64_4_0_50 pair=2 kind=base variant=base shape=64 64 64 4 0 50 seed=20270101 M=64 N=64 K=64 ctype=4 mode=0 checksum=18.153140 time_us=331.418
+@@SAMPLE round=2 shape=64_64_64_4_0_50 pair=2 kind=base time_us=331.418 checksum=18.153140 rc=0
+@@CMD round=2 shape=64_64_64_4_0_50 pair=2 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 64 64 64 4 0 50 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=2 shape=64_64_64_4_0_50 pair=2 kind=opt variant=opt shape=64 64 64 4 0 50 seed=20270101 M=64 N=64 K=64 ctype=4 mode=0 checksum=18.153140 time_us=317.956
+@@SAMPLE round=2 shape=64_64_64_4_0_50 pair=2 kind=opt time_us=317.956 checksum=18.153140 rc=0
+@@CMD round=2 shape=64_64_64_4_0_50 pair=3 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 64 64 64 4 0 50 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=2 shape=64_64_64_4_0_50 pair=3 kind=base variant=base shape=64 64 64 4 0 50 seed=20270101 M=64 N=64 K=64 ctype=4 mode=0 checksum=18.153140 time_us=265.874
+@@SAMPLE round=2 shape=64_64_64_4_0_50 pair=3 kind=base time_us=265.874 checksum=18.153140 rc=0
+@@CMD round=2 shape=64_64_64_4_0_50 pair=3 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 64 64 64 4 0 50 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=2 shape=64_64_64_4_0_50 pair=3 kind=opt variant=opt shape=64 64 64 4 0 50 seed=20270101 M=64 N=64 K=64 ctype=4 mode=0 checksum=18.153140 time_us=306.996
+@@SAMPLE round=2 shape=64_64_64_4_0_50 pair=3 kind=opt time_us=306.996 checksum=18.153140 rc=0
+@@CMD round=2 shape=31_31_31_4_0_100 pair=1 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 31 31 31 4 0 100 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=2 shape=31_31_31_4_0_100 pair=1 kind=base variant=base shape=31 31 31 4 0 100 seed=20270101 M=31 N=31 K=31 ctype=4 mode=0 checksum=-41.387721 time_us=74.567
+@@SAMPLE round=2 shape=31_31_31_4_0_100 pair=1 kind=base time_us=74.567 checksum=-41.387721 rc=0
+@@CMD round=2 shape=31_31_31_4_0_100 pair=1 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 31 31 31 4 0 100 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=2 shape=31_31_31_4_0_100 pair=1 kind=opt variant=opt shape=31 31 31 4 0 100 seed=20270101 M=31 N=31 K=31 ctype=4 mode=0 checksum=-41.387721 time_us=77.142
+@@SAMPLE round=2 shape=31_31_31_4_0_100 pair=1 kind=opt time_us=77.142 checksum=-41.387721 rc=0
+@@CMD round=2 shape=31_31_31_4_0_100 pair=2 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 31 31 31 4 0 100 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=2 shape=31_31_31_4_0_100 pair=2 kind=base variant=base shape=31 31 31 4 0 100 seed=20270101 M=31 N=31 K=31 ctype=4 mode=0 checksum=-41.387721 time_us=65.451
+@@SAMPLE round=2 shape=31_31_31_4_0_100 pair=2 kind=base time_us=65.451 checksum=-41.387721 rc=0
+@@CMD round=2 shape=31_31_31_4_0_100 pair=2 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 31 31 31 4 0 100 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=2 shape=31_31_31_4_0_100 pair=2 kind=opt variant=opt shape=31 31 31 4 0 100 seed=20270101 M=31 N=31 K=31 ctype=4 mode=0 checksum=-41.387721 time_us=74.669
+@@SAMPLE round=2 shape=31_31_31_4_0_100 pair=2 kind=opt time_us=74.669 checksum=-41.387721 rc=0
+@@CMD round=2 shape=31_31_31_4_0_100 pair=3 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 31 31 31 4 0 100 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=2 shape=31_31_31_4_0_100 pair=3 kind=base variant=base shape=31 31 31 4 0 100 seed=20270101 M=31 N=31 K=31 ctype=4 mode=0 checksum=-41.387721 time_us=78.807
+@@SAMPLE round=2 shape=31_31_31_4_0_100 pair=3 kind=base time_us=78.807 checksum=-41.387721 rc=0
+@@CMD round=2 shape=31_31_31_4_0_100 pair=3 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 31 31 31 4 0 100 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=2 shape=31_31_31_4_0_100 pair=3 kind=opt variant=opt shape=31 31 31 4 0 100 seed=20270101 M=31 N=31 K=31 ctype=4 mode=0 checksum=-41.387721 time_us=68.355
+@@SAMPLE round=2 shape=31_31_31_4_0_100 pair=3 kind=opt time_us=68.355 checksum=-41.387721 rc=0
+@@ROUND_END 2
+@@ROUND 3
+@@CMD round=3 shape=128_128_256_0_0_20 pair=1 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 128 128 256 0 0 20 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=3 shape=128_128_256_0_0_20 pair=1 kind=base variant=base shape=128 128 256 0 0 20 seed=20270101 M=128 N=128 K=256 ctype=0 mode=0 checksum=-32.541308 time_us=4908.182
+@@SAMPLE round=3 shape=128_128_256_0_0_20 pair=1 kind=base time_us=4908.182 checksum=-32.541308 rc=0
+@@CMD round=3 shape=128_128_256_0_0_20 pair=1 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 128 128 256 0 0 20 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=3 shape=128_128_256_0_0_20 pair=1 kind=opt variant=opt shape=128 128 256 0 0 20 seed=20270101 M=128 N=128 K=256 ctype=0 mode=0 checksum=-32.541308 time_us=4559.971
+@@SAMPLE round=3 shape=128_128_256_0_0_20 pair=1 kind=opt time_us=4559.971 checksum=-32.541308 rc=0
+@@CMD round=3 shape=128_128_256_0_0_20 pair=2 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 128 128 256 0 0 20 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=3 shape=128_128_256_0_0_20 pair=2 kind=base variant=base shape=128 128 256 0 0 20 seed=20270101 M=128 N=128 K=256 ctype=0 mode=0 checksum=-32.541308 time_us=2385.880
+@@SAMPLE round=3 shape=128_128_256_0_0_20 pair=2 kind=base time_us=2385.880 checksum=-32.541308 rc=0
+@@CMD round=3 shape=128_128_256_0_0_20 pair=2 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 128 128 256 0 0 20 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=3 shape=128_128_256_0_0_20 pair=2 kind=opt variant=opt shape=128 128 256 0 0 20 seed=20270101 M=128 N=128 K=256 ctype=0 mode=0 checksum=-32.541308 time_us=2317.569
+@@SAMPLE round=3 shape=128_128_256_0_0_20 pair=2 kind=opt time_us=2317.569 checksum=-32.541308 rc=0
+@@CMD round=3 shape=128_128_256_0_0_20 pair=3 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 128 128 256 0 0 20 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=3 shape=128_128_256_0_0_20 pair=3 kind=base variant=base shape=128 128 256 0 0 20 seed=20270101 M=128 N=128 K=256 ctype=0 mode=0 checksum=-32.541308 time_us=2302.084
+@@SAMPLE round=3 shape=128_128_256_0_0_20 pair=3 kind=base time_us=2302.084 checksum=-32.541308 rc=0
+@@CMD round=3 shape=128_128_256_0_0_20 pair=3 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 128 128 256 0 0 20 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=3 shape=128_128_256_0_0_20 pair=3 kind=opt variant=opt shape=128 128 256 0 0 20 seed=20270101 M=128 N=128 K=256 ctype=0 mode=0 checksum=-32.541308 time_us=2314.111
+@@SAMPLE round=3 shape=128_128_256_0_0_20 pair=3 kind=opt time_us=2314.111 checksum=-32.541308 rc=0
+@@CMD round=3 shape=128_128_1024_0_0_10 pair=1 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 128 128 1024 0 0 10 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=3 shape=128_128_1024_0_0_10 pair=1 kind=base variant=base shape=128 128 1024 0 0 10 seed=20270101 M=128 N=128 K=1024 ctype=0 mode=0 checksum=103.825409 time_us=9348.478
+@@SAMPLE round=3 shape=128_128_1024_0_0_10 pair=1 kind=base time_us=9348.478 checksum=103.825409 rc=0
+@@CMD round=3 shape=128_128_1024_0_0_10 pair=1 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 128 128 1024 0 0 10 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=3 shape=128_128_1024_0_0_10 pair=1 kind=opt variant=opt shape=128 128 1024 0 0 10 seed=20270101 M=128 N=128 K=1024 ctype=0 mode=0 checksum=103.825409 time_us=9861.768
+@@SAMPLE round=3 shape=128_128_1024_0_0_10 pair=1 kind=opt time_us=9861.768 checksum=103.825409 rc=0
+@@CMD round=3 shape=128_128_1024_0_0_10 pair=2 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 128 128 1024 0 0 10 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=3 shape=128_128_1024_0_0_10 pair=2 kind=base variant=base shape=128 128 1024 0 0 10 seed=20270101 M=128 N=128 K=1024 ctype=0 mode=0 checksum=103.825409 time_us=23544.568
+@@SAMPLE round=3 shape=128_128_1024_0_0_10 pair=2 kind=base time_us=23544.568 checksum=103.825409 rc=0
+@@CMD round=3 shape=128_128_1024_0_0_10 pair=2 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 128 128 1024 0 0 10 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=3 shape=128_128_1024_0_0_10 pair=2 kind=opt variant=opt shape=128 128 1024 0 0 10 seed=20270101 M=128 N=128 K=1024 ctype=0 mode=0 checksum=103.825409 time_us=18357.918
+@@SAMPLE round=3 shape=128_128_1024_0_0_10 pair=2 kind=opt time_us=18357.918 checksum=103.825409 rc=0
+@@CMD round=3 shape=128_128_1024_0_0_10 pair=3 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 128 128 1024 0 0 10 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=3 shape=128_128_1024_0_0_10 pair=3 kind=base variant=base shape=128 128 1024 0 0 10 seed=20270101 M=128 N=128 K=1024 ctype=0 mode=0 checksum=103.825409 time_us=9372.132
+@@SAMPLE round=3 shape=128_128_1024_0_0_10 pair=3 kind=base time_us=9372.132 checksum=103.825409 rc=0
+@@CMD round=3 shape=128_128_1024_0_0_10 pair=3 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 128 128 1024 0 0 10 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=3 shape=128_128_1024_0_0_10 pair=3 kind=opt variant=opt shape=128 128 1024 0 0 10 seed=20270101 M=128 N=128 K=1024 ctype=0 mode=0 checksum=103.825409 time_us=20329.913
+@@SAMPLE round=3 shape=128_128_1024_0_0_10 pair=3 kind=opt time_us=20329.913 checksum=103.825409 rc=0
+@@CMD round=3 shape=256_256_512_0_0_8 pair=1 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 256 256 512 0 0 8 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=3 shape=256_256_512_0_0_8 pair=1 kind=base variant=base shape=256 256 512 0 0 8 seed=20270101 M=256 N=256 K=512 ctype=0 mode=0 checksum=-50.669500 time_us=34721.451
+@@SAMPLE round=3 shape=256_256_512_0_0_8 pair=1 kind=base time_us=34721.451 checksum=-50.669500 rc=0
+@@CMD round=3 shape=256_256_512_0_0_8 pair=1 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 256 256 512 0 0 8 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=3 shape=256_256_512_0_0_8 pair=1 kind=opt variant=opt shape=256 256 512 0 0 8 seed=20270101 M=256 N=256 K=512 ctype=0 mode=0 checksum=-50.669500 time_us=36975.985
+@@SAMPLE round=3 shape=256_256_512_0_0_8 pair=1 kind=opt time_us=36975.985 checksum=-50.669500 rc=0
+@@CMD round=3 shape=256_256_512_0_0_8 pair=2 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 256 256 512 0 0 8 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=3 shape=256_256_512_0_0_8 pair=2 kind=base variant=base shape=256 256 512 0 0 8 seed=20270101 M=256 N=256 K=512 ctype=0 mode=0 checksum=-50.669500 time_us=34630.481
+@@SAMPLE round=3 shape=256_256_512_0_0_8 pair=2 kind=base time_us=34630.481 checksum=-50.669500 rc=0
+@@CMD round=3 shape=256_256_512_0_0_8 pair=2 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 256 256 512 0 0 8 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=3 shape=256_256_512_0_0_8 pair=2 kind=opt variant=opt shape=256 256 512 0 0 8 seed=20270101 M=256 N=256 K=512 ctype=0 mode=0 checksum=-50.669500 time_us=34512.533
+@@SAMPLE round=3 shape=256_256_512_0_0_8 pair=2 kind=opt time_us=34512.533 checksum=-50.669500 rc=0
+@@CMD round=3 shape=256_256_512_0_0_8 pair=3 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 256 256 512 0 0 8 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=3 shape=256_256_512_0_0_8 pair=3 kind=base variant=base shape=256 256 512 0 0 8 seed=20270101 M=256 N=256 K=512 ctype=0 mode=0 checksum=-50.669500 time_us=34831.732
+@@SAMPLE round=3 shape=256_256_512_0_0_8 pair=3 kind=base time_us=34831.732 checksum=-50.669500 rc=0
+@@CMD round=3 shape=256_256_512_0_0_8 pair=3 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 256 256 512 0 0 8 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=3 shape=256_256_512_0_0_8 pair=3 kind=opt variant=opt shape=256 256 512 0 0 8 seed=20270101 M=256 N=256 K=512 ctype=0 mode=0 checksum=-50.669500 time_us=34533.454
+@@SAMPLE round=3 shape=256_256_512_0_0_8 pair=3 kind=opt time_us=34533.454 checksum=-50.669500 rc=0
+@@CMD round=3 shape=64_64_64_4_0_50 pair=1 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 64 64 64 4 0 50 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=3 shape=64_64_64_4_0_50 pair=1 kind=base variant=base shape=64 64 64 4 0 50 seed=20270101 M=64 N=64 K=64 ctype=4 mode=0 checksum=18.153140 time_us=264.849
+@@SAMPLE round=3 shape=64_64_64_4_0_50 pair=1 kind=base time_us=264.849 checksum=18.153140 rc=0
+@@CMD round=3 shape=64_64_64_4_0_50 pair=1 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 64 64 64 4 0 50 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=3 shape=64_64_64_4_0_50 pair=1 kind=opt variant=opt shape=64 64 64 4 0 50 seed=20270101 M=64 N=64 K=64 ctype=4 mode=0 checksum=18.153140 time_us=329.834
+@@SAMPLE round=3 shape=64_64_64_4_0_50 pair=1 kind=opt time_us=329.834 checksum=18.153140 rc=0
+@@CMD round=3 shape=64_64_64_4_0_50 pair=2 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 64 64 64 4 0 50 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=3 shape=64_64_64_4_0_50 pair=2 kind=base variant=base shape=64 64 64 4 0 50 seed=20270101 M=64 N=64 K=64 ctype=4 mode=0 checksum=18.153140 time_us=305.392
+@@SAMPLE round=3 shape=64_64_64_4_0_50 pair=2 kind=base time_us=305.392 checksum=18.153140 rc=0
+@@CMD round=3 shape=64_64_64_4_0_50 pair=2 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 64 64 64 4 0 50 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=3 shape=64_64_64_4_0_50 pair=2 kind=opt variant=opt shape=64 64 64 4 0 50 seed=20270101 M=64 N=64 K=64 ctype=4 mode=0 checksum=18.153140 time_us=305.212
+@@SAMPLE round=3 shape=64_64_64_4_0_50 pair=2 kind=opt time_us=305.212 checksum=18.153140 rc=0
+@@CMD round=3 shape=64_64_64_4_0_50 pair=3 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 64 64 64 4 0 50 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=3 shape=64_64_64_4_0_50 pair=3 kind=base variant=base shape=64 64 64 4 0 50 seed=20270101 M=64 N=64 K=64 ctype=4 mode=0 checksum=18.153140 time_us=306.580
+@@SAMPLE round=3 shape=64_64_64_4_0_50 pair=3 kind=base time_us=306.580 checksum=18.153140 rc=0
+@@CMD round=3 shape=64_64_64_4_0_50 pair=3 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 64 64 64 4 0 50 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=3 shape=64_64_64_4_0_50 pair=3 kind=opt variant=opt shape=64 64 64 4 0 50 seed=20270101 M=64 N=64 K=64 ctype=4 mode=0 checksum=18.153140 time_us=304.190
+@@SAMPLE round=3 shape=64_64_64_4_0_50 pair=3 kind=opt time_us=304.190 checksum=18.153140 rc=0
+@@CMD round=3 shape=31_31_31_4_0_100 pair=1 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 31 31 31 4 0 100 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=3 shape=31_31_31_4_0_100 pair=1 kind=base variant=base shape=31 31 31 4 0 100 seed=20270101 M=31 N=31 K=31 ctype=4 mode=0 checksum=-41.387721 time_us=26.818
+@@SAMPLE round=3 shape=31_31_31_4_0_100 pair=1 kind=base time_us=26.818 checksum=-41.387721 rc=0
+@@CMD round=3 shape=31_31_31_4_0_100 pair=1 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 31 31 31 4 0 100 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=3 shape=31_31_31_4_0_100 pair=1 kind=opt variant=opt shape=31 31 31 4 0 100 seed=20270101 M=31 N=31 K=31 ctype=4 mode=0 checksum=-41.387721 time_us=68.741
+@@SAMPLE round=3 shape=31_31_31_4_0_100 pair=1 kind=opt time_us=68.741 checksum=-41.387721 rc=0
+@@CMD round=3 shape=31_31_31_4_0_100 pair=2 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 31 31 31 4 0 100 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=3 shape=31_31_31_4_0_100 pair=2 kind=base variant=base shape=31 31 31 4 0 100 seed=20270101 M=31 N=31 K=31 ctype=4 mode=0 checksum=-41.387721 time_us=67.930
+@@SAMPLE round=3 shape=31_31_31_4_0_100 pair=2 kind=base time_us=67.930 checksum=-41.387721 rc=0
+@@CMD round=3 shape=31_31_31_4_0_100 pair=2 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 31 31 31 4 0 100 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=3 shape=31_31_31_4_0_100 pair=2 kind=opt variant=opt shape=31 31 31 4 0 100 seed=20270101 M=31 N=31 K=31 ctype=4 mode=0 checksum=-41.387721 time_us=109.673
+@@SAMPLE round=3 shape=31_31_31_4_0_100 pair=2 kind=opt time_us=109.673 checksum=-41.387721 rc=0
+@@CMD round=3 shape=31_31_31_4_0_100 pair=3 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 31 31 31 4 0 100 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=3 shape=31_31_31_4_0_100 pair=3 kind=base variant=base shape=31 31 31 4 0 100 seed=20270101 M=31 N=31 K=31 ctype=4 mode=0 checksum=-41.387721 time_us=50.958
+@@SAMPLE round=3 shape=31_31_31_4_0_100 pair=3 kind=base time_us=50.958 checksum=-41.387721 rc=0
+@@CMD round=3 shape=31_31_31_4_0_100 pair=3 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 31 31 31 4 0 100 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=3 shape=31_31_31_4_0_100 pair=3 kind=opt variant=opt shape=31 31 31 4 0 100 seed=20270101 M=31 N=31 K=31 ctype=4 mode=0 checksum=-41.387721 time_us=68.128
+@@SAMPLE round=3 shape=31_31_31_4_0_100 pair=3 kind=opt time_us=68.128 checksum=-41.387721 rc=0
+@@ROUND_END 3
+@@ROUND 4
+@@CMD round=4 shape=128_128_256_0_0_20 pair=1 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 128 128 256 0 0 20 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=4 shape=128_128_256_0_0_20 pair=1 kind=base variant=base shape=128 128 256 0 0 20 seed=20270101 M=128 N=128 K=256 ctype=0 mode=0 checksum=-32.541308 time_us=4767.008
+@@SAMPLE round=4 shape=128_128_256_0_0_20 pair=1 kind=base time_us=4767.008 checksum=-32.541308 rc=0
+@@CMD round=4 shape=128_128_256_0_0_20 pair=1 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 128 128 256 0 0 20 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=4 shape=128_128_256_0_0_20 pair=1 kind=opt variant=opt shape=128 128 256 0 0 20 seed=20270101 M=128 N=128 K=256 ctype=0 mode=0 checksum=-32.541308 time_us=4774.828
+@@SAMPLE round=4 shape=128_128_256_0_0_20 pair=1 kind=opt time_us=4774.828 checksum=-32.541308 rc=0
+@@CMD round=4 shape=128_128_256_0_0_20 pair=2 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 128 128 256 0 0 20 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=4 shape=128_128_256_0_0_20 pair=2 kind=base variant=base shape=128 128 256 0 0 20 seed=20270101 M=128 N=128 K=256 ctype=0 mode=0 checksum=-32.541308 time_us=4726.917
+@@SAMPLE round=4 shape=128_128_256_0_0_20 pair=2 kind=base time_us=4726.917 checksum=-32.541308 rc=0
+@@CMD round=4 shape=128_128_256_0_0_20 pair=2 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 128 128 256 0 0 20 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=4 shape=128_128_256_0_0_20 pair=2 kind=opt variant=opt shape=128 128 256 0 0 20 seed=20270101 M=128 N=128 K=256 ctype=0 mode=0 checksum=-32.541308 time_us=4667.007
+@@SAMPLE round=4 shape=128_128_256_0_0_20 pair=2 kind=opt time_us=4667.007 checksum=-32.541308 rc=0
+@@CMD round=4 shape=128_128_256_0_0_20 pair=3 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 128 128 256 0 0 20 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=4 shape=128_128_256_0_0_20 pair=3 kind=base variant=base shape=128 128 256 0 0 20 seed=20270101 M=128 N=128 K=256 ctype=0 mode=0 checksum=-32.541308 time_us=4749.691
+@@SAMPLE round=4 shape=128_128_256_0_0_20 pair=3 kind=base time_us=4749.691 checksum=-32.541308 rc=0
+@@CMD round=4 shape=128_128_256_0_0_20 pair=3 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 128 128 256 0 0 20 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=4 shape=128_128_256_0_0_20 pair=3 kind=opt variant=opt shape=128 128 256 0 0 20 seed=20270101 M=128 N=128 K=256 ctype=0 mode=0 checksum=-32.541308 time_us=4743.933
+@@SAMPLE round=4 shape=128_128_256_0_0_20 pair=3 kind=opt time_us=4743.933 checksum=-32.541308 rc=0
+@@CMD round=4 shape=128_128_1024_0_0_10 pair=1 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 128 128 1024 0 0 10 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=4 shape=128_128_1024_0_0_10 pair=1 kind=base variant=base shape=128 128 1024 0 0 10 seed=20270101 M=128 N=128 K=1024 ctype=0 mode=0 checksum=103.825409 time_us=20399.799
+@@SAMPLE round=4 shape=128_128_1024_0_0_10 pair=1 kind=base time_us=20399.799 checksum=103.825409 rc=0
+@@CMD round=4 shape=128_128_1024_0_0_10 pair=1 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 128 128 1024 0 0 10 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=4 shape=128_128_1024_0_0_10 pair=1 kind=opt variant=opt shape=128 128 1024 0 0 10 seed=20270101 M=128 N=128 K=1024 ctype=0 mode=0 checksum=103.825409 time_us=20303.531
+@@SAMPLE round=4 shape=128_128_1024_0_0_10 pair=1 kind=opt time_us=20303.531 checksum=103.825409 rc=0
+@@CMD round=4 shape=128_128_1024_0_0_10 pair=2 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 128 128 1024 0 0 10 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=4 shape=128_128_1024_0_0_10 pair=2 kind=base variant=base shape=128 128 1024 0 0 10 seed=20270101 M=128 N=128 K=1024 ctype=0 mode=0 checksum=103.825409 time_us=20249.033
+@@SAMPLE round=4 shape=128_128_1024_0_0_10 pair=2 kind=base time_us=20249.033 checksum=103.825409 rc=0
+@@CMD round=4 shape=128_128_1024_0_0_10 pair=2 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 128 128 1024 0 0 10 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=4 shape=128_128_1024_0_0_10 pair=2 kind=opt variant=opt shape=128 128 1024 0 0 10 seed=20270101 M=128 N=128 K=1024 ctype=0 mode=0 checksum=103.825409 time_us=20174.964
+@@SAMPLE round=4 shape=128_128_1024_0_0_10 pair=2 kind=opt time_us=20174.964 checksum=103.825409 rc=0
+@@CMD round=4 shape=128_128_1024_0_0_10 pair=3 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 128 128 1024 0 0 10 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=4 shape=128_128_1024_0_0_10 pair=3 kind=base variant=base shape=128 128 1024 0 0 10 seed=20270101 M=128 N=128 K=1024 ctype=0 mode=0 checksum=103.825409 time_us=19373.146
+@@SAMPLE round=4 shape=128_128_1024_0_0_10 pair=3 kind=base time_us=19373.146 checksum=103.825409 rc=0
+@@CMD round=4 shape=128_128_1024_0_0_10 pair=3 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 128 128 1024 0 0 10 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=4 shape=128_128_1024_0_0_10 pair=3 kind=opt variant=opt shape=128 128 1024 0 0 10 seed=20270101 M=128 N=128 K=1024 ctype=0 mode=0 checksum=103.825409 time_us=19289.555
+@@SAMPLE round=4 shape=128_128_1024_0_0_10 pair=3 kind=opt time_us=19289.555 checksum=103.825409 rc=0
+@@CMD round=4 shape=256_256_512_0_0_8 pair=1 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 256 256 512 0 0 8 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=4 shape=256_256_512_0_0_8 pair=1 kind=base variant=base shape=256 256 512 0 0 8 seed=20270101 M=256 N=256 K=512 ctype=0 mode=0 checksum=-50.669500 time_us=34360.645
+@@SAMPLE round=4 shape=256_256_512_0_0_8 pair=1 kind=base time_us=34360.645 checksum=-50.669500 rc=0
+@@CMD round=4 shape=256_256_512_0_0_8 pair=1 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 256 256 512 0 0 8 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=4 shape=256_256_512_0_0_8 pair=1 kind=opt variant=opt shape=256 256 512 0 0 8 seed=20270101 M=256 N=256 K=512 ctype=0 mode=0 checksum=-50.669500 time_us=34066.289
+@@SAMPLE round=4 shape=256_256_512_0_0_8 pair=1 kind=opt time_us=34066.289 checksum=-50.669500 rc=0
+@@CMD round=4 shape=256_256_512_0_0_8 pair=2 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 256 256 512 0 0 8 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=4 shape=256_256_512_0_0_8 pair=2 kind=base variant=base shape=256 256 512 0 0 8 seed=20270101 M=256 N=256 K=512 ctype=0 mode=0 checksum=-50.669500 time_us=33947.440
+@@SAMPLE round=4 shape=256_256_512_0_0_8 pair=2 kind=base time_us=33947.440 checksum=-50.669500 rc=0
+@@CMD round=4 shape=256_256_512_0_0_8 pair=2 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 256 256 512 0 0 8 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=4 shape=256_256_512_0_0_8 pair=2 kind=opt variant=opt shape=256 256 512 0 0 8 seed=20270101 M=256 N=256 K=512 ctype=0 mode=0 checksum=-50.669500 time_us=33924.512
+@@SAMPLE round=4 shape=256_256_512_0_0_8 pair=2 kind=opt time_us=33924.512 checksum=-50.669500 rc=0
+@@CMD round=4 shape=256_256_512_0_0_8 pair=3 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 256 256 512 0 0 8 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=4 shape=256_256_512_0_0_8 pair=3 kind=base variant=base shape=256 256 512 0 0 8 seed=20270101 M=256 N=256 K=512 ctype=0 mode=0 checksum=-50.669500 time_us=34070.027
+@@SAMPLE round=4 shape=256_256_512_0_0_8 pair=3 kind=base time_us=34070.027 checksum=-50.669500 rc=0
+@@CMD round=4 shape=256_256_512_0_0_8 pair=3 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 256 256 512 0 0 8 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=4 shape=256_256_512_0_0_8 pair=3 kind=opt variant=opt shape=256 256 512 0 0 8 seed=20270101 M=256 N=256 K=512 ctype=0 mode=0 checksum=-50.669500 time_us=34470.073
+@@SAMPLE round=4 shape=256_256_512_0_0_8 pair=3 kind=opt time_us=34470.073 checksum=-50.669500 rc=0
+@@CMD round=4 shape=64_64_64_4_0_50 pair=1 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 64 64 64 4 0 50 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=4 shape=64_64_64_4_0_50 pair=1 kind=base variant=base shape=64 64 64 4 0 50 seed=20270101 M=64 N=64 K=64 ctype=4 mode=0 checksum=18.153140 time_us=304.413
+@@SAMPLE round=4 shape=64_64_64_4_0_50 pair=1 kind=base time_us=304.413 checksum=18.153140 rc=0
+@@CMD round=4 shape=64_64_64_4_0_50 pair=1 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 64 64 64 4 0 50 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=4 shape=64_64_64_4_0_50 pair=1 kind=opt variant=opt shape=64 64 64 4 0 50 seed=20270101 M=64 N=64 K=64 ctype=4 mode=0 checksum=18.153140 time_us=305.253
+@@SAMPLE round=4 shape=64_64_64_4_0_50 pair=1 kind=opt time_us=305.253 checksum=18.153140 rc=0
+@@CMD round=4 shape=64_64_64_4_0_50 pair=2 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 64 64 64 4 0 50 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=4 shape=64_64_64_4_0_50 pair=2 kind=base variant=base shape=64 64 64 4 0 50 seed=20270101 M=64 N=64 K=64 ctype=4 mode=0 checksum=18.153140 time_us=264.118
+@@SAMPLE round=4 shape=64_64_64_4_0_50 pair=2 kind=base time_us=264.118 checksum=18.153140 rc=0
+@@CMD round=4 shape=64_64_64_4_0_50 pair=2 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 64 64 64 4 0 50 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=4 shape=64_64_64_4_0_50 pair=2 kind=opt variant=opt shape=64 64 64 4 0 50 seed=20270101 M=64 N=64 K=64 ctype=4 mode=0 checksum=18.153140 time_us=266.633
+@@SAMPLE round=4 shape=64_64_64_4_0_50 pair=2 kind=opt time_us=266.633 checksum=18.153140 rc=0
+@@CMD round=4 shape=64_64_64_4_0_50 pair=3 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 64 64 64 4 0 50 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=4 shape=64_64_64_4_0_50 pair=3 kind=base variant=base shape=64 64 64 4 0 50 seed=20270101 M=64 N=64 K=64 ctype=4 mode=0 checksum=18.153140 time_us=304.687
+@@SAMPLE round=4 shape=64_64_64_4_0_50 pair=3 kind=base time_us=304.687 checksum=18.153140 rc=0
+@@CMD round=4 shape=64_64_64_4_0_50 pair=3 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 64 64 64 4 0 50 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=4 shape=64_64_64_4_0_50 pair=3 kind=opt variant=opt shape=64 64 64 4 0 50 seed=20270101 M=64 N=64 K=64 ctype=4 mode=0 checksum=18.153140 time_us=320.020
+@@SAMPLE round=4 shape=64_64_64_4_0_50 pair=3 kind=opt time_us=320.020 checksum=18.153140 rc=0
+@@CMD round=4 shape=31_31_31_4_0_100 pair=1 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 31 31 31 4 0 100 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=4 shape=31_31_31_4_0_100 pair=1 kind=base variant=base shape=31 31 31 4 0 100 seed=20270101 M=31 N=31 K=31 ctype=4 mode=0 checksum=-41.387721 time_us=68.555
+@@SAMPLE round=4 shape=31_31_31_4_0_100 pair=1 kind=base time_us=68.555 checksum=-41.387721 rc=0
+@@CMD round=4 shape=31_31_31_4_0_100 pair=1 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 31 31 31 4 0 100 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=4 shape=31_31_31_4_0_100 pair=1 kind=opt variant=opt shape=31 31 31 4 0 100 seed=20270101 M=31 N=31 K=31 ctype=4 mode=0 checksum=-41.387721 time_us=69.521
+@@SAMPLE round=4 shape=31_31_31_4_0_100 pair=1 kind=opt time_us=69.521 checksum=-41.387721 rc=0
+@@CMD round=4 shape=31_31_31_4_0_100 pair=2 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 31 31 31 4 0 100 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=4 shape=31_31_31_4_0_100 pair=2 kind=base variant=base shape=31 31 31 4 0 100 seed=20270101 M=31 N=31 K=31 ctype=4 mode=0 checksum=-41.387721 time_us=47.709
+@@SAMPLE round=4 shape=31_31_31_4_0_100 pair=2 kind=base time_us=47.709 checksum=-41.387721 rc=0
+@@CMD round=4 shape=31_31_31_4_0_100 pair=2 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 31 31 31 4 0 100 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=4 shape=31_31_31_4_0_100 pair=2 kind=opt variant=opt shape=31 31 31 4 0 100 seed=20270101 M=31 N=31 K=31 ctype=4 mode=0 checksum=-41.387721 time_us=27.148
+@@SAMPLE round=4 shape=31_31_31_4_0_100 pair=2 kind=opt time_us=27.148 checksum=-41.387721 rc=0
+@@CMD round=4 shape=31_31_31_4_0_100 pair=3 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 31 31 31 4 0 100 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=4 shape=31_31_31_4_0_100 pair=3 kind=base variant=base shape=31 31 31 4 0 100 seed=20270101 M=31 N=31 K=31 ctype=4 mode=0 checksum=-41.387721 time_us=69.536
+@@SAMPLE round=4 shape=31_31_31_4_0_100 pair=3 kind=base time_us=69.536 checksum=-41.387721 rc=0
+@@CMD round=4 shape=31_31_31_4_0_100 pair=3 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 31 31 31 4 0 100 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=4 shape=31_31_31_4_0_100 pair=3 kind=opt variant=opt shape=31 31 31 4 0 100 seed=20270101 M=31 N=31 K=31 ctype=4 mode=0 checksum=-41.387721 time_us=69.617
+@@SAMPLE round=4 shape=31_31_31_4_0_100 pair=3 kind=opt time_us=69.617 checksum=-41.387721 rc=0
+@@ROUND_END 4
+@@ROUND 5
+@@CMD round=5 shape=128_128_256_0_0_20 pair=1 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 128 128 256 0 0 20 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=5 shape=128_128_256_0_0_20 pair=1 kind=base variant=base shape=128 128 256 0 0 20 seed=20270101 M=128 N=128 K=256 ctype=0 mode=0 checksum=-32.541308 time_us=4756.881
+@@SAMPLE round=5 shape=128_128_256_0_0_20 pair=1 kind=base time_us=4756.881 checksum=-32.541308 rc=0
+@@CMD round=5 shape=128_128_256_0_0_20 pair=1 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 128 128 256 0 0 20 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=5 shape=128_128_256_0_0_20 pair=1 kind=opt variant=opt shape=128 128 256 0 0 20 seed=20270101 M=128 N=128 K=256 ctype=0 mode=0 checksum=-32.541308 time_us=4720.405
+@@SAMPLE round=5 shape=128_128_256_0_0_20 pair=1 kind=opt time_us=4720.405 checksum=-32.541308 rc=0
+@@CMD round=5 shape=128_128_256_0_0_20 pair=2 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 128 128 256 0 0 20 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=5 shape=128_128_256_0_0_20 pair=2 kind=base variant=base shape=128 128 256 0 0 20 seed=20270101 M=128 N=128 K=256 ctype=0 mode=0 checksum=-32.541308 time_us=4774.878
+@@SAMPLE round=5 shape=128_128_256_0_0_20 pair=2 kind=base time_us=4774.878 checksum=-32.541308 rc=0
+@@CMD round=5 shape=128_128_256_0_0_20 pair=2 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 128 128 256 0 0 20 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=5 shape=128_128_256_0_0_20 pair=2 kind=opt variant=opt shape=128 128 256 0 0 20 seed=20270101 M=128 N=128 K=256 ctype=0 mode=0 checksum=-32.541308 time_us=4762.673
+@@SAMPLE round=5 shape=128_128_256_0_0_20 pair=2 kind=opt time_us=4762.673 checksum=-32.541308 rc=0
+@@CMD round=5 shape=128_128_256_0_0_20 pair=3 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 128 128 256 0 0 20 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=5 shape=128_128_256_0_0_20 pair=3 kind=base variant=base shape=128 128 256 0 0 20 seed=20270101 M=128 N=128 K=256 ctype=0 mode=0 checksum=-32.541308 time_us=4762.582
+@@SAMPLE round=5 shape=128_128_256_0_0_20 pair=3 kind=base time_us=4762.582 checksum=-32.541308 rc=0
+@@CMD round=5 shape=128_128_256_0_0_20 pair=3 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 128 128 256 0 0 20 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=5 shape=128_128_256_0_0_20 pair=3 kind=opt variant=opt shape=128 128 256 0 0 20 seed=20270101 M=128 N=128 K=256 ctype=0 mode=0 checksum=-32.541308 time_us=4815.277
+@@SAMPLE round=5 shape=128_128_256_0_0_20 pair=3 kind=opt time_us=4815.277 checksum=-32.541308 rc=0
+@@CMD round=5 shape=128_128_1024_0_0_10 pair=1 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 128 128 1024 0 0 10 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=5 shape=128_128_1024_0_0_10 pair=1 kind=base variant=base shape=128 128 1024 0 0 10 seed=20270101 M=128 N=128 K=1024 ctype=0 mode=0 checksum=103.825409 time_us=19245.843
+@@SAMPLE round=5 shape=128_128_1024_0_0_10 pair=1 kind=base time_us=19245.843 checksum=103.825409 rc=0
+@@CMD round=5 shape=128_128_1024_0_0_10 pair=1 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 128 128 1024 0 0 10 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=5 shape=128_128_1024_0_0_10 pair=1 kind=opt variant=opt shape=128 128 1024 0 0 10 seed=20270101 M=128 N=128 K=1024 ctype=0 mode=0 checksum=103.825409 time_us=19288.002
+@@SAMPLE round=5 shape=128_128_1024_0_0_10 pair=1 kind=opt time_us=19288.002 checksum=103.825409 rc=0
+@@CMD round=5 shape=128_128_1024_0_0_10 pair=2 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 128 128 1024 0 0 10 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=5 shape=128_128_1024_0_0_10 pair=2 kind=base variant=base shape=128 128 1024 0 0 10 seed=20270101 M=128 N=128 K=1024 ctype=0 mode=0 checksum=103.825409 time_us=20156.074
+@@SAMPLE round=5 shape=128_128_1024_0_0_10 pair=2 kind=base time_us=20156.074 checksum=103.825409 rc=0
+@@CMD round=5 shape=128_128_1024_0_0_10 pair=2 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 128 128 1024 0 0 10 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=5 shape=128_128_1024_0_0_10 pair=2 kind=opt variant=opt shape=128 128 1024 0 0 10 seed=20270101 M=128 N=128 K=1024 ctype=0 mode=0 checksum=103.825409 time_us=19581.539
+@@SAMPLE round=5 shape=128_128_1024_0_0_10 pair=2 kind=opt time_us=19581.539 checksum=103.825409 rc=0
+@@CMD round=5 shape=128_128_1024_0_0_10 pair=3 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 128 128 1024 0 0 10 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=5 shape=128_128_1024_0_0_10 pair=3 kind=base variant=base shape=128 128 1024 0 0 10 seed=20270101 M=128 N=128 K=1024 ctype=0 mode=0 checksum=103.825409 time_us=21505.381
+@@SAMPLE round=5 shape=128_128_1024_0_0_10 pair=3 kind=base time_us=21505.381 checksum=103.825409 rc=0
+@@CMD round=5 shape=128_128_1024_0_0_10 pair=3 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 128 128 1024 0 0 10 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=5 shape=128_128_1024_0_0_10 pair=3 kind=opt variant=opt shape=128 128 1024 0 0 10 seed=20270101 M=128 N=128 K=1024 ctype=0 mode=0 checksum=103.825409 time_us=18828.399
+@@SAMPLE round=5 shape=128_128_1024_0_0_10 pair=3 kind=opt time_us=18828.399 checksum=103.825409 rc=0
+@@CMD round=5 shape=256_256_512_0_0_8 pair=1 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 256 256 512 0 0 8 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=5 shape=256_256_512_0_0_8 pair=1 kind=base variant=base shape=256 256 512 0 0 8 seed=20270101 M=256 N=256 K=512 ctype=0 mode=0 checksum=-50.669500 time_us=34941.112
+@@SAMPLE round=5 shape=256_256_512_0_0_8 pair=1 kind=base time_us=34941.112 checksum=-50.669500 rc=0
+@@CMD round=5 shape=256_256_512_0_0_8 pair=1 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 256 256 512 0 0 8 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=5 shape=256_256_512_0_0_8 pair=1 kind=opt variant=opt shape=256 256 512 0 0 8 seed=20270101 M=256 N=256 K=512 ctype=0 mode=0 checksum=-50.669500 time_us=33938.825
+@@SAMPLE round=5 shape=256_256_512_0_0_8 pair=1 kind=opt time_us=33938.825 checksum=-50.669500 rc=0
+@@CMD round=5 shape=256_256_512_0_0_8 pair=2 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 256 256 512 0 0 8 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=5 shape=256_256_512_0_0_8 pair=2 kind=base variant=base shape=256 256 512 0 0 8 seed=20270101 M=256 N=256 K=512 ctype=0 mode=0 checksum=-50.669500 time_us=33471.501
+@@SAMPLE round=5 shape=256_256_512_0_0_8 pair=2 kind=base time_us=33471.501 checksum=-50.669500 rc=0
+@@CMD round=5 shape=256_256_512_0_0_8 pair=2 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 256 256 512 0 0 8 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=5 shape=256_256_512_0_0_8 pair=2 kind=opt variant=opt shape=256 256 512 0 0 8 seed=20270101 M=256 N=256 K=512 ctype=0 mode=0 checksum=-50.669500 time_us=32189.922
+@@SAMPLE round=5 shape=256_256_512_0_0_8 pair=2 kind=opt time_us=32189.922 checksum=-50.669500 rc=0
+@@CMD round=5 shape=256_256_512_0_0_8 pair=3 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 256 256 512 0 0 8 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=5 shape=256_256_512_0_0_8 pair=3 kind=base variant=base shape=256 256 512 0 0 8 seed=20270101 M=256 N=256 K=512 ctype=0 mode=0 checksum=-50.669500 time_us=39592.129
+@@SAMPLE round=5 shape=256_256_512_0_0_8 pair=3 kind=base time_us=39592.129 checksum=-50.669500 rc=0
+@@CMD round=5 shape=256_256_512_0_0_8 pair=3 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 256 256 512 0 0 8 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=5 shape=256_256_512_0_0_8 pair=3 kind=opt variant=opt shape=256 256 512 0 0 8 seed=20270101 M=256 N=256 K=512 ctype=0 mode=0 checksum=-50.669500 time_us=34272.719
+@@SAMPLE round=5 shape=256_256_512_0_0_8 pair=3 kind=opt time_us=34272.719 checksum=-50.669500 rc=0
+@@CMD round=5 shape=64_64_64_4_0_50 pair=1 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 64 64 64 4 0 50 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=5 shape=64_64_64_4_0_50 pair=1 kind=base variant=base shape=64 64 64 4 0 50 seed=20270101 M=64 N=64 K=64 ctype=4 mode=0 checksum=18.153140 time_us=311.778
+@@SAMPLE round=5 shape=64_64_64_4_0_50 pair=1 kind=base time_us=311.778 checksum=18.153140 rc=0
+@@CMD round=5 shape=64_64_64_4_0_50 pair=1 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 64 64 64 4 0 50 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=5 shape=64_64_64_4_0_50 pair=1 kind=opt variant=opt shape=64 64 64 4 0 50 seed=20270101 M=64 N=64 K=64 ctype=4 mode=0 checksum=18.153140 time_us=305.781
+@@SAMPLE round=5 shape=64_64_64_4_0_50 pair=1 kind=opt time_us=305.781 checksum=18.153140 rc=0
+@@CMD round=5 shape=64_64_64_4_0_50 pair=2 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 64 64 64 4 0 50 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=5 shape=64_64_64_4_0_50 pair=2 kind=base variant=base shape=64 64 64 4 0 50 seed=20270101 M=64 N=64 K=64 ctype=4 mode=0 checksum=18.153140 time_us=264.258
+@@SAMPLE round=5 shape=64_64_64_4_0_50 pair=2 kind=base time_us=264.258 checksum=18.153140 rc=0
+@@CMD round=5 shape=64_64_64_4_0_50 pair=2 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 64 64 64 4 0 50 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=5 shape=64_64_64_4_0_50 pair=2 kind=opt variant=opt shape=64 64 64 4 0 50 seed=20270101 M=64 N=64 K=64 ctype=4 mode=0 checksum=18.153140 time_us=300.041
+@@SAMPLE round=5 shape=64_64_64_4_0_50 pair=2 kind=opt time_us=300.041 checksum=18.153140 rc=0
+@@CMD round=5 shape=64_64_64_4_0_50 pair=3 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 64 64 64 4 0 50 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=5 shape=64_64_64_4_0_50 pair=3 kind=base variant=base shape=64 64 64 4 0 50 seed=20270101 M=64 N=64 K=64 ctype=4 mode=0 checksum=18.153140 time_us=304.784
+@@SAMPLE round=5 shape=64_64_64_4_0_50 pair=3 kind=base time_us=304.784 checksum=18.153140 rc=0
+@@CMD round=5 shape=64_64_64_4_0_50 pair=3 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 64 64 64 4 0 50 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=5 shape=64_64_64_4_0_50 pair=3 kind=opt variant=opt shape=64 64 64 4 0 50 seed=20270101 M=64 N=64 K=64 ctype=4 mode=0 checksum=18.153140 time_us=264.119
+@@SAMPLE round=5 shape=64_64_64_4_0_50 pair=3 kind=opt time_us=264.119 checksum=18.153140 rc=0
+@@CMD round=5 shape=31_31_31_4_0_100 pair=1 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 31 31 31 4 0 100 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=5 shape=31_31_31_4_0_100 pair=1 kind=base variant=base shape=31 31 31 4 0 100 seed=20270101 M=31 N=31 K=31 ctype=4 mode=0 checksum=-41.387721 time_us=67.710
+@@SAMPLE round=5 shape=31_31_31_4_0_100 pair=1 kind=base time_us=67.710 checksum=-41.387721 rc=0
+@@CMD round=5 shape=31_31_31_4_0_100 pair=1 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 31 31 31 4 0 100 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=5 shape=31_31_31_4_0_100 pair=1 kind=opt variant=opt shape=31 31 31 4 0 100 seed=20270101 M=31 N=31 K=31 ctype=4 mode=0 checksum=-41.387721 time_us=67.997
+@@SAMPLE round=5 shape=31_31_31_4_0_100 pair=1 kind=opt time_us=67.997 checksum=-41.387721 rc=0
+@@CMD round=5 shape=31_31_31_4_0_100 pair=2 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 31 31 31 4 0 100 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=5 shape=31_31_31_4_0_100 pair=2 kind=base variant=base shape=31 31 31 4 0 100 seed=20270101 M=31 N=31 K=31 ctype=4 mode=0 checksum=-41.387721 time_us=26.930
+@@SAMPLE round=5 shape=31_31_31_4_0_100 pair=2 kind=base time_us=26.930 checksum=-41.387721 rc=0
+@@CMD round=5 shape=31_31_31_4_0_100 pair=2 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 31 31 31 4 0 100 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=5 shape=31_31_31_4_0_100 pair=2 kind=opt variant=opt shape=31 31 31 4 0 100 seed=20270101 M=31 N=31 K=31 ctype=4 mode=0 checksum=-41.387721 time_us=69.581
+@@SAMPLE round=5 shape=31_31_31_4_0_100 pair=2 kind=opt time_us=69.581 checksum=-41.387721 rc=0
+@@CMD round=5 shape=31_31_31_4_0_100 pair=3 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 31 31 31 4 0 100 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=5 shape=31_31_31_4_0_100 pair=3 kind=base variant=base shape=31 31 31 4 0 100 seed=20270101 M=31 N=31 K=31 ctype=4 mode=0 checksum=-41.387721 time_us=75.793
+@@SAMPLE round=5 shape=31_31_31_4_0_100 pair=3 kind=base time_us=75.793 checksum=-41.387721 rc=0
+@@CMD round=5 shape=31_31_31_4_0_100 pair=3 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 31 31 31 4 0 100 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=5 shape=31_31_31_4_0_100 pair=3 kind=opt variant=opt shape=31 31 31 4 0 100 seed=20270101 M=31 N=31 K=31 ctype=4 mode=0 checksum=-41.387721 time_us=68.055
+@@SAMPLE round=5 shape=31_31_31_4_0_100 pair=3 kind=opt time_us=68.055 checksum=-41.387721 rc=0
+@@ROUND_END 5
+@@ROUND 6
+@@CMD round=6 shape=128_128_256_0_0_20 pair=1 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 128 128 256 0 0 20 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=6 shape=128_128_256_0_0_20 pair=1 kind=base variant=base shape=128 128 256 0 0 20 seed=20270101 M=128 N=128 K=256 ctype=0 mode=0 checksum=-32.541308 time_us=4651.636
+@@SAMPLE round=6 shape=128_128_256_0_0_20 pair=1 kind=base time_us=4651.636 checksum=-32.541308 rc=0
+@@CMD round=6 shape=128_128_256_0_0_20 pair=1 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 128 128 256 0 0 20 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=6 shape=128_128_256_0_0_20 pair=1 kind=opt variant=opt shape=128 128 256 0 0 20 seed=20270101 M=128 N=128 K=256 ctype=0 mode=0 checksum=-32.541308 time_us=4782.302
+@@SAMPLE round=6 shape=128_128_256_0_0_20 pair=1 kind=opt time_us=4782.302 checksum=-32.541308 rc=0
+@@CMD round=6 shape=128_128_256_0_0_20 pair=2 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 128 128 256 0 0 20 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=6 shape=128_128_256_0_0_20 pair=2 kind=base variant=base shape=128 128 256 0 0 20 seed=20270101 M=128 N=128 K=256 ctype=0 mode=0 checksum=-32.541308 time_us=4739.604
+@@SAMPLE round=6 shape=128_128_256_0_0_20 pair=2 kind=base time_us=4739.604 checksum=-32.541308 rc=0
+@@CMD round=6 shape=128_128_256_0_0_20 pair=2 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 128 128 256 0 0 20 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=6 shape=128_128_256_0_0_20 pair=2 kind=opt variant=opt shape=128 128 256 0 0 20 seed=20270101 M=128 N=128 K=256 ctype=0 mode=0 checksum=-32.541308 time_us=4633.063
+@@SAMPLE round=6 shape=128_128_256_0_0_20 pair=2 kind=opt time_us=4633.063 checksum=-32.541308 rc=0
+@@CMD round=6 shape=128_128_256_0_0_20 pair=3 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 128 128 256 0 0 20 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=6 shape=128_128_256_0_0_20 pair=3 kind=base variant=base shape=128 128 256 0 0 20 seed=20270101 M=128 N=128 K=256 ctype=0 mode=0 checksum=-32.541308 time_us=4866.404
+@@SAMPLE round=6 shape=128_128_256_0_0_20 pair=3 kind=base time_us=4866.404 checksum=-32.541308 rc=0
+@@CMD round=6 shape=128_128_256_0_0_20 pair=3 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 128 128 256 0 0 20 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=6 shape=128_128_256_0_0_20 pair=3 kind=opt variant=opt shape=128 128 256 0 0 20 seed=20270101 M=128 N=128 K=256 ctype=0 mode=0 checksum=-32.541308 time_us=4762.349
+@@SAMPLE round=6 shape=128_128_256_0_0_20 pair=3 kind=opt time_us=4762.349 checksum=-32.541308 rc=0
+@@CMD round=6 shape=128_128_1024_0_0_10 pair=1 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 128 128 1024 0 0 10 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=6 shape=128_128_1024_0_0_10 pair=1 kind=base variant=base shape=128 128 1024 0 0 10 seed=20270101 M=128 N=128 K=1024 ctype=0 mode=0 checksum=103.825409 time_us=19069.021
+@@SAMPLE round=6 shape=128_128_1024_0_0_10 pair=1 kind=base time_us=19069.021 checksum=103.825409 rc=0
+@@CMD round=6 shape=128_128_1024_0_0_10 pair=1 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 128 128 1024 0 0 10 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=6 shape=128_128_1024_0_0_10 pair=1 kind=opt variant=opt shape=128 128 1024 0 0 10 seed=20270101 M=128 N=128 K=1024 ctype=0 mode=0 checksum=103.825409 time_us=19162.193
+@@SAMPLE round=6 shape=128_128_1024_0_0_10 pair=1 kind=opt time_us=19162.193 checksum=103.825409 rc=0
+@@CMD round=6 shape=128_128_1024_0_0_10 pair=2 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 128 128 1024 0 0 10 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=6 shape=128_128_1024_0_0_10 pair=2 kind=base variant=base shape=128 128 1024 0 0 10 seed=20270101 M=128 N=128 K=1024 ctype=0 mode=0 checksum=103.825409 time_us=19977.436
+@@SAMPLE round=6 shape=128_128_1024_0_0_10 pair=2 kind=base time_us=19977.436 checksum=103.825409 rc=0
+@@CMD round=6 shape=128_128_1024_0_0_10 pair=2 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 128 128 1024 0 0 10 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=6 shape=128_128_1024_0_0_10 pair=2 kind=opt variant=opt shape=128 128 1024 0 0 10 seed=20270101 M=128 N=128 K=1024 ctype=0 mode=0 checksum=103.825409 time_us=20077.208
+@@SAMPLE round=6 shape=128_128_1024_0_0_10 pair=2 kind=opt time_us=20077.208 checksum=103.825409 rc=0
+@@CMD round=6 shape=128_128_1024_0_0_10 pair=3 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 128 128 1024 0 0 10 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=6 shape=128_128_1024_0_0_10 pair=3 kind=base variant=base shape=128 128 1024 0 0 10 seed=20270101 M=128 N=128 K=1024 ctype=0 mode=0 checksum=103.825409 time_us=19940.733
+@@SAMPLE round=6 shape=128_128_1024_0_0_10 pair=3 kind=base time_us=19940.733 checksum=103.825409 rc=0
+@@CMD round=6 shape=128_128_1024_0_0_10 pair=3 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 128 128 1024 0 0 10 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=6 shape=128_128_1024_0_0_10 pair=3 kind=opt variant=opt shape=128 128 1024 0 0 10 seed=20270101 M=128 N=128 K=1024 ctype=0 mode=0 checksum=103.825409 time_us=19109.196
+@@SAMPLE round=6 shape=128_128_1024_0_0_10 pair=3 kind=opt time_us=19109.196 checksum=103.825409 rc=0
+@@CMD round=6 shape=256_256_512_0_0_8 pair=1 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 256 256 512 0 0 8 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=6 shape=256_256_512_0_0_8 pair=1 kind=base variant=base shape=256 256 512 0 0 8 seed=20270101 M=256 N=256 K=512 ctype=0 mode=0 checksum=-50.669500 time_us=31323.195
+@@SAMPLE round=6 shape=256_256_512_0_0_8 pair=1 kind=base time_us=31323.195 checksum=-50.669500 rc=0
+@@CMD round=6 shape=256_256_512_0_0_8 pair=1 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 256 256 512 0 0 8 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=6 shape=256_256_512_0_0_8 pair=1 kind=opt variant=opt shape=256 256 512 0 0 8 seed=20270101 M=256 N=256 K=512 ctype=0 mode=0 checksum=-50.669500 time_us=38149.074
+@@SAMPLE round=6 shape=256_256_512_0_0_8 pair=1 kind=opt time_us=38149.074 checksum=-50.669500 rc=0
+@@CMD round=6 shape=256_256_512_0_0_8 pair=2 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 256 256 512 0 0 8 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=6 shape=256_256_512_0_0_8 pair=2 kind=base variant=base shape=256 256 512 0 0 8 seed=20270101 M=256 N=256 K=512 ctype=0 mode=0 checksum=-50.669500 time_us=34239.630
+@@SAMPLE round=6 shape=256_256_512_0_0_8 pair=2 kind=base time_us=34239.630 checksum=-50.669500 rc=0
+@@CMD round=6 shape=256_256_512_0_0_8 pair=2 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 256 256 512 0 0 8 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=6 shape=256_256_512_0_0_8 pair=2 kind=opt variant=opt shape=256 256 512 0 0 8 seed=20270101 M=256 N=256 K=512 ctype=0 mode=0 checksum=-50.669500 time_us=34033.533
+@@SAMPLE round=6 shape=256_256_512_0_0_8 pair=2 kind=opt time_us=34033.533 checksum=-50.669500 rc=0
+@@CMD round=6 shape=256_256_512_0_0_8 pair=3 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 256 256 512 0 0 8 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=6 shape=256_256_512_0_0_8 pair=3 kind=base variant=base shape=256 256 512 0 0 8 seed=20270101 M=256 N=256 K=512 ctype=0 mode=0 checksum=-50.669500 time_us=34174.415
+@@SAMPLE round=6 shape=256_256_512_0_0_8 pair=3 kind=base time_us=34174.415 checksum=-50.669500 rc=0
+@@CMD round=6 shape=256_256_512_0_0_8 pair=3 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 256 256 512 0 0 8 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=6 shape=256_256_512_0_0_8 pair=3 kind=opt variant=opt shape=256 256 512 0 0 8 seed=20270101 M=256 N=256 K=512 ctype=0 mode=0 checksum=-50.669500 time_us=33273.041
+@@SAMPLE round=6 shape=256_256_512_0_0_8 pair=3 kind=opt time_us=33273.041 checksum=-50.669500 rc=0
+@@CMD round=6 shape=64_64_64_4_0_50 pair=1 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 64 64 64 4 0 50 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=6 shape=64_64_64_4_0_50 pair=1 kind=base variant=base shape=64 64 64 4 0 50 seed=20270101 M=64 N=64 K=64 ctype=4 mode=0 checksum=18.153140 time_us=144.141
+@@SAMPLE round=6 shape=64_64_64_4_0_50 pair=1 kind=base time_us=144.141 checksum=18.153140 rc=0
+@@CMD round=6 shape=64_64_64_4_0_50 pair=1 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 64 64 64 4 0 50 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=6 shape=64_64_64_4_0_50 pair=1 kind=opt variant=opt shape=64 64 64 4 0 50 seed=20270101 M=64 N=64 K=64 ctype=4 mode=0 checksum=18.153140 time_us=144.016
+@@SAMPLE round=6 shape=64_64_64_4_0_50 pair=1 kind=opt time_us=144.016 checksum=18.153140 rc=0
+@@CMD round=6 shape=64_64_64_4_0_50 pair=2 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 64 64 64 4 0 50 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=6 shape=64_64_64_4_0_50 pair=2 kind=base variant=base shape=64 64 64 4 0 50 seed=20270101 M=64 N=64 K=64 ctype=4 mode=0 checksum=18.153140 time_us=144.851
+@@SAMPLE round=6 shape=64_64_64_4_0_50 pair=2 kind=base time_us=144.851 checksum=18.153140 rc=0
+@@CMD round=6 shape=64_64_64_4_0_50 pair=2 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 64 64 64 4 0 50 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=6 shape=64_64_64_4_0_50 pair=2 kind=opt variant=opt shape=64 64 64 4 0 50 seed=20270101 M=64 N=64 K=64 ctype=4 mode=0 checksum=18.153140 time_us=144.456
+@@SAMPLE round=6 shape=64_64_64_4_0_50 pair=2 kind=opt time_us=144.456 checksum=18.153140 rc=0
+@@CMD round=6 shape=64_64_64_4_0_50 pair=3 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 64 64 64 4 0 50 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=6 shape=64_64_64_4_0_50 pair=3 kind=base variant=base shape=64 64 64 4 0 50 seed=20270101 M=64 N=64 K=64 ctype=4 mode=0 checksum=18.153140 time_us=146.756
+@@SAMPLE round=6 shape=64_64_64_4_0_50 pair=3 kind=base time_us=146.756 checksum=18.153140 rc=0
+@@CMD round=6 shape=64_64_64_4_0_50 pair=3 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 64 64 64 4 0 50 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=6 shape=64_64_64_4_0_50 pair=3 kind=opt variant=opt shape=64 64 64 4 0 50 seed=20270101 M=64 N=64 K=64 ctype=4 mode=0 checksum=18.153140 time_us=143.193
+@@SAMPLE round=6 shape=64_64_64_4_0_50 pair=3 kind=opt time_us=143.193 checksum=18.153140 rc=0
+@@CMD round=6 shape=31_31_31_4_0_100 pair=1 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 31 31 31 4 0 100 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=6 shape=31_31_31_4_0_100 pair=1 kind=base variant=base shape=31 31 31 4 0 100 seed=20270101 M=31 N=31 K=31 ctype=4 mode=0 checksum=-41.387721 time_us=29.617
+@@SAMPLE round=6 shape=31_31_31_4_0_100 pair=1 kind=base time_us=29.617 checksum=-41.387721 rc=0
+@@CMD round=6 shape=31_31_31_4_0_100 pair=1 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 31 31 31 4 0 100 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=6 shape=31_31_31_4_0_100 pair=1 kind=opt variant=opt shape=31 31 31 4 0 100 seed=20270101 M=31 N=31 K=31 ctype=4 mode=0 checksum=-41.387721 time_us=27.839
+@@SAMPLE round=6 shape=31_31_31_4_0_100 pair=1 kind=opt time_us=27.839 checksum=-41.387721 rc=0
+@@CMD round=6 shape=31_31_31_4_0_100 pair=2 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 31 31 31 4 0 100 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=6 shape=31_31_31_4_0_100 pair=2 kind=base variant=base shape=31 31 31 4 0 100 seed=20270101 M=31 N=31 K=31 ctype=4 mode=0 checksum=-41.387721 time_us=29.897
+@@SAMPLE round=6 shape=31_31_31_4_0_100 pair=2 kind=base time_us=29.897 checksum=-41.387721 rc=0
+@@CMD round=6 shape=31_31_31_4_0_100 pair=2 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 31 31 31 4 0 100 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=6 shape=31_31_31_4_0_100 pair=2 kind=opt variant=opt shape=31 31 31 4 0 100 seed=20270101 M=31 N=31 K=31 ctype=4 mode=0 checksum=-41.387721 time_us=28.581
+@@SAMPLE round=6 shape=31_31_31_4_0_100 pair=2 kind=opt time_us=28.581 checksum=-41.387721 rc=0
+@@CMD round=6 shape=31_31_31_4_0_100 pair=3 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 31 31 31 4 0 100 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=6 shape=31_31_31_4_0_100 pair=3 kind=base variant=base shape=31 31 31 4 0 100 seed=20270101 M=31 N=31 K=31 ctype=4 mode=0 checksum=-41.387721 time_us=29.535
+@@SAMPLE round=6 shape=31_31_31_4_0_100 pair=3 kind=base time_us=29.535 checksum=-41.387721 rc=0
+@@CMD round=6 shape=31_31_31_4_0_100 pair=3 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 31 31 31 4 0 100 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=6 shape=31_31_31_4_0_100 pair=3 kind=opt variant=opt shape=31 31 31 4 0 100 seed=20270101 M=31 N=31 K=31 ctype=4 mode=0 checksum=-41.387721 time_us=28.270
+@@SAMPLE round=6 shape=31_31_31_4_0_100 pair=3 kind=opt time_us=28.270 checksum=-41.387721 rc=0
+@@ROUND_END 6
+@@ROUND 7
+@@CMD round=7 shape=128_128_256_0_0_20 pair=1 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 128 128 256 0 0 20 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=7 shape=128_128_256_0_0_20 pair=1 kind=base variant=base shape=128 128 256 0 0 20 seed=20270101 M=128 N=128 K=256 ctype=0 mode=0 checksum=-32.541308 time_us=2318.491
+@@SAMPLE round=7 shape=128_128_256_0_0_20 pair=1 kind=base time_us=2318.491 checksum=-32.541308 rc=0
+@@CMD round=7 shape=128_128_256_0_0_20 pair=1 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 128 128 256 0 0 20 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=7 shape=128_128_256_0_0_20 pair=1 kind=opt variant=opt shape=128 128 256 0 0 20 seed=20270101 M=128 N=128 K=256 ctype=0 mode=0 checksum=-32.541308 time_us=2305.077
+@@SAMPLE round=7 shape=128_128_256_0_0_20 pair=1 kind=opt time_us=2305.077 checksum=-32.541308 rc=0
+@@CMD round=7 shape=128_128_256_0_0_20 pair=2 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 128 128 256 0 0 20 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=7 shape=128_128_256_0_0_20 pair=2 kind=base variant=base shape=128 128 256 0 0 20 seed=20270101 M=128 N=128 K=256 ctype=0 mode=0 checksum=-32.541308 time_us=2311.620
+@@SAMPLE round=7 shape=128_128_256_0_0_20 pair=2 kind=base time_us=2311.620 checksum=-32.541308 rc=0
+@@CMD round=7 shape=128_128_256_0_0_20 pair=2 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 128 128 256 0 0 20 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=7 shape=128_128_256_0_0_20 pair=2 kind=opt variant=opt shape=128 128 256 0 0 20 seed=20270101 M=128 N=128 K=256 ctype=0 mode=0 checksum=-32.541308 time_us=2301.077
+@@SAMPLE round=7 shape=128_128_256_0_0_20 pair=2 kind=opt time_us=2301.077 checksum=-32.541308 rc=0
+@@CMD round=7 shape=128_128_256_0_0_20 pair=3 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 128 128 256 0 0 20 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=7 shape=128_128_256_0_0_20 pair=3 kind=base variant=base shape=128 128 256 0 0 20 seed=20270101 M=128 N=128 K=256 ctype=0 mode=0 checksum=-32.541308 time_us=2312.283
+@@SAMPLE round=7 shape=128_128_256_0_0_20 pair=3 kind=base time_us=2312.283 checksum=-32.541308 rc=0
+@@CMD round=7 shape=128_128_256_0_0_20 pair=3 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 128 128 256 0 0 20 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=7 shape=128_128_256_0_0_20 pair=3 kind=opt variant=opt shape=128 128 256 0 0 20 seed=20270101 M=128 N=128 K=256 ctype=0 mode=0 checksum=-32.541308 time_us=2317.379
+@@SAMPLE round=7 shape=128_128_256_0_0_20 pair=3 kind=opt time_us=2317.379 checksum=-32.541308 rc=0
+@@CMD round=7 shape=128_128_1024_0_0_10 pair=1 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 128 128 1024 0 0 10 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=7 shape=128_128_1024_0_0_10 pair=1 kind=base variant=base shape=128 128 1024 0 0 10 seed=20270101 M=128 N=128 K=1024 ctype=0 mode=0 checksum=103.825409 time_us=9845.265
+@@SAMPLE round=7 shape=128_128_1024_0_0_10 pair=1 kind=base time_us=9845.265 checksum=103.825409 rc=0
+@@CMD round=7 shape=128_128_1024_0_0_10 pair=1 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 128 128 1024 0 0 10 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=7 shape=128_128_1024_0_0_10 pair=1 kind=opt variant=opt shape=128 128 1024 0 0 10 seed=20270101 M=128 N=128 K=1024 ctype=0 mode=0 checksum=103.825409 time_us=9364.418
+@@SAMPLE round=7 shape=128_128_1024_0_0_10 pair=1 kind=opt time_us=9364.418 checksum=103.825409 rc=0
+@@CMD round=7 shape=128_128_1024_0_0_10 pair=2 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 128 128 1024 0 0 10 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=7 shape=128_128_1024_0_0_10 pair=2 kind=base variant=base shape=128 128 1024 0 0 10 seed=20270101 M=128 N=128 K=1024 ctype=0 mode=0 checksum=103.825409 time_us=9857.799
+@@SAMPLE round=7 shape=128_128_1024_0_0_10 pair=2 kind=base time_us=9857.799 checksum=103.825409 rc=0
+@@CMD round=7 shape=128_128_1024_0_0_10 pair=2 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 128 128 1024 0 0 10 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=7 shape=128_128_1024_0_0_10 pair=2 kind=opt variant=opt shape=128 128 1024 0 0 10 seed=20270101 M=128 N=128 K=1024 ctype=0 mode=0 checksum=103.825409 time_us=9400.609
+@@SAMPLE round=7 shape=128_128_1024_0_0_10 pair=2 kind=opt time_us=9400.609 checksum=103.825409 rc=0
+@@CMD round=7 shape=128_128_1024_0_0_10 pair=3 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 128 128 1024 0 0 10 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=7 shape=128_128_1024_0_0_10 pair=3 kind=base variant=base shape=128 128 1024 0 0 10 seed=20270101 M=128 N=128 K=1024 ctype=0 mode=0 checksum=103.825409 time_us=9408.450
+@@SAMPLE round=7 shape=128_128_1024_0_0_10 pair=3 kind=base time_us=9408.450 checksum=103.825409 rc=0
+@@CMD round=7 shape=128_128_1024_0_0_10 pair=3 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 128 128 1024 0 0 10 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=7 shape=128_128_1024_0_0_10 pair=3 kind=opt variant=opt shape=128 128 1024 0 0 10 seed=20270101 M=128 N=128 K=1024 ctype=0 mode=0 checksum=103.825409 time_us=9399.707
+@@SAMPLE round=7 shape=128_128_1024_0_0_10 pair=3 kind=opt time_us=9399.707 checksum=103.825409 rc=0
+@@CMD round=7 shape=256_256_512_0_0_8 pair=1 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 256 256 512 0 0 8 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=7 shape=256_256_512_0_0_8 pair=1 kind=base variant=base shape=256 256 512 0 0 8 seed=20270101 M=256 N=256 K=512 ctype=0 mode=0 checksum=-50.669500 time_us=16623.167
+@@SAMPLE round=7 shape=256_256_512_0_0_8 pair=1 kind=base time_us=16623.167 checksum=-50.669500 rc=0
+@@CMD round=7 shape=256_256_512_0_0_8 pair=1 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 256 256 512 0 0 8 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=7 shape=256_256_512_0_0_8 pair=1 kind=opt variant=opt shape=256 256 512 0 0 8 seed=20270101 M=256 N=256 K=512 ctype=0 mode=0 checksum=-50.669500 time_us=16662.277
+@@SAMPLE round=7 shape=256_256_512_0_0_8 pair=1 kind=opt time_us=16662.277 checksum=-50.669500 rc=0
+@@CMD round=7 shape=256_256_512_0_0_8 pair=2 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 256 256 512 0 0 8 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=7 shape=256_256_512_0_0_8 pair=2 kind=base variant=base shape=256 256 512 0 0 8 seed=20270101 M=256 N=256 K=512 ctype=0 mode=0 checksum=-50.669500 time_us=16640.647
+@@SAMPLE round=7 shape=256_256_512_0_0_8 pair=2 kind=base time_us=16640.647 checksum=-50.669500 rc=0
+@@CMD round=7 shape=256_256_512_0_0_8 pair=2 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 256 256 512 0 0 8 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=7 shape=256_256_512_0_0_8 pair=2 kind=opt variant=opt shape=256 256 512 0 0 8 seed=20270101 M=256 N=256 K=512 ctype=0 mode=0 checksum=-50.669500 time_us=16801.535
+@@SAMPLE round=7 shape=256_256_512_0_0_8 pair=2 kind=opt time_us=16801.535 checksum=-50.669500 rc=0
+@@CMD round=7 shape=256_256_512_0_0_8 pair=3 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 256 256 512 0 0 8 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=7 shape=256_256_512_0_0_8 pair=3 kind=base variant=base shape=256 256 512 0 0 8 seed=20270101 M=256 N=256 K=512 ctype=0 mode=0 checksum=-50.669500 time_us=16625.750
+@@SAMPLE round=7 shape=256_256_512_0_0_8 pair=3 kind=base time_us=16625.750 checksum=-50.669500 rc=0
+@@CMD round=7 shape=256_256_512_0_0_8 pair=3 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 256 256 512 0 0 8 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=7 shape=256_256_512_0_0_8 pair=3 kind=opt variant=opt shape=256 256 512 0 0 8 seed=20270101 M=256 N=256 K=512 ctype=0 mode=0 checksum=-50.669500 time_us=16627.746
+@@SAMPLE round=7 shape=256_256_512_0_0_8 pair=3 kind=opt time_us=16627.746 checksum=-50.669500 rc=0
+@@CMD round=7 shape=64_64_64_4_0_50 pair=1 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 64 64 64 4 0 50 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=7 shape=64_64_64_4_0_50 pair=1 kind=base variant=base shape=64 64 64 4 0 50 seed=20270101 M=64 N=64 K=64 ctype=4 mode=0 checksum=18.153140 time_us=144.047
+@@SAMPLE round=7 shape=64_64_64_4_0_50 pair=1 kind=base time_us=144.047 checksum=18.153140 rc=0
+@@CMD round=7 shape=64_64_64_4_0_50 pair=1 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 64 64 64 4 0 50 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=7 shape=64_64_64_4_0_50 pair=1 kind=opt variant=opt shape=64 64 64 4 0 50 seed=20270101 M=64 N=64 K=64 ctype=4 mode=0 checksum=18.153140 time_us=143.600
+@@SAMPLE round=7 shape=64_64_64_4_0_50 pair=1 kind=opt time_us=143.600 checksum=18.153140 rc=0
+@@CMD round=7 shape=64_64_64_4_0_50 pair=2 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 64 64 64 4 0 50 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=7 shape=64_64_64_4_0_50 pair=2 kind=base variant=base shape=64 64 64 4 0 50 seed=20270101 M=64 N=64 K=64 ctype=4 mode=0 checksum=18.153140 time_us=145.406
+@@SAMPLE round=7 shape=64_64_64_4_0_50 pair=2 kind=base time_us=145.406 checksum=18.153140 rc=0
+@@CMD round=7 shape=64_64_64_4_0_50 pair=2 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 64 64 64 4 0 50 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=7 shape=64_64_64_4_0_50 pair=2 kind=opt variant=opt shape=64 64 64 4 0 50 seed=20270101 M=64 N=64 K=64 ctype=4 mode=0 checksum=18.153140 time_us=144.433
+@@SAMPLE round=7 shape=64_64_64_4_0_50 pair=2 kind=opt time_us=144.433 checksum=18.153140 rc=0
+@@CMD round=7 shape=64_64_64_4_0_50 pair=3 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 64 64 64 4 0 50 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=7 shape=64_64_64_4_0_50 pair=3 kind=base variant=base shape=64 64 64 4 0 50 seed=20270101 M=64 N=64 K=64 ctype=4 mode=0 checksum=18.153140 time_us=143.360
+@@SAMPLE round=7 shape=64_64_64_4_0_50 pair=3 kind=base time_us=143.360 checksum=18.153140 rc=0
+@@CMD round=7 shape=64_64_64_4_0_50 pair=3 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 64 64 64 4 0 50 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=7 shape=64_64_64_4_0_50 pair=3 kind=opt variant=opt shape=64 64 64 4 0 50 seed=20270101 M=64 N=64 K=64 ctype=4 mode=0 checksum=18.153140 time_us=144.633
+@@SAMPLE round=7 shape=64_64_64_4_0_50 pair=3 kind=opt time_us=144.633 checksum=18.153140 rc=0
+@@CMD round=7 shape=31_31_31_4_0_100 pair=1 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 31 31 31 4 0 100 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=7 shape=31_31_31_4_0_100 pair=1 kind=base variant=base shape=31 31 31 4 0 100 seed=20270101 M=31 N=31 K=31 ctype=4 mode=0 checksum=-41.387721 time_us=28.245
+@@SAMPLE round=7 shape=31_31_31_4_0_100 pair=1 kind=base time_us=28.245 checksum=-41.387721 rc=0
+@@CMD round=7 shape=31_31_31_4_0_100 pair=1 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 31 31 31 4 0 100 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=7 shape=31_31_31_4_0_100 pair=1 kind=opt variant=opt shape=31 31 31 4 0 100 seed=20270101 M=31 N=31 K=31 ctype=4 mode=0 checksum=-41.387721 time_us=28.590
+@@SAMPLE round=7 shape=31_31_31_4_0_100 pair=1 kind=opt time_us=28.590 checksum=-41.387721 rc=0
+@@CMD round=7 shape=31_31_31_4_0_100 pair=2 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 31 31 31 4 0 100 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=7 shape=31_31_31_4_0_100 pair=2 kind=base variant=base shape=31 31 31 4 0 100 seed=20270101 M=31 N=31 K=31 ctype=4 mode=0 checksum=-41.387721 time_us=29.544
+@@SAMPLE round=7 shape=31_31_31_4_0_100 pair=2 kind=base time_us=29.544 checksum=-41.387721 rc=0
+@@CMD round=7 shape=31_31_31_4_0_100 pair=2 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 31 31 31 4 0 100 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=7 shape=31_31_31_4_0_100 pair=2 kind=opt variant=opt shape=31 31 31 4 0 100 seed=20270101 M=31 N=31 K=31 ctype=4 mode=0 checksum=-41.387721 time_us=29.936
+@@SAMPLE round=7 shape=31_31_31_4_0_100 pair=2 kind=opt time_us=29.936 checksum=-41.387721 rc=0
+@@CMD round=7 shape=31_31_31_4_0_100 pair=3 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 31 31 31 4 0 100 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=7 shape=31_31_31_4_0_100 pair=3 kind=base variant=base shape=31 31 31 4 0 100 seed=20270101 M=31 N=31 K=31 ctype=4 mode=0 checksum=-41.387721 time_us=27.416
+@@SAMPLE round=7 shape=31_31_31_4_0_100 pair=3 kind=base time_us=27.416 checksum=-41.387721 rc=0
+@@CMD round=7 shape=31_31_31_4_0_100 pair=3 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 31 31 31 4 0 100 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=7 shape=31_31_31_4_0_100 pair=3 kind=opt variant=opt shape=31 31 31 4 0 100 seed=20270101 M=31 N=31 K=31 ctype=4 mode=0 checksum=-41.387721 time_us=29.569
+@@SAMPLE round=7 shape=31_31_31_4_0_100 pair=3 kind=opt time_us=29.569 checksum=-41.387721 rc=0
+@@ROUND_END 7
+@@ROUND 8
+@@CMD round=8 shape=128_128_256_0_0_20 pair=1 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 128 128 256 0 0 20 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=8 shape=128_128_256_0_0_20 pair=1 kind=base variant=base shape=128 128 256 0 0 20 seed=20270101 M=128 N=128 K=256 ctype=0 mode=0 checksum=-32.541308 time_us=2309.476
+@@SAMPLE round=8 shape=128_128_256_0_0_20 pair=1 kind=base time_us=2309.476 checksum=-32.541308 rc=0
+@@CMD round=8 shape=128_128_256_0_0_20 pair=1 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 128 128 256 0 0 20 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=8 shape=128_128_256_0_0_20 pair=1 kind=opt variant=opt shape=128 128 256 0 0 20 seed=20270101 M=128 N=128 K=256 ctype=0 mode=0 checksum=-32.541308 time_us=2305.921
+@@SAMPLE round=8 shape=128_128_256_0_0_20 pair=1 kind=opt time_us=2305.921 checksum=-32.541308 rc=0
+@@CMD round=8 shape=128_128_256_0_0_20 pair=2 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 128 128 256 0 0 20 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=8 shape=128_128_256_0_0_20 pair=2 kind=base variant=base shape=128 128 256 0 0 20 seed=20270101 M=128 N=128 K=256 ctype=0 mode=0 checksum=-32.541308 time_us=2317.158
+@@SAMPLE round=8 shape=128_128_256_0_0_20 pair=2 kind=base time_us=2317.158 checksum=-32.541308 rc=0
+@@CMD round=8 shape=128_128_256_0_0_20 pair=2 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 128 128 256 0 0 20 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=8 shape=128_128_256_0_0_20 pair=2 kind=opt variant=opt shape=128 128 256 0 0 20 seed=20270101 M=128 N=128 K=256 ctype=0 mode=0 checksum=-32.541308 time_us=2320.788
+@@SAMPLE round=8 shape=128_128_256_0_0_20 pair=2 kind=opt time_us=2320.788 checksum=-32.541308 rc=0
+@@CMD round=8 shape=128_128_256_0_0_20 pair=3 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 128 128 256 0 0 20 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=8 shape=128_128_256_0_0_20 pair=3 kind=base variant=base shape=128 128 256 0 0 20 seed=20270101 M=128 N=128 K=256 ctype=0 mode=0 checksum=-32.541308 time_us=2300.012
+@@SAMPLE round=8 shape=128_128_256_0_0_20 pair=3 kind=base time_us=2300.012 checksum=-32.541308 rc=0
+@@CMD round=8 shape=128_128_256_0_0_20 pair=3 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 128 128 256 0 0 20 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=8 shape=128_128_256_0_0_20 pair=3 kind=opt variant=opt shape=128 128 256 0 0 20 seed=20270101 M=128 N=128 K=256 ctype=0 mode=0 checksum=-32.541308 time_us=2322.206
+@@SAMPLE round=8 shape=128_128_256_0_0_20 pair=3 kind=opt time_us=2322.206 checksum=-32.541308 rc=0
+@@CMD round=8 shape=128_128_1024_0_0_10 pair=1 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 128 128 1024 0 0 10 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=8 shape=128_128_1024_0_0_10 pair=1 kind=base variant=base shape=128 128 1024 0 0 10 seed=20270101 M=128 N=128 K=1024 ctype=0 mode=0 checksum=103.825409 time_us=9389.859
+@@SAMPLE round=8 shape=128_128_1024_0_0_10 pair=1 kind=base time_us=9389.859 checksum=103.825409 rc=0
+@@CMD round=8 shape=128_128_1024_0_0_10 pair=1 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 128 128 1024 0 0 10 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=8 shape=128_128_1024_0_0_10 pair=1 kind=opt variant=opt shape=128 128 1024 0 0 10 seed=20270101 M=128 N=128 K=1024 ctype=0 mode=0 checksum=103.825409 time_us=9849.529
+@@SAMPLE round=8 shape=128_128_1024_0_0_10 pair=1 kind=opt time_us=9849.529 checksum=103.825409 rc=0
+@@CMD round=8 shape=128_128_1024_0_0_10 pair=2 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 128 128 1024 0 0 10 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=8 shape=128_128_1024_0_0_10 pair=2 kind=base variant=base shape=128 128 1024 0 0 10 seed=20270101 M=128 N=128 K=1024 ctype=0 mode=0 checksum=103.825409 time_us=9823.436
+@@SAMPLE round=8 shape=128_128_1024_0_0_10 pair=2 kind=base time_us=9823.436 checksum=103.825409 rc=0
+@@CMD round=8 shape=128_128_1024_0_0_10 pair=2 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 128 128 1024 0 0 10 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=8 shape=128_128_1024_0_0_10 pair=2 kind=opt variant=opt shape=128 128 1024 0 0 10 seed=20270101 M=128 N=128 K=1024 ctype=0 mode=0 checksum=103.825409 time_us=9842.146
+@@SAMPLE round=8 shape=128_128_1024_0_0_10 pair=2 kind=opt time_us=9842.146 checksum=103.825409 rc=0
+@@CMD round=8 shape=128_128_1024_0_0_10 pair=3 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 128 128 1024 0 0 10 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=8 shape=128_128_1024_0_0_10 pair=3 kind=base variant=base shape=128 128 1024 0 0 10 seed=20270101 M=128 N=128 K=1024 ctype=0 mode=0 checksum=103.825409 time_us=9836.927
+@@SAMPLE round=8 shape=128_128_1024_0_0_10 pair=3 kind=base time_us=9836.927 checksum=103.825409 rc=0
+@@CMD round=8 shape=128_128_1024_0_0_10 pair=3 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 128 128 1024 0 0 10 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=8 shape=128_128_1024_0_0_10 pair=3 kind=opt variant=opt shape=128 128 1024 0 0 10 seed=20270101 M=128 N=128 K=1024 ctype=0 mode=0 checksum=103.825409 time_us=9845.297
+@@SAMPLE round=8 shape=128_128_1024_0_0_10 pair=3 kind=opt time_us=9845.297 checksum=103.825409 rc=0
+@@CMD round=8 shape=256_256_512_0_0_8 pair=1 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 256 256 512 0 0 8 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=8 shape=256_256_512_0_0_8 pair=1 kind=base variant=base shape=256 256 512 0 0 8 seed=20270101 M=256 N=256 K=512 ctype=0 mode=0 checksum=-50.669500 time_us=16797.066
+@@SAMPLE round=8 shape=256_256_512_0_0_8 pair=1 kind=base time_us=16797.066 checksum=-50.669500 rc=0
+@@CMD round=8 shape=256_256_512_0_0_8 pair=1 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 256 256 512 0 0 8 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=8 shape=256_256_512_0_0_8 pair=1 kind=opt variant=opt shape=256 256 512 0 0 8 seed=20270101 M=256 N=256 K=512 ctype=0 mode=0 checksum=-50.669500 time_us=16634.537
+@@SAMPLE round=8 shape=256_256_512_0_0_8 pair=1 kind=opt time_us=16634.537 checksum=-50.669500 rc=0
+@@CMD round=8 shape=256_256_512_0_0_8 pair=2 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 256 256 512 0 0 8 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=8 shape=256_256_512_0_0_8 pair=2 kind=base variant=base shape=256 256 512 0 0 8 seed=20270101 M=256 N=256 K=512 ctype=0 mode=0 checksum=-50.669500 time_us=16830.136
+@@SAMPLE round=8 shape=256_256_512_0_0_8 pair=2 kind=base time_us=16830.136 checksum=-50.669500 rc=0
+@@CMD round=8 shape=256_256_512_0_0_8 pair=2 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 256 256 512 0 0 8 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=8 shape=256_256_512_0_0_8 pair=2 kind=opt variant=opt shape=256 256 512 0 0 8 seed=20270101 M=256 N=256 K=512 ctype=0 mode=0 checksum=-50.669500 time_us=16835.375
+@@SAMPLE round=8 shape=256_256_512_0_0_8 pair=2 kind=opt time_us=16835.375 checksum=-50.669500 rc=0
+@@CMD round=8 shape=256_256_512_0_0_8 pair=3 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 256 256 512 0 0 8 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=8 shape=256_256_512_0_0_8 pair=3 kind=base variant=base shape=256 256 512 0 0 8 seed=20270101 M=256 N=256 K=512 ctype=0 mode=0 checksum=-50.669500 time_us=16583.859
+@@SAMPLE round=8 shape=256_256_512_0_0_8 pair=3 kind=base time_us=16583.859 checksum=-50.669500 rc=0
+@@CMD round=8 shape=256_256_512_0_0_8 pair=3 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 256 256 512 0 0 8 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=8 shape=256_256_512_0_0_8 pair=3 kind=opt variant=opt shape=256 256 512 0 0 8 seed=20270101 M=256 N=256 K=512 ctype=0 mode=0 checksum=-50.669500 time_us=16771.838
+@@SAMPLE round=8 shape=256_256_512_0_0_8 pair=3 kind=opt time_us=16771.838 checksum=-50.669500 rc=0
+@@CMD round=8 shape=64_64_64_4_0_50 pair=1 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 64 64 64 4 0 50 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=8 shape=64_64_64_4_0_50 pair=1 kind=base variant=base shape=64 64 64 4 0 50 seed=20270101 M=64 N=64 K=64 ctype=4 mode=0 checksum=18.153140 time_us=142.777
+@@SAMPLE round=8 shape=64_64_64_4_0_50 pair=1 kind=base time_us=142.777 checksum=18.153140 rc=0
+@@CMD round=8 shape=64_64_64_4_0_50 pair=1 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 64 64 64 4 0 50 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=8 shape=64_64_64_4_0_50 pair=1 kind=opt variant=opt shape=64 64 64 4 0 50 seed=20270101 M=64 N=64 K=64 ctype=4 mode=0 checksum=18.153140 time_us=144.202
+@@SAMPLE round=8 shape=64_64_64_4_0_50 pair=1 kind=opt time_us=144.202 checksum=18.153140 rc=0
+@@CMD round=8 shape=64_64_64_4_0_50 pair=2 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 64 64 64 4 0 50 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=8 shape=64_64_64_4_0_50 pair=2 kind=base variant=base shape=64 64 64 4 0 50 seed=20270101 M=64 N=64 K=64 ctype=4 mode=0 checksum=18.153140 time_us=144.533
+@@SAMPLE round=8 shape=64_64_64_4_0_50 pair=2 kind=base time_us=144.533 checksum=18.153140 rc=0
+@@CMD round=8 shape=64_64_64_4_0_50 pair=2 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 64 64 64 4 0 50 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=8 shape=64_64_64_4_0_50 pair=2 kind=opt variant=opt shape=64 64 64 4 0 50 seed=20270101 M=64 N=64 K=64 ctype=4 mode=0 checksum=18.153140 time_us=144.028
+@@SAMPLE round=8 shape=64_64_64_4_0_50 pair=2 kind=opt time_us=144.028 checksum=18.153140 rc=0
+@@CMD round=8 shape=64_64_64_4_0_50 pair=3 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 64 64 64 4 0 50 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=8 shape=64_64_64_4_0_50 pair=3 kind=base variant=base shape=64 64 64 4 0 50 seed=20270101 M=64 N=64 K=64 ctype=4 mode=0 checksum=18.153140 time_us=145.586
+@@SAMPLE round=8 shape=64_64_64_4_0_50 pair=3 kind=base time_us=145.586 checksum=18.153140 rc=0
+@@CMD round=8 shape=64_64_64_4_0_50 pair=3 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 64 64 64 4 0 50 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=8 shape=64_64_64_4_0_50 pair=3 kind=opt variant=opt shape=64 64 64 4 0 50 seed=20270101 M=64 N=64 K=64 ctype=4 mode=0 checksum=18.153140 time_us=145.084
+@@SAMPLE round=8 shape=64_64_64_4_0_50 pair=3 kind=opt time_us=145.084 checksum=18.153140 rc=0
+@@CMD round=8 shape=31_31_31_4_0_100 pair=1 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 31 31 31 4 0 100 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=8 shape=31_31_31_4_0_100 pair=1 kind=base variant=base shape=31 31 31 4 0 100 seed=20270101 M=31 N=31 K=31 ctype=4 mode=0 checksum=-41.387721 time_us=30.061
+@@SAMPLE round=8 shape=31_31_31_4_0_100 pair=1 kind=base time_us=30.061 checksum=-41.387721 rc=0
+@@CMD round=8 shape=31_31_31_4_0_100 pair=1 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 31 31 31 4 0 100 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=8 shape=31_31_31_4_0_100 pair=1 kind=opt variant=opt shape=31 31 31 4 0 100 seed=20270101 M=31 N=31 K=31 ctype=4 mode=0 checksum=-41.387721 time_us=29.497
+@@SAMPLE round=8 shape=31_31_31_4_0_100 pair=1 kind=opt time_us=29.497 checksum=-41.387721 rc=0
+@@CMD round=8 shape=31_31_31_4_0_100 pair=2 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 31 31 31 4 0 100 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=8 shape=31_31_31_4_0_100 pair=2 kind=base variant=base shape=31 31 31 4 0 100 seed=20270101 M=31 N=31 K=31 ctype=4 mode=0 checksum=-41.387721 time_us=26.923
+@@SAMPLE round=8 shape=31_31_31_4_0_100 pair=2 kind=base time_us=26.923 checksum=-41.387721 rc=0
+@@CMD round=8 shape=31_31_31_4_0_100 pair=2 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 31 31 31 4 0 100 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=8 shape=31_31_31_4_0_100 pair=2 kind=opt variant=opt shape=31 31 31 4 0 100 seed=20270101 M=31 N=31 K=31 ctype=4 mode=0 checksum=-41.387721 time_us=28.448
+@@SAMPLE round=8 shape=31_31_31_4_0_100 pair=2 kind=opt time_us=28.448 checksum=-41.387721 rc=0
+@@CMD round=8 shape=31_31_31_4_0_100 pair=3 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 31 31 31 4 0 100 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=8 shape=31_31_31_4_0_100 pair=3 kind=base variant=base shape=31 31 31 4 0 100 seed=20270101 M=31 N=31 K=31 ctype=4 mode=0 checksum=-41.387721 time_us=27.886
+@@SAMPLE round=8 shape=31_31_31_4_0_100 pair=3 kind=base time_us=27.886 checksum=-41.387721 rc=0
+@@CMD round=8 shape=31_31_31_4_0_100 pair=3 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 31 31 31 4 0 100 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=8 shape=31_31_31_4_0_100 pair=3 kind=opt variant=opt shape=31 31 31 4 0 100 seed=20270101 M=31 N=31 K=31 ctype=4 mode=0 checksum=-41.387721 time_us=30.330
+@@SAMPLE round=8 shape=31_31_31_4_0_100 pair=3 kind=opt time_us=30.330 checksum=-41.387721 rc=0
+@@ROUND_END 8
+@@ROUND 9
+@@CMD round=9 shape=128_128_256_0_0_20 pair=1 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 128 128 256 0 0 20 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=9 shape=128_128_256_0_0_20 pair=1 kind=base variant=base shape=128 128 256 0 0 20 seed=20270101 M=128 N=128 K=256 ctype=0 mode=0 checksum=-32.541308 time_us=2963.168
+@@SAMPLE round=9 shape=128_128_256_0_0_20 pair=1 kind=base time_us=2963.168 checksum=-32.541308 rc=0
+@@CMD round=9 shape=128_128_256_0_0_20 pair=1 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 128 128 256 0 0 20 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=9 shape=128_128_256_0_0_20 pair=1 kind=opt variant=opt shape=128 128 256 0 0 20 seed=20270101 M=128 N=128 K=256 ctype=0 mode=0 checksum=-32.541308 time_us=4709.021
+@@SAMPLE round=9 shape=128_128_256_0_0_20 pair=1 kind=opt time_us=4709.021 checksum=-32.541308 rc=0
+@@CMD round=9 shape=128_128_256_0_0_20 pair=2 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 128 128 256 0 0 20 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=9 shape=128_128_256_0_0_20 pair=2 kind=base variant=base shape=128 128 256 0 0 20 seed=20270101 M=128 N=128 K=256 ctype=0 mode=0 checksum=-32.541308 time_us=9147.142
+@@SAMPLE round=9 shape=128_128_256_0_0_20 pair=2 kind=base time_us=9147.142 checksum=-32.541308 rc=0
+@@CMD round=9 shape=128_128_256_0_0_20 pair=2 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 128 128 256 0 0 20 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=9 shape=128_128_256_0_0_20 pair=2 kind=opt variant=opt shape=128 128 256 0 0 20 seed=20270101 M=128 N=128 K=256 ctype=0 mode=0 checksum=-32.541308 time_us=4705.851
+@@SAMPLE round=9 shape=128_128_256_0_0_20 pair=2 kind=opt time_us=4705.851 checksum=-32.541308 rc=0
+@@CMD round=9 shape=128_128_256_0_0_20 pair=3 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 128 128 256 0 0 20 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=9 shape=128_128_256_0_0_20 pair=3 kind=base variant=base shape=128 128 256 0 0 20 seed=20270101 M=128 N=128 K=256 ctype=0 mode=0 checksum=-32.541308 time_us=4694.339
+@@SAMPLE round=9 shape=128_128_256_0_0_20 pair=3 kind=base time_us=4694.339 checksum=-32.541308 rc=0
+@@CMD round=9 shape=128_128_256_0_0_20 pair=3 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 128 128 256 0 0 20 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=9 shape=128_128_256_0_0_20 pair=3 kind=opt variant=opt shape=128 128 256 0 0 20 seed=20270101 M=128 N=128 K=256 ctype=0 mode=0 checksum=-32.541308 time_us=4699.057
+@@SAMPLE round=9 shape=128_128_256_0_0_20 pair=3 kind=opt time_us=4699.057 checksum=-32.541308 rc=0
+@@CMD round=9 shape=128_128_1024_0_0_10 pair=1 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 128 128 1024 0 0 10 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=9 shape=128_128_1024_0_0_10 pair=1 kind=base variant=base shape=128 128 1024 0 0 10 seed=20270101 M=128 N=128 K=1024 ctype=0 mode=0 checksum=103.825409 time_us=19094.293
+@@SAMPLE round=9 shape=128_128_1024_0_0_10 pair=1 kind=base time_us=19094.293 checksum=103.825409 rc=0
+@@CMD round=9 shape=128_128_1024_0_0_10 pair=1 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 128 128 1024 0 0 10 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=9 shape=128_128_1024_0_0_10 pair=1 kind=opt variant=opt shape=128 128 1024 0 0 10 seed=20270101 M=128 N=128 K=1024 ctype=0 mode=0 checksum=103.825409 time_us=19079.384
+@@SAMPLE round=9 shape=128_128_1024_0_0_10 pair=1 kind=opt time_us=19079.384 checksum=103.825409 rc=0
+@@CMD round=9 shape=128_128_1024_0_0_10 pair=2 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 128 128 1024 0 0 10 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=9 shape=128_128_1024_0_0_10 pair=2 kind=base variant=base shape=128 128 1024 0 0 10 seed=20270101 M=128 N=128 K=1024 ctype=0 mode=0 checksum=103.825409 time_us=20182.782
+@@SAMPLE round=9 shape=128_128_1024_0_0_10 pair=2 kind=base time_us=20182.782 checksum=103.825409 rc=0
+@@CMD round=9 shape=128_128_1024_0_0_10 pair=2 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 128 128 1024 0 0 10 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=9 shape=128_128_1024_0_0_10 pair=2 kind=opt variant=opt shape=128 128 1024 0 0 10 seed=20270101 M=128 N=128 K=1024 ctype=0 mode=0 checksum=103.825409 time_us=19066.496
+@@SAMPLE round=9 shape=128_128_1024_0_0_10 pair=2 kind=opt time_us=19066.496 checksum=103.825409 rc=0
+@@CMD round=9 shape=128_128_1024_0_0_10 pair=3 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 128 128 1024 0 0 10 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=9 shape=128_128_1024_0_0_10 pair=3 kind=base variant=base shape=128 128 1024 0 0 10 seed=20270101 M=128 N=128 K=1024 ctype=0 mode=0 checksum=103.825409 time_us=19160.406
+@@SAMPLE round=9 shape=128_128_1024_0_0_10 pair=3 kind=base time_us=19160.406 checksum=103.825409 rc=0
+@@CMD round=9 shape=128_128_1024_0_0_10 pair=3 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 128 128 1024 0 0 10 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=9 shape=128_128_1024_0_0_10 pair=3 kind=opt variant=opt shape=128 128 1024 0 0 10 seed=20270101 M=128 N=128 K=1024 ctype=0 mode=0 checksum=103.825409 time_us=20128.517
+@@SAMPLE round=9 shape=128_128_1024_0_0_10 pair=3 kind=opt time_us=20128.517 checksum=103.825409 rc=0
+@@CMD round=9 shape=256_256_512_0_0_8 pair=1 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 256 256 512 0 0 8 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=9 shape=256_256_512_0_0_8 pair=1 kind=base variant=base shape=256 256 512 0 0 8 seed=20270101 M=256 N=256 K=512 ctype=0 mode=0 checksum=-50.669500 time_us=33800.930
+@@SAMPLE round=9 shape=256_256_512_0_0_8 pair=1 kind=base time_us=33800.930 checksum=-50.669500 rc=0
+@@CMD round=9 shape=256_256_512_0_0_8 pair=1 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 256 256 512 0 0 8 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=9 shape=256_256_512_0_0_8 pair=1 kind=opt variant=opt shape=256 256 512 0 0 8 seed=20270101 M=256 N=256 K=512 ctype=0 mode=0 checksum=-50.669500 time_us=33694.092
+@@SAMPLE round=9 shape=256_256_512_0_0_8 pair=1 kind=opt time_us=33694.092 checksum=-50.669500 rc=0
+@@CMD round=9 shape=256_256_512_0_0_8 pair=2 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 256 256 512 0 0 8 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=9 shape=256_256_512_0_0_8 pair=2 kind=base variant=base shape=256 256 512 0 0 8 seed=20270101 M=256 N=256 K=512 ctype=0 mode=0 checksum=-50.669500 time_us=33720.655
+@@SAMPLE round=9 shape=256_256_512_0_0_8 pair=2 kind=base time_us=33720.655 checksum=-50.669500 rc=0
+@@CMD round=9 shape=256_256_512_0_0_8 pair=2 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 256 256 512 0 0 8 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=9 shape=256_256_512_0_0_8 pair=2 kind=opt variant=opt shape=256 256 512 0 0 8 seed=20270101 M=256 N=256 K=512 ctype=0 mode=0 checksum=-50.669500 time_us=33843.833
+@@SAMPLE round=9 shape=256_256_512_0_0_8 pair=2 kind=opt time_us=33843.833 checksum=-50.669500 rc=0
+@@CMD round=9 shape=256_256_512_0_0_8 pair=3 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 256 256 512 0 0 8 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=9 shape=256_256_512_0_0_8 pair=3 kind=base variant=base shape=256 256 512 0 0 8 seed=20270101 M=256 N=256 K=512 ctype=0 mode=0 checksum=-50.669500 time_us=33768.214
+@@SAMPLE round=9 shape=256_256_512_0_0_8 pair=3 kind=base time_us=33768.214 checksum=-50.669500 rc=0
+@@CMD round=9 shape=256_256_512_0_0_8 pair=3 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 256 256 512 0 0 8 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=9 shape=256_256_512_0_0_8 pair=3 kind=opt variant=opt shape=256 256 512 0 0 8 seed=20270101 M=256 N=256 K=512 ctype=0 mode=0 checksum=-50.669500 time_us=33664.380
+@@SAMPLE round=9 shape=256_256_512_0_0_8 pair=3 kind=opt time_us=33664.380 checksum=-50.669500 rc=0
+@@CMD round=9 shape=64_64_64_4_0_50 pair=1 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 64 64 64 4 0 50 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=9 shape=64_64_64_4_0_50 pair=1 kind=base variant=base shape=64 64 64 4 0 50 seed=20270101 M=64 N=64 K=64 ctype=4 mode=0 checksum=18.153140 time_us=306.398
+@@SAMPLE round=9 shape=64_64_64_4_0_50 pair=1 kind=base time_us=306.398 checksum=18.153140 rc=0
+@@CMD round=9 shape=64_64_64_4_0_50 pair=1 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 64 64 64 4 0 50 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=9 shape=64_64_64_4_0_50 pair=1 kind=opt variant=opt shape=64 64 64 4 0 50 seed=20270101 M=64 N=64 K=64 ctype=4 mode=0 checksum=18.153140 time_us=266.015
+@@SAMPLE round=9 shape=64_64_64_4_0_50 pair=1 kind=opt time_us=266.015 checksum=18.153140 rc=0
+@@CMD round=9 shape=64_64_64_4_0_50 pair=2 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 64 64 64 4 0 50 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=9 shape=64_64_64_4_0_50 pair=2 kind=base variant=base shape=64 64 64 4 0 50 seed=20270101 M=64 N=64 K=64 ctype=4 mode=0 checksum=18.153140 time_us=307.148
+@@SAMPLE round=9 shape=64_64_64_4_0_50 pair=2 kind=base time_us=307.148 checksum=18.153140 rc=0
+@@CMD round=9 shape=64_64_64_4_0_50 pair=2 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 64 64 64 4 0 50 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=9 shape=64_64_64_4_0_50 pair=2 kind=opt variant=opt shape=64 64 64 4 0 50 seed=20270101 M=64 N=64 K=64 ctype=4 mode=0 checksum=18.153140 time_us=258.950
+@@SAMPLE round=9 shape=64_64_64_4_0_50 pair=2 kind=opt time_us=258.950 checksum=18.153140 rc=0
+@@CMD round=9 shape=64_64_64_4_0_50 pair=3 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 64 64 64 4 0 50 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=9 shape=64_64_64_4_0_50 pair=3 kind=base variant=base shape=64 64 64 4 0 50 seed=20270101 M=64 N=64 K=64 ctype=4 mode=0 checksum=18.153140 time_us=265.852
+@@SAMPLE round=9 shape=64_64_64_4_0_50 pair=3 kind=base time_us=265.852 checksum=18.153140 rc=0
+@@CMD round=9 shape=64_64_64_4_0_50 pair=3 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 64 64 64 4 0 50 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=9 shape=64_64_64_4_0_50 pair=3 kind=opt variant=opt shape=64 64 64 4 0 50 seed=20270101 M=64 N=64 K=64 ctype=4 mode=0 checksum=18.153140 time_us=307.067
+@@SAMPLE round=9 shape=64_64_64_4_0_50 pair=3 kind=opt time_us=307.067 checksum=18.153140 rc=0
+@@CMD round=9 shape=31_31_31_4_0_100 pair=1 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 31 31 31 4 0 100 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=9 shape=31_31_31_4_0_100 pair=1 kind=base variant=base shape=31 31 31 4 0 100 seed=20270101 M=31 N=31 K=31 ctype=4 mode=0 checksum=-41.387721 time_us=70.794
+@@SAMPLE round=9 shape=31_31_31_4_0_100 pair=1 kind=base time_us=70.794 checksum=-41.387721 rc=0
+@@CMD round=9 shape=31_31_31_4_0_100 pair=1 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 31 31 31 4 0 100 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=9 shape=31_31_31_4_0_100 pair=1 kind=opt variant=opt shape=31 31 31 4 0 100 seed=20270101 M=31 N=31 K=31 ctype=4 mode=0 checksum=-41.387721 time_us=26.868
+@@SAMPLE round=9 shape=31_31_31_4_0_100 pair=1 kind=opt time_us=26.868 checksum=-41.387721 rc=0
+@@CMD round=9 shape=31_31_31_4_0_100 pair=2 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 31 31 31 4 0 100 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=9 shape=31_31_31_4_0_100 pair=2 kind=base variant=base shape=31 31 31 4 0 100 seed=20270101 M=31 N=31 K=31 ctype=4 mode=0 checksum=-41.387721 time_us=68.121
+@@SAMPLE round=9 shape=31_31_31_4_0_100 pair=2 kind=base time_us=68.121 checksum=-41.387721 rc=0
+@@CMD round=9 shape=31_31_31_4_0_100 pair=2 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 31 31 31 4 0 100 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=9 shape=31_31_31_4_0_100 pair=2 kind=opt variant=opt shape=31 31 31 4 0 100 seed=20270101 M=31 N=31 K=31 ctype=4 mode=0 checksum=-41.387721 time_us=28.666
+@@SAMPLE round=9 shape=31_31_31_4_0_100 pair=2 kind=opt time_us=28.666 checksum=-41.387721 rc=0
+@@CMD round=9 shape=31_31_31_4_0_100 pair=3 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 31 31 31 4 0 100 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=9 shape=31_31_31_4_0_100 pair=3 kind=base variant=base shape=31 31 31 4 0 100 seed=20270101 M=31 N=31 K=31 ctype=4 mode=0 checksum=-41.387721 time_us=67.893
+@@SAMPLE round=9 shape=31_31_31_4_0_100 pair=3 kind=base time_us=67.893 checksum=-41.387721 rc=0
+@@CMD round=9 shape=31_31_31_4_0_100 pair=3 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 31 31 31 4 0 100 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=9 shape=31_31_31_4_0_100 pair=3 kind=opt variant=opt shape=31 31 31 4 0 100 seed=20270101 M=31 N=31 K=31 ctype=4 mode=0 checksum=-41.387721 time_us=68.498
+@@SAMPLE round=9 shape=31_31_31_4_0_100 pair=3 kind=opt time_us=68.498 checksum=-41.387721 rc=0
+@@ROUND_END 9
+@@ROUND 10
+@@CMD round=10 shape=128_128_256_0_0_20 pair=1 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 128 128 256 0 0 20 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=10 shape=128_128_256_0_0_20 pair=1 kind=base variant=base shape=128 128 256 0 0 20 seed=20270101 M=128 N=128 K=256 ctype=0 mode=0 checksum=-32.541308 time_us=4647.367
+@@SAMPLE round=10 shape=128_128_256_0_0_20 pair=1 kind=base time_us=4647.367 checksum=-32.541308 rc=0
+@@CMD round=10 shape=128_128_256_0_0_20 pair=1 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 128 128 256 0 0 20 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=10 shape=128_128_256_0_0_20 pair=1 kind=opt variant=opt shape=128 128 256 0 0 20 seed=20270101 M=128 N=128 K=256 ctype=0 mode=0 checksum=-32.541308 time_us=4748.142
+@@SAMPLE round=10 shape=128_128_256_0_0_20 pair=1 kind=opt time_us=4748.142 checksum=-32.541308 rc=0
+@@CMD round=10 shape=128_128_256_0_0_20 pair=2 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 128 128 256 0 0 20 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=10 shape=128_128_256_0_0_20 pair=2 kind=base variant=base shape=128 128 256 0 0 20 seed=20270101 M=128 N=128 K=256 ctype=0 mode=0 checksum=-32.541308 time_us=4739.133
+@@SAMPLE round=10 shape=128_128_256_0_0_20 pair=2 kind=base time_us=4739.133 checksum=-32.541308 rc=0
+@@CMD round=10 shape=128_128_256_0_0_20 pair=2 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 128 128 256 0 0 20 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=10 shape=128_128_256_0_0_20 pair=2 kind=opt variant=opt shape=128 128 256 0 0 20 seed=20270101 M=128 N=128 K=256 ctype=0 mode=0 checksum=-32.541308 time_us=4768.707
+@@SAMPLE round=10 shape=128_128_256_0_0_20 pair=2 kind=opt time_us=4768.707 checksum=-32.541308 rc=0
+@@CMD round=10 shape=128_128_256_0_0_20 pair=3 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 128 128 256 0 0 20 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=10 shape=128_128_256_0_0_20 pair=3 kind=base variant=base shape=128 128 256 0 0 20 seed=20270101 M=128 N=128 K=256 ctype=0 mode=0 checksum=-32.541308 time_us=4698.795
+@@SAMPLE round=10 shape=128_128_256_0_0_20 pair=3 kind=base time_us=4698.795 checksum=-32.541308 rc=0
+@@CMD round=10 shape=128_128_256_0_0_20 pair=3 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 128 128 256 0 0 20 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=10 shape=128_128_256_0_0_20 pair=3 kind=opt variant=opt shape=128 128 256 0 0 20 seed=20270101 M=128 N=128 K=256 ctype=0 mode=0 checksum=-32.541308 time_us=4667.751
+@@SAMPLE round=10 shape=128_128_256_0_0_20 pair=3 kind=opt time_us=4667.751 checksum=-32.541308 rc=0
+@@CMD round=10 shape=128_128_1024_0_0_10 pair=1 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 128 128 1024 0 0 10 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=10 shape=128_128_1024_0_0_10 pair=1 kind=base variant=base shape=128 128 1024 0 0 10 seed=20270101 M=128 N=128 K=1024 ctype=0 mode=0 checksum=103.825409 time_us=20098.794
+@@SAMPLE round=10 shape=128_128_1024_0_0_10 pair=1 kind=base time_us=20098.794 checksum=103.825409 rc=0
+@@CMD round=10 shape=128_128_1024_0_0_10 pair=1 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 128 128 1024 0 0 10 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=10 shape=128_128_1024_0_0_10 pair=1 kind=opt variant=opt shape=128 128 1024 0 0 10 seed=20270101 M=128 N=128 K=1024 ctype=0 mode=0 checksum=103.825409 time_us=19129.501
+@@SAMPLE round=10 shape=128_128_1024_0_0_10 pair=1 kind=opt time_us=19129.501 checksum=103.825409 rc=0
+@@CMD round=10 shape=128_128_1024_0_0_10 pair=2 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 128 128 1024 0 0 10 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=10 shape=128_128_1024_0_0_10 pair=2 kind=base variant=base shape=128 128 1024 0 0 10 seed=20270101 M=128 N=128 K=1024 ctype=0 mode=0 checksum=103.825409 time_us=19143.658
+@@SAMPLE round=10 shape=128_128_1024_0_0_10 pair=2 kind=base time_us=19143.658 checksum=103.825409 rc=0
+@@CMD round=10 shape=128_128_1024_0_0_10 pair=2 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 128 128 1024 0 0 10 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=10 shape=128_128_1024_0_0_10 pair=2 kind=opt variant=opt shape=128 128 1024 0 0 10 seed=20270101 M=128 N=128 K=1024 ctype=0 mode=0 checksum=103.825409 time_us=20070.177
+@@SAMPLE round=10 shape=128_128_1024_0_0_10 pair=2 kind=opt time_us=20070.177 checksum=103.825409 rc=0
+@@CMD round=10 shape=128_128_1024_0_0_10 pair=3 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 128 128 1024 0 0 10 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=10 shape=128_128_1024_0_0_10 pair=3 kind=base variant=base shape=128 128 1024 0 0 10 seed=20270101 M=128 N=128 K=1024 ctype=0 mode=0 checksum=103.825409 time_us=20097.623
+@@SAMPLE round=10 shape=128_128_1024_0_0_10 pair=3 kind=base time_us=20097.623 checksum=103.825409 rc=0
+@@CMD round=10 shape=128_128_1024_0_0_10 pair=3 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 128 128 1024 0 0 10 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=10 shape=128_128_1024_0_0_10 pair=3 kind=opt variant=opt shape=128 128 1024 0 0 10 seed=20270101 M=128 N=128 K=1024 ctype=0 mode=0 checksum=103.825409 time_us=19158.615
+@@SAMPLE round=10 shape=128_128_1024_0_0_10 pair=3 kind=opt time_us=19158.615 checksum=103.825409 rc=0
+@@CMD round=10 shape=256_256_512_0_0_8 pair=1 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 256 256 512 0 0 8 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=10 shape=256_256_512_0_0_8 pair=1 kind=base variant=base shape=256 256 512 0 0 8 seed=20270101 M=256 N=256 K=512 ctype=0 mode=0 checksum=-50.669500 time_us=33697.014
+@@SAMPLE round=10 shape=256_256_512_0_0_8 pair=1 kind=base time_us=33697.014 checksum=-50.669500 rc=0
+@@CMD round=10 shape=256_256_512_0_0_8 pair=1 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 256 256 512 0 0 8 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=10 shape=256_256_512_0_0_8 pair=1 kind=opt variant=opt shape=256 256 512 0 0 8 seed=20270101 M=256 N=256 K=512 ctype=0 mode=0 checksum=-50.669500 time_us=34180.788
+@@SAMPLE round=10 shape=256_256_512_0_0_8 pair=1 kind=opt time_us=34180.788 checksum=-50.669500 rc=0
+@@CMD round=10 shape=256_256_512_0_0_8 pair=2 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 256 256 512 0 0 8 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=10 shape=256_256_512_0_0_8 pair=2 kind=base variant=base shape=256 256 512 0 0 8 seed=20270101 M=256 N=256 K=512 ctype=0 mode=0 checksum=-50.669500 time_us=34113.684
+@@SAMPLE round=10 shape=256_256_512_0_0_8 pair=2 kind=base time_us=34113.684 checksum=-50.669500 rc=0
+@@CMD round=10 shape=256_256_512_0_0_8 pair=2 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 256 256 512 0 0 8 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=10 shape=256_256_512_0_0_8 pair=2 kind=opt variant=opt shape=256 256 512 0 0 8 seed=20270101 M=256 N=256 K=512 ctype=0 mode=0 checksum=-50.669500 time_us=33856.692
+@@SAMPLE round=10 shape=256_256_512_0_0_8 pair=2 kind=opt time_us=33856.692 checksum=-50.669500 rc=0
+@@CMD round=10 shape=256_256_512_0_0_8 pair=3 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 256 256 512 0 0 8 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=10 shape=256_256_512_0_0_8 pair=3 kind=base variant=base shape=256 256 512 0 0 8 seed=20270101 M=256 N=256 K=512 ctype=0 mode=0 checksum=-50.669500 time_us=33841.151
+@@SAMPLE round=10 shape=256_256_512_0_0_8 pair=3 kind=base time_us=33841.151 checksum=-50.669500 rc=0
+@@CMD round=10 shape=256_256_512_0_0_8 pair=3 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 256 256 512 0 0 8 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=10 shape=256_256_512_0_0_8 pair=3 kind=opt variant=opt shape=256 256 512 0 0 8 seed=20270101 M=256 N=256 K=512 ctype=0 mode=0 checksum=-50.669500 time_us=33887.565
+@@SAMPLE round=10 shape=256_256_512_0_0_8 pair=3 kind=opt time_us=33887.565 checksum=-50.669500 rc=0
+@@CMD round=10 shape=64_64_64_4_0_50 pair=1 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 64 64 64 4 0 50 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=10 shape=64_64_64_4_0_50 pair=1 kind=base variant=base shape=64 64 64 4 0 50 seed=20270101 M=64 N=64 K=64 ctype=4 mode=0 checksum=18.153140 time_us=306.442
+@@SAMPLE round=10 shape=64_64_64_4_0_50 pair=1 kind=base time_us=306.442 checksum=18.153140 rc=0
+@@CMD round=10 shape=64_64_64_4_0_50 pair=1 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 64 64 64 4 0 50 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=10 shape=64_64_64_4_0_50 pair=1 kind=opt variant=opt shape=64 64 64 4 0 50 seed=20270101 M=64 N=64 K=64 ctype=4 mode=0 checksum=18.153140 time_us=264.553
+@@SAMPLE round=10 shape=64_64_64_4_0_50 pair=1 kind=opt time_us=264.553 checksum=18.153140 rc=0
+@@CMD round=10 shape=64_64_64_4_0_50 pair=2 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 64 64 64 4 0 50 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=10 shape=64_64_64_4_0_50 pair=2 kind=base variant=base shape=64 64 64 4 0 50 seed=20270101 M=64 N=64 K=64 ctype=4 mode=0 checksum=18.153140 time_us=306.287
+@@SAMPLE round=10 shape=64_64_64_4_0_50 pair=2 kind=base time_us=306.287 checksum=18.153140 rc=0
+@@CMD round=10 shape=64_64_64_4_0_50 pair=2 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 64 64 64 4 0 50 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=10 shape=64_64_64_4_0_50 pair=2 kind=opt variant=opt shape=64 64 64 4 0 50 seed=20270101 M=64 N=64 K=64 ctype=4 mode=0 checksum=18.153140 time_us=265.162
+@@SAMPLE round=10 shape=64_64_64_4_0_50 pair=2 kind=opt time_us=265.162 checksum=18.153140 rc=0
+@@CMD round=10 shape=64_64_64_4_0_50 pair=3 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 64 64 64 4 0 50 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=10 shape=64_64_64_4_0_50 pair=3 kind=base variant=base shape=64 64 64 4 0 50 seed=20270101 M=64 N=64 K=64 ctype=4 mode=0 checksum=18.153140 time_us=307.051
+@@SAMPLE round=10 shape=64_64_64_4_0_50 pair=3 kind=base time_us=307.051 checksum=18.153140 rc=0
+@@CMD round=10 shape=64_64_64_4_0_50 pair=3 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 64 64 64 4 0 50 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=10 shape=64_64_64_4_0_50 pair=3 kind=opt variant=opt shape=64 64 64 4 0 50 seed=20270101 M=64 N=64 K=64 ctype=4 mode=0 checksum=18.153140 time_us=306.899
+@@SAMPLE round=10 shape=64_64_64_4_0_50 pair=3 kind=opt time_us=306.899 checksum=18.153140 rc=0
+@@CMD round=10 shape=31_31_31_4_0_100 pair=1 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 31 31 31 4 0 100 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=10 shape=31_31_31_4_0_100 pair=1 kind=base variant=base shape=31 31 31 4 0 100 seed=20270101 M=31 N=31 K=31 ctype=4 mode=0 checksum=-41.387721 time_us=68.833
+@@SAMPLE round=10 shape=31_31_31_4_0_100 pair=1 kind=base time_us=68.833 checksum=-41.387721 rc=0
+@@CMD round=10 shape=31_31_31_4_0_100 pair=1 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 31 31 31 4 0 100 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=10 shape=31_31_31_4_0_100 pair=1 kind=opt variant=opt shape=31 31 31 4 0 100 seed=20270101 M=31 N=31 K=31 ctype=4 mode=0 checksum=-41.387721 time_us=108.286
+@@SAMPLE round=10 shape=31_31_31_4_0_100 pair=1 kind=opt time_us=108.286 checksum=-41.387721 rc=0
+@@CMD round=10 shape=31_31_31_4_0_100 pair=2 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 31 31 31 4 0 100 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=10 shape=31_31_31_4_0_100 pair=2 kind=base variant=base shape=31 31 31 4 0 100 seed=20270101 M=31 N=31 K=31 ctype=4 mode=0 checksum=-41.387721 time_us=67.766
+@@SAMPLE round=10 shape=31_31_31_4_0_100 pair=2 kind=base time_us=67.766 checksum=-41.387721 rc=0
+@@CMD round=10 shape=31_31_31_4_0_100 pair=2 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 31 31 31 4 0 100 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=10 shape=31_31_31_4_0_100 pair=2 kind=opt variant=opt shape=31 31 31 4 0 100 seed=20270101 M=31 N=31 K=31 ctype=4 mode=0 checksum=-41.387721 time_us=72.143
+@@SAMPLE round=10 shape=31_31_31_4_0_100 pair=2 kind=opt time_us=72.143 checksum=-41.387721 rc=0
+@@CMD round=10 shape=31_31_31_4_0_100 pair=3 kind=base cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_base --shape 31 31 31 4 0 100 --iters 100 --warmup 5 --seed 20270101 --variant base 
+@@OUT round=10 shape=31_31_31_4_0_100 pair=3 kind=base variant=base shape=31 31 31 4 0 100 seed=20270101 M=31 N=31 K=31 ctype=4 mode=0 checksum=-41.387721 time_us=69.560
+@@SAMPLE round=10 shape=31_31_31_4_0_100 pair=3 kind=base time_us=69.560 checksum=-41.387721 rc=0
+@@CMD round=10 shape=31_31_31_4_0_100 pair=3 kind=opt cmd=taskset -c 0 /home/user/k230test/acl_gemmbench_opt --shape 31 31 31 4 0 100 --iters 100 --warmup 5 --seed 20270101 --variant opt 
+@@OUT round=10 shape=31_31_31_4_0_100 pair=3 kind=opt variant=opt shape=31 31 31 4 0 100 seed=20270101 M=31 N=31 K=31 ctype=4 mode=0 checksum=-41.387721 time_us=26.853
+@@SAMPLE round=10 shape=31_31_31_4_0_100 pair=3 kind=opt time_us=26.853 checksum=-41.387721 rc=0
+@@ROUND_END 10
+@@UNLOCK ok

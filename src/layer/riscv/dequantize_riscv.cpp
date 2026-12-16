@@ -31,13 +31,31 @@ static void dequantize(const int* intptr, float* ptr, const Mat& scale_data, con
     const int size = elemcount * elempack;
     float scale = scale_data[0];
 
+// register-aware budget point for the dequantize main loop: L=8 (m8, NR=1,
+// 8 vregs per stream) vs L=4 (m4, 4 vregs per stream). Including the
+// scale/bias broadcast vectors the peak live set is 24 vregs (bias path),
+// so both points fit L * NR + R_op <= 32.
+#if __riscv_vector && NCNN_RVV_MISC_LMULX && NCNN_RVV_MISC_LMUL == 4
+#define NCNN_RVV_DQ_LMUL 4
+#else
+#define NCNN_RVV_DQ_LMUL 8
+#endif
+
 #if __riscv_vector
     const size_t vlm1 = __riscv_vsetvlmax_e32m1();
+#if NCNN_RVV_DQ_LMUL == 4
+    vfloat32m4_t _scale = __riscv_vfmv_v_f_f32m4(scale, __riscv_vsetvlmax_e32m4());
+#else
     vfloat32m8_t _scale = __riscv_vfmv_v_f_f32m8(scale, __riscv_vsetvlmax_e32m8());
+#endif
     if (scale_data.w > 1 && (size_t)elempack == vlm1)
     {
         vfloat32m1_t _s = __riscv_vle32_v_f32m1(scale_data, vlm1);
+#if NCNN_RVV_DQ_LMUL == 4
+        _scale = __riscv_vcreate_v_f32m1_f32m4(_s, _s, _s, _s);
+#else
         _scale = __riscv_vcreate_v_f32m1_f32m8(_s, _s, _s, _s, _s, _s, _s, _s);
+#endif
     }
 #endif // __riscv_vector
 
@@ -47,11 +65,17 @@ static void dequantize(const int* intptr, float* ptr, const Mat& scale_data, con
         int n = size;
         while (n > 0)
         {
+#if NCNN_RVV_DQ_LMUL == 4
+            size_t vl = __riscv_vsetvl_e32m4(n);
+            vfloat32m4_t _v = __riscv_vfcvt_f_x_v_f32m4(__riscv_vle32_v_i32m4(intptr, vl), vl);
+            _v = __riscv_vfmul_vv_f32m4(_v, _scale, vl);
+            __riscv_vse32_v_f32m4(ptr, _v, vl);
+#else
             size_t vl = __riscv_vsetvl_e32m8(n);
             vfloat32m8_t _v = __riscv_vfcvt_f_x_v_f32m8(__riscv_vle32_v_i32m8(intptr, vl), vl);
             _v = __riscv_vfmul_vv_f32m8(_v, _scale, vl);
             __riscv_vse32_v_f32m8(ptr, _v, vl);
-
+#endif
             intptr += vl;
             ptr += vl;
             n -= vl;
@@ -69,21 +93,35 @@ static void dequantize(const int* intptr, float* ptr, const Mat& scale_data, con
     {
         float bias = bias_data[0];
 #if __riscv_vector
+#if NCNN_RVV_DQ_LMUL == 4
+        vfloat32m4_t _bias = __riscv_vfmv_v_f_f32m4(bias, __riscv_vsetvlmax_e32m4());
+#else
         vfloat32m8_t _bias = __riscv_vfmv_v_f_f32m8(bias, __riscv_vsetvlmax_e32m8());
+#endif
         if (bias_data.w > 1 && (size_t)elempack == vlm1)
         {
             vfloat32m1_t _b = __riscv_vle32_v_f32m1(bias_data, vlm1);
+#if NCNN_RVV_DQ_LMUL == 4
+            _bias = __riscv_vcreate_v_f32m1_f32m4(_b, _b, _b, _b);
+#else
             _bias = __riscv_vcreate_v_f32m1_f32m8(_b, _b, _b, _b, _b, _b, _b, _b);
+#endif
         }
 
         int n = size;
         while (n > 0)
         {
+#if NCNN_RVV_DQ_LMUL == 4
+            size_t vl = __riscv_vsetvl_e32m4(n);
+            vfloat32m4_t _v = __riscv_vfcvt_f_x_v_f32m4(__riscv_vle32_v_i32m4(intptr, vl), vl);
+            _v = __riscv_vfmacc_vv_f32m4(_bias, _v, _scale, vl);
+            __riscv_vse32_v_f32m4(ptr, _v, vl);
+#else
             size_t vl = __riscv_vsetvl_e32m8(n);
             vfloat32m8_t _v = __riscv_vfcvt_f_x_v_f32m8(__riscv_vle32_v_i32m8(intptr, vl), vl);
             _v = __riscv_vfmacc_vv_f32m8(_bias, _v, _scale, vl);
             __riscv_vse32_v_f32m8(ptr, _v, vl);
-
+#endif
             intptr += vl;
             ptr += vl;
             n -= vl;

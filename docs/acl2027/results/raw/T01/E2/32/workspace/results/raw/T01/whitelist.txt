@@ -1,0 +1,3 @@
+src/layer/riscv/innerproduct_riscv.cpp
+src/layer/riscv/innerproduct_riscv.h
+src/layer/riscv/innerproduct_riscv_zfh.cpp

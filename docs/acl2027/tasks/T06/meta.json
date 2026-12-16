@@ -1,0 +1,20 @@
+{
+  "id": "T06",
+  "family": "Conv1D",
+  "category": "需上下文适配",
+  "src_files": [
+    "src/layer/riscv/convolution1d_riscv.cpp",
+    "src/layer/riscv/convolution1d_riscv.h",
+    "src/layer/riscv/convolution1d_riscv_zfh.cpp"
+  ],
+  "test_binaries": [
+    "test_convolution1d"
+  ],
+  "shapes": [
+    "64 64 64 3 1 1 1",
+    "64 64 128 3 1 1 1",
+    "64 65 64 3 1 1 1",
+    "128 32 64 5 2 1 1",
+    "256 64 64 3 1 1 1"
+  ]
+}

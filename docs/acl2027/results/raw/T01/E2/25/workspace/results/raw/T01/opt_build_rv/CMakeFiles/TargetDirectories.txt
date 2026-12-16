@@ -1,0 +1,14 @@
+/data/workspace/chenpengfei/ncnn/docs/acl2027/results/raw/T01/E2/25/workspace/results/raw/T01/opt_build_rv/CMakeFiles/edit_cache.dir
+/data/workspace/chenpengfei/ncnn/docs/acl2027/results/raw/T01/E2/25/workspace/results/raw/T01/opt_build_rv/CMakeFiles/rebuild_cache.dir
+/data/workspace/chenpengfei/ncnn/docs/acl2027/results/raw/T01/E2/25/workspace/results/raw/T01/opt_build_rv/CMakeFiles/list_install_components.dir
+/data/workspace/chenpengfei/ncnn/docs/acl2027/results/raw/T01/E2/25/workspace/results/raw/T01/opt_build_rv/CMakeFiles/install.dir
+/data/workspace/chenpengfei/ncnn/docs/acl2027/results/raw/T01/E2/25/workspace/results/raw/T01/opt_build_rv/CMakeFiles/install/local.dir
+/data/workspace/chenpengfei/ncnn/docs/acl2027/results/raw/T01/E2/25/workspace/results/raw/T01/opt_build_rv/CMakeFiles/install/strip.dir
+/data/workspace/chenpengfei/ncnn/docs/acl2027/results/raw/T01/E2/25/workspace/results/raw/T01/opt_build_rv/src/CMakeFiles/ncnn-generate-spirv.dir
+/data/workspace/chenpengfei/ncnn/docs/acl2027/results/raw/T01/E2/25/workspace/results/raw/T01/opt_build_rv/src/CMakeFiles/ncnn.dir
+/data/workspace/chenpengfei/ncnn/docs/acl2027/results/raw/T01/E2/25/workspace/results/raw/T01/opt_build_rv/src/CMakeFiles/edit_cache.dir
+/data/workspace/chenpengfei/ncnn/docs/acl2027/results/raw/T01/E2/25/workspace/results/raw/T01/opt_build_rv/src/CMakeFiles/rebuild_cache.dir
+/data/workspace/chenpengfei/ncnn/docs/acl2027/results/raw/T01/E2/25/workspace/results/raw/T01/opt_build_rv/src/CMakeFiles/list_install_components.dir
+/data/workspace/chenpengfei/ncnn/docs/acl2027/results/raw/T01/E2/25/workspace/results/raw/T01/opt_build_rv/src/CMakeFiles/install.dir
+/data/workspace/chenpengfei/ncnn/docs/acl2027/results/raw/T01/E2/25/workspace/results/raw/T01/opt_build_rv/src/CMakeFiles/install/local.dir
+/data/workspace/chenpengfei/ncnn/docs/acl2027/results/raw/T01/E2/25/workspace/results/raw/T01/opt_build_rv/src/CMakeFiles/install/strip.dir

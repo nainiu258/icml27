@@ -1,0 +1,21 @@
+{
+  "id": "T07",
+  "family": "Deconvolution",
+  "category": "需上下文适配",
+  "src_files": [
+    "src/layer/riscv/deconvolution_riscv.cpp",
+    "src/layer/riscv/deconvolution_riscv.h",
+    "src/layer/riscv/deconvolution_riscv_zfh.cpp",
+    "src/layer/riscv/deconvolution_packed.h",
+    "src/layer/riscv/deconvolution_packed_fp16s.h"
+  ],
+  "test_binaries": [
+    "test_deconvolution"
+  ],
+  "shapes": [
+    "8 8 64 64 3 1 1",
+    "16 16 32 128 3 1 1",
+    "8 8 64 65 3 1 1",
+    "9 7 65 64 5 2 1"
+  ]
+}

@@ -3,6 +3,14 @@
 
 static void convdw5x5s1_packn_rvv(const Mat& bottom_blob, Mat& top_blob, const Mat& kernel, const Mat& _bias, const Option& opt)
 {
+#if NCNN_RVV_CONVDW_REGAWARE_ENABLED
+#if NCNN_RVV_CONVDW_COLGROUPS
+    convdw_packn_regaware_col<5, NCNN_RVV_CONVDW_L, NCNN_RVV_CONVDW_NR>(bottom_blob, top_blob, kernel, _bias, opt);
+#else
+    convdw_packn_regaware<5, 1, NCNN_RVV_CONVDW_L, NCNN_RVV_CONVDW_NR>(bottom_blob, top_blob, kernel, _bias, opt);
+#endif
+    return;
+#endif
     const int packn = csrr_vlenb() / 4;
     const size_t vl = __riscv_vsetvl_e32m1(packn);
 
@@ -565,6 +573,10 @@ static void convdw5x5s1_packn_rvv(const Mat& bottom_blob, Mat& top_blob, const M
 
 static void convdw5x5s2_packn_rvv(const Mat& bottom_blob, Mat& top_blob, const Mat& kernel, const Mat& _bias, const Option& opt)
 {
+#if NCNN_RVV_CONVDW_REGAWARE_ENABLED && !NCNN_RVV_CONVDW_COLGROUPS
+    convdw_packn_regaware<5, 2, NCNN_RVV_CONVDW_L, NCNN_RVV_CONVDW_NR>(bottom_blob, top_blob, kernel, _bias, opt);
+    return;
+#endif
     const int packn = csrr_vlenb() / 4;
     const size_t vl = __riscv_vsetvl_e32m1(packn);
 

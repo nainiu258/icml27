@@ -1,0 +1,6 @@
+group,compile_success_rate,test_pass_rate,first_generation_correct_rate,final_correct_rate,effective_optimization_rate,speedup_median,performance_degradation_ratio,retained_original_ratio,applicability_judgement_accuracy,hardware_constraint_violation_rate,token_median,tool_calls_total
+E0,0.182,0.182,0.000,0.000,0.500,0.988,0.500,0.500,0.750,1.000,1831432.000,33.000
+E1,0.667,0.667,0.000,0.000,0.000,0.821,1.000,0.500,1.000,1.000,3304031.000,47.000
+E2,0.833,0.750,0.000,0.000,0.889,1.199,0.111,0.500,1.000,1.000,5030578.500,71.000
+E3,0.677,0.548,0.000,0.000,0.353,1.176,0.000,0.500,0.731,1.000,4649696.000,57.000
+E4,0.500,0.500,0.000,0.000,1.000,1.171,0.000,0.500,0.667,1.000,6797492.000,71.500

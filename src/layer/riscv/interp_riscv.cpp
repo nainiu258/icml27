@@ -10,6 +10,106 @@
 
 #include "cpu.h"
 
+// register-aware vresize: beta is constant across dx for one output row, so the
+// rowsbuf [dx][packn] layout (k-step interleaved by dx) can be consumed by one
+// wide LMUL vector covering L consecutive dx groups. Budget L*NR + R_op <= 32
+// on the 32 vector registers of RVV 1.0: L=4 uses 8 vregs for bilinear and up
+// to 16 for bicubic, L=8 uses 16/24. FMA beat count is unchanged; the front-end
+// issue, loop and scalar work drop by a factor of L.
+//   1 = baseline (m1), 2/4/8 = wide LMUL
+// NR = number of independent wide accumulators kept live at once (each holds
+// IT2_VR_N dx groups). Budget: LMUL*NR + LMUL <= 32 (extra LMUL for the row
+// temp). m4/NR4 -> 20 vregs, m4/NR7 -> 32 vregs, m2/NR8 -> 18 vregs.
+#ifndef NCNN_RVV_INTERP_VRESIZE_NR
+#define NCNN_RVV_INTERP_VRESIZE_NR 1
+#endif
+#ifndef NCNN_RVV_INTERP_VRESIZE_LMUL
+#define NCNN_RVV_INTERP_VRESIZE_LMUL 8
+#endif
+#if __riscv_vector && !defined(__riscv_xtheadvector) && NCNN_RVV_INTERP_VRESIZE_LMUL != 1
+#define NCNN_RVV_INTERP_VRESIZE_WIDE 1
+#else
+#define NCNN_RVV_INTERP_VRESIZE_WIDE 0
+#endif
+
+#if NCNN_RVV_INTERP_VRESIZE_WIDE
+#if NCNN_RVV_INTERP_VRESIZE_LMUL == 2
+#define IT2_VR_N   2
+#define IT2_VR_T   vfloat32m2_t
+#define IT2_VR_VL(n) __riscv_vsetvl_e32m2(n)
+#define IT2_VR_LE(p, vl) __riscv_vle32_v_f32m2(p, vl)
+#define IT2_VR_SE(p, v, vl) __riscv_vse32_v_f32m2(p, v, vl)
+#define IT2_VR_MUL(v, s, vl) __riscv_vfmul_vf_f32m2(v, s, vl)
+#define IT2_VR_MACC(a, s, b, vl) __riscv_vfmacc_vf_f32m2(a, s, b, vl)
+#elif NCNN_RVV_INTERP_VRESIZE_LMUL == 4
+#define IT2_VR_N   4
+#define IT2_VR_T   vfloat32m4_t
+#define IT2_VR_VL(n) __riscv_vsetvl_e32m4(n)
+#define IT2_VR_LE(p, vl) __riscv_vle32_v_f32m4(p, vl)
+#define IT2_VR_SE(p, v, vl) __riscv_vse32_v_f32m4(p, v, vl)
+#define IT2_VR_MUL(v, s, vl) __riscv_vfmul_vf_f32m4(v, s, vl)
+#define IT2_VR_MACC(a, s, b, vl) __riscv_vfmacc_vf_f32m4(a, s, b, vl)
+#elif NCNN_RVV_INTERP_VRESIZE_LMUL == 8
+#define IT2_VR_N   8
+#define IT2_VR_T   vfloat32m8_t
+#define IT2_VR_VL(n) __riscv_vsetvl_e32m8(n)
+#define IT2_VR_LE(p, vl) __riscv_vle32_v_f32m8(p, vl)
+#define IT2_VR_SE(p, v, vl) __riscv_vse32_v_f32m8(p, v, vl)
+#define IT2_VR_MUL(v, s, vl) __riscv_vfmul_vf_f32m8(v, s, vl)
+#define IT2_VR_MACC(a, s, b, vl) __riscv_vfmacc_vf_f32m8(a, s, b, vl)
+#else
+#error "NCNN_RVV_INTERP_VRESIZE_LMUL must be 1, 2, 4 or 8"
+#endif
+// GCC forbids arrays of sizeless RVV types, so NR accumulators are expanded
+// into named variables by the preprocessor.
+#define IT2_VR_BODY(I)                                                                                                              \
+    IT2_VR_T _a##I = IT2_VR_MUL(IT2_VR_LE(rows0p + (size_t)(I) * IT2_VR_N * packn, vlw), b0, vlw);                               \
+    _a##I = IT2_VR_MACC(_a##I, b1, IT2_VR_LE(rows1p + (size_t)(I) * IT2_VR_N * packn, vlw), vlw);                               \
+    IT2_VR_SE(Dp + (size_t)(I) * IT2_VR_N * packn, _a##I, vlw);
+#define IT2_VR_BIC_BODY(I)                                                                                                          \
+    IT2_VR_T _b##I = IT2_VR_MUL(IT2_VR_LE(rows0p + (size_t)(I) * IT2_VR_N * packn, vlw), b0, vlw);                               \
+    _b##I = IT2_VR_MACC(_b##I, b1, IT2_VR_LE(rows1p + (size_t)(I) * IT2_VR_N * packn, vlw), vlw);                               \
+    _b##I = IT2_VR_MACC(_b##I, b2, IT2_VR_LE(rows2p + (size_t)(I) * IT2_VR_N * packn, vlw), vlw);                               \
+    _b##I = IT2_VR_MACC(_b##I, b3, IT2_VR_LE(rows3p + (size_t)(I) * IT2_VR_N * packn, vlw), vlw);                               \
+    IT2_VR_SE(Dp + (size_t)(I) * IT2_VR_N * packn, _b##I, vlw);
+#define IT2_VR_BODY_1 IT2_VR_BODY(0)
+#define IT2_VR_BODY_2 IT2_VR_BODY_1 IT2_VR_BODY(1)
+#define IT2_VR_BODY_3 IT2_VR_BODY_2 IT2_VR_BODY(2)
+#define IT2_VR_BODY_4 IT2_VR_BODY_3 IT2_VR_BODY(3)
+#define IT2_VR_BODY_5 IT2_VR_BODY_4 IT2_VR_BODY(4)
+#define IT2_VR_BODY_6 IT2_VR_BODY_5 IT2_VR_BODY(5)
+#define IT2_VR_BODY_7 IT2_VR_BODY_6 IT2_VR_BODY(6)
+#define IT2_VR_BODY_8 IT2_VR_BODY_7 IT2_VR_BODY(7)
+#define IT2_VR_BIC_BODY_1 IT2_VR_BIC_BODY(0)
+#define IT2_VR_BIC_BODY_2 IT2_VR_BIC_BODY_1 IT2_VR_BIC_BODY(1)
+#define IT2_VR_BIC_BODY_3 IT2_VR_BIC_BODY_2 IT2_VR_BIC_BODY(2)
+#define IT2_VR_BIC_BODY_4 IT2_VR_BIC_BODY_3 IT2_VR_BIC_BODY(3)
+#define IT2_VR_BIC_BODY_5 IT2_VR_BIC_BODY_4 IT2_VR_BIC_BODY(4)
+#define IT2_VR_BIC_BODY_6 IT2_VR_BIC_BODY_5 IT2_VR_BIC_BODY(5)
+#define IT2_VR_BIC_BODY_7 IT2_VR_BIC_BODY_6 IT2_VR_BIC_BODY(6)
+#define IT2_VR_BIC_BODY_8 IT2_VR_BIC_BODY_7 IT2_VR_BIC_BODY(7)
+#define IT2_CAT2(a, b) a##b
+#define IT2_CAT(a, b) IT2_CAT2(a, b)
+#define IT2_VR_BODYS IT2_CAT(IT2_VR_BODY_, NCNN_RVV_INTERP_VRESIZE_NR)
+#define IT2_VR_BIC_BODYS IT2_CAT(IT2_VR_BIC_BODY_, NCNN_RVV_INTERP_VRESIZE_NR)
+#if NCNN_RVV_INTERP_VRESIZE_LMUL * (NCNN_RVV_INTERP_VRESIZE_NR + 1) > 32
+#error "NCNN_RVV_INTERP_VRESIZE_LMUL * (NR + 1) must not exceed 32 vregs"
+#endif
+#endif // NCNN_RVV_INTERP_VRESIZE_WIDE
+
+// bicubic hresize is the classic NR16/m1 structure: 4 rows x 4 taps = 16 m1
+// vectors per dx. With (LMUL=4, NR=4) each row's 4 taps are one contiguous m4
+// load, weighted by a k-step interleaved alpha vector [dx][tap][packn], then
+// folded back to packn lanes. 0 = baseline, 1 = m4 interleaved layout.
+#ifndef NCNN_RVV_INTERP_HRESIZE_M4
+#define NCNN_RVV_INTERP_HRESIZE_M4 0
+#endif
+#if __riscv_vector && !defined(__riscv_xtheadvector) && NCNN_RVV_INTERP_HRESIZE_M4 == 1
+#define NCNN_RVV_INTERP_HRESIZE_LMUL4 1
+#else
+#define NCNN_RVV_INTERP_HRESIZE_LMUL4 0
+#endif
+
 namespace ncnn {
 
 #include "interp_bicubic.h"
@@ -406,15 +506,33 @@ int Interp_riscv::forward(const std::vector<Mat>& bottom_blobs, std::vector<Mat>
             const double hs = (output_height || dynamic_target_size || !size_expr.empty()) ? (double)h / outh : 1.0 / height_scale;
             cubic_coeffs(h, outh, hs, yofs, beta, align_corner);
 
+#if NCNN_RVV_INTERP_HRESIZE_LMUL4
+            // k-step interleaved alpha: [dx][tap][packn], so the 4 taps of one
+            // row are weighted by a single contiguous m4 coefficient vector
+            float* alpha4 = new float[outw * 4 * packn];
+            for (int x = 0; x < outw * 4; x++)
+            {
+                for (int j = 0; j < packn; j++)
+                    alpha4[x * packn + j] = alpha[x];
+            }
+#endif
+
             #pragma omp parallel for num_threads(opt.num_threads)
             for (int q = 0; q < channels; q++)
             {
                 const Mat src = bottom_blob.channel(q);
                 Mat dst = top_blob.channel(q);
 
+#if NCNN_RVV_INTERP_HRESIZE_LMUL4
+                resize_bicubic_image_packn(src, dst, alpha, xofs, beta, yofs, alpha4);
+#else
                 resize_bicubic_image_packn(src, dst, alpha, xofs, beta, yofs);
+#endif
             }
 
+#if NCNN_RVV_INTERP_HRESIZE_LMUL4
+            delete[] alpha4;
+#endif
             delete[] buf;
         }
 

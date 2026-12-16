@@ -3,6 +3,10 @@
 
 static void convdw5x5s1_packn_fp16sa_rvv(const Mat& bottom_blob, Mat& top_blob, const Mat& kernel, const Mat& _bias, const Option& opt)
 {
+#if NCNN_RVV_CONVDW_F16S_ENABLED
+    convdw_packn_fp16s_regaware<5, NCNN_RVV_CONVDW_F16S_L, NCNN_RVV_CONVDW_F16S_NR>(bottom_blob, top_blob, kernel, _bias, opt);
+    return;
+#endif
     const int packn = csrr_vlenb() / 2;
     const size_t vl = __riscv_vsetvl_e16m1(packn);
 

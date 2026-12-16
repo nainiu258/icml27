@@ -8,6 +8,21 @@
 #include <riscv_vector.h>
 #endif // __riscv_vector
 
+// register-aware register budget for the misc layout / conversion kernels
+// (crop, flatten, reshape, cast_bf16, dequantize). RVV 1.0 has 32 vector
+// registers; L * NR + R_op <= 32. L=1 keeps the original narrow code,
+// L=4 / L=8 keep 4 / 8 vregs in flight with a co-designed contiguous layout.
+// Setting NCNN_RVV_MISC_LMUL=1 falls back to the baseline everywhere.
+#ifndef NCNN_RVV_MISC_LMUL
+#define NCNN_RVV_MISC_LMUL 8
+#endif
+
+#if __riscv_vector && !defined(__riscv_xtheadvector) && (NCNN_RVV_MISC_LMUL == 4 || NCNN_RVV_MISC_LMUL == 8)
+#define NCNN_RVV_MISC_LMULX 1
+#else
+#define NCNN_RVV_MISC_LMULX 0
+#endif
+
 static inline signed char float2int8(float v)
 {
     int int32 = (int)roundf(v);

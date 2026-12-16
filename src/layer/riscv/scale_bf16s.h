@@ -1,6 +1,8 @@
 // Copyright 2026 <pchar.cn> futz12
 // SPDX-License-Identifier: BSD-3-Clause
 
+#include "regaware_bf16s.h"
+
 #if NCNN_RUNTIME_CPU && NCNN_ZVFBFMIN && __riscv_vector && !__riscv_zvfbfmin
 void scale_bf16s_zvfbfmin(Mat& bottom_top_blob, const float* scale, const float* bias, bool bias_term, const Option& opt);
 #endif
@@ -17,6 +19,23 @@ static void scale_bf16s_per_element(unsigned short* ptr, int size, const float* 
     int n = size;
     if (bias_term)
     {
+#if NCNN_RVV_BF16S_M8 && NCNN_RVV_BF16S_M8_MATH
+        while (n > 0)
+        {
+            size_t vl = __riscv_vsetvl_e16m4(n);
+
+            vfloat32m8_t _p = bfloat2float_rvv(__riscv_vle16_v_u16m4(ptr, vl), vl);
+            vfloat32m8_t _s = __riscv_vle32_v_f32m8(scale, vl);
+            vfloat32m8_t _bias = __riscv_vle32_v_f32m8(bias, vl);
+            _p = __riscv_vfmadd_vv_f32m8(_p, _s, _bias, vl);
+            __riscv_vse16_v_u16m4(ptr, float2bfloat_rvv(_p, vl), vl);
+
+            ptr += vl;
+            scale += vl;
+            bias += vl;
+            n -= vl;
+        }
+#else
         while (n > 0)
         {
             size_t vl = __riscv_vsetvl_e16m2(n);
@@ -32,9 +51,25 @@ static void scale_bf16s_per_element(unsigned short* ptr, int size, const float* 
             bias += vl;
             n -= vl;
         }
+#endif // NCNN_RVV_BF16S_M8
     }
     else
     {
+#if NCNN_RVV_BF16S_M8 && NCNN_RVV_BF16S_M8_MATH
+        while (n > 0)
+        {
+            size_t vl = __riscv_vsetvl_e16m4(n);
+
+            vfloat32m8_t _p = bfloat2float_rvv(__riscv_vle16_v_u16m4(ptr, vl), vl);
+            vfloat32m8_t _s = __riscv_vle32_v_f32m8(scale, vl);
+            _p = __riscv_vfmul_vv_f32m8(_p, _s, vl);
+            __riscv_vse16_v_u16m4(ptr, float2bfloat_rvv(_p, vl), vl);
+
+            ptr += vl;
+            scale += vl;
+            n -= vl;
+        }
+#else
         while (n > 0)
         {
             size_t vl = __riscv_vsetvl_e16m2(n);
@@ -48,6 +83,7 @@ static void scale_bf16s_per_element(unsigned short* ptr, int size, const float* 
             scale += vl;
             n -= vl;
         }
+#endif // NCNN_RVV_BF16S_M8
     }
 
 #if __riscv_xtheadvector && !(NCNN_ZVFBFMIN && __riscv_zvfbfmin)
@@ -67,7 +103,24 @@ static void scale_bf16s_pack1(unsigned short* ptr, int size, float s, float b, b
     int n = size;
     if (bias_term)
     {
+#if NCNN_RVV_BF16S_M8 && NCNN_RVV_BF16S_M8_MATH
+        vfloat32m8_t _bias = __riscv_vfmv_v_f_f32m8(b, __riscv_vsetvlmax_e32m8());
+#else
         vfloat32m4_t _bias = __riscv_vfmv_v_f_f32m4(b, __riscv_vsetvlmax_e32m4());
+#endif
+#if NCNN_RVV_BF16S_M8 && NCNN_RVV_BF16S_M8_MATH
+        while (n > 0)
+        {
+            size_t vl = __riscv_vsetvl_e16m4(n);
+
+            vfloat32m8_t _p = bfloat2float_rvv(__riscv_vle16_v_u16m4(ptr, vl), vl);
+            _p = __riscv_vfmadd_vf_f32m8(_p, s, _bias, vl);
+            __riscv_vse16_v_u16m4(ptr, float2bfloat_rvv(_p, vl), vl);
+
+            ptr += vl;
+            n -= vl;
+        }
+#else
         while (n > 0)
         {
             size_t vl = __riscv_vsetvl_e16m2(n);
@@ -79,9 +132,23 @@ static void scale_bf16s_pack1(unsigned short* ptr, int size, float s, float b, b
             ptr += vl;
             n -= vl;
         }
+#endif // NCNN_RVV_BF16S_M8
     }
     else
     {
+#if NCNN_RVV_BF16S_M8 && NCNN_RVV_BF16S_M8_MATH
+        while (n > 0)
+        {
+            size_t vl = __riscv_vsetvl_e16m4(n);
+
+            vfloat32m8_t _p = bfloat2float_rvv(__riscv_vle16_v_u16m4(ptr, vl), vl);
+            _p = __riscv_vfmul_vf_f32m8(_p, s, vl);
+            __riscv_vse16_v_u16m4(ptr, float2bfloat_rvv(_p, vl), vl);
+
+            ptr += vl;
+            n -= vl;
+        }
+#else
         while (n > 0)
         {
             size_t vl = __riscv_vsetvl_e16m2(n);
@@ -93,6 +160,7 @@ static void scale_bf16s_pack1(unsigned short* ptr, int size, float s, float b, b
             ptr += vl;
             n -= vl;
         }
+#endif // NCNN_RVV_BF16S_M8
     }
 
 #if __riscv_xtheadvector && !(NCNN_ZVFBFMIN && __riscv_zvfbfmin)

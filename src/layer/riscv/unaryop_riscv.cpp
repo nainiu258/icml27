@@ -14,6 +14,13 @@
 #include "cpu.h"
 #include "riscv_usability.h"
 
+// register-aware (LMUL, NR) trade for fp32 unary kernels: LMUL=8 costs 8
+// registers per chain; NR=2 chains (16 registers + functor temporaries)
+// stay inside the 32-vector-register budget.  1 = baseline (NR=1).
+#ifndef NCNN_RVV_EL2_F32_NR
+#define NCNN_RVV_EL2_F32_NR 1
+#endif
+
 namespace ncnn {
 
 namespace UnaryOp_riscv_functor {
@@ -62,6 +69,23 @@ static int unary_op_inplace(Mat& a, const Option& opt)
         float* ptr = a.channel(q);
 
         int n = size * elempack;
+#if __riscv_vector && !defined(__riscv_xtheadvector) && NCNN_RVV_EL2_F32_NR >= 2
+        // (L=8, NR=2): 2 interleaved chains over consecutive chunks
+        while (n >= 64)
+        {
+            size_t vl = __riscv_vsetvl_e32m8(n / 2);
+
+            vfloat32m8_t _p0 = __riscv_vle32_v_f32m8(ptr, vl);
+            vfloat32m8_t _p1 = __riscv_vle32_v_f32m8(ptr + vl, vl);
+            _p0 = op(_p0, vl);
+            _p1 = op(_p1, vl);
+            __riscv_vse32_v_f32m8(ptr, _p0, vl);
+            __riscv_vse32_v_f32m8(ptr + vl, _p1, vl);
+
+            ptr += vl * 2;
+            n -= vl * 2;
+        }
+#endif
         while (n > 0)
         {
             size_t vl = __riscv_vsetvl_e32m8(n);

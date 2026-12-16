@@ -1,0 +1,6 @@
+src/layer/riscv/cast_riscv.cpp
+src/layer/riscv/packing_riscv.cpp
+src/layer/riscv/quantize_riscv.cpp
+src/layer/riscv/layernorm_riscv.cpp
+src/layer/riscv/rmsnorm_riscv.cpp
+src/layer/riscv/softmax_riscv.cpp

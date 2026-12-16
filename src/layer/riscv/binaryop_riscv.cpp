@@ -11,6 +11,20 @@
 
 #include "cpu.h"
 
+// register-aware binaryop broadcast: replicate the packn coefficients inside
+// the register file (vset, no gather/vslideup) instead of the index-gather in
+// __riscv_vle32_v_f32m8_f32m1.  The f32m8 coefficient vector occupies 8 of the
+// 32 vregs, leaving 24 for the flat data chain.
+//   1 = baseline gather (set 1 to fall back), 2 = vset replication
+#ifndef NCNN_RVV_BINARYOP_BCAST
+#define NCNN_RVV_BINARYOP_BCAST 1 // measured 0.97~1.02x vs baseline gather: no gain
+#endif
+#if __riscv_vector && !defined(__riscv_xtheadvector) && NCNN_RVV_BINARYOP_BCAST != 1
+#define NCNN_RVV_BINARYOP_BCAST_VSET 1
+#else
+#define NCNN_RVV_BINARYOP_BCAST_VSET 0
+#endif
+
 namespace ncnn {
 
 #if NCNN_BF16
@@ -33,6 +47,32 @@ BinaryOp_riscv::BinaryOp_riscv()
     support_bf16_storage = true;
 #endif
 }
+
+#if NCNN_RVV_BINARYOP_BCAST_VSET
+#define binaryop_bcast(p) binaryop_f32m8_bcast(p)
+static inline vfloat32m8_t binaryop_f32m8_bcast(const float* ptr)
+{
+    if (csrr_vlenb() != 16)
+        return __riscv_vle32_v_f32m8_f32m1(ptr);
+
+    const size_t vl1 = __riscv_vsetvl_e32m1(4);
+    const vfloat32m1_t s = __riscv_vle32_v_f32m1(ptr, vl1);
+    vfloat32m8_t v = __riscv_vundefined_f32m8();
+#define NCNN_RVV_BOP_SET(G) v = __riscv_vset_v_f32m1_f32m8(v, G, s)
+    NCNN_RVV_BOP_SET(0);
+    NCNN_RVV_BOP_SET(1);
+    NCNN_RVV_BOP_SET(2);
+    NCNN_RVV_BOP_SET(3);
+    NCNN_RVV_BOP_SET(4);
+    NCNN_RVV_BOP_SET(5);
+    NCNN_RVV_BOP_SET(6);
+    NCNN_RVV_BOP_SET(7);
+#undef NCNN_RVV_BOP_SET
+    return v;
+}
+#else
+#define binaryop_bcast(p) __riscv_vle32_v_f32m8_f32m1(p)
+#endif // NCNN_RVV_BINARYOP_BCAST_VSET
 
 template<typename Op>
 static void binary_op_vector_no_broadcast(const float* ptr, const float* ptr1, float* outptr, int size)
@@ -73,7 +113,7 @@ static void binary_op_vector_broadcast_b(const float* ptr, const float* ptr1, fl
 
 #if __riscv_vector
     int n = size;
-    vfloat32m8_t _bx = (elempack == 1) ? __riscv_vfmv_v_f_f32m8(b, __riscv_vsetvl_e32m8(n)) : __riscv_vle32_v_f32m8_f32m1(ptr1);
+    vfloat32m8_t _bx = (elempack == 1) ? __riscv_vfmv_v_f_f32m8(b, __riscv_vsetvl_e32m8(n)) : binaryop_bcast(ptr1);
     while (n > 0)
     {
         size_t vl = __riscv_vsetvl_e32m8(n);
@@ -103,7 +143,7 @@ static void binary_op_vector_broadcast_a(const float* ptr, const float* ptr1, fl
 
 #if __riscv_vector
     int n = size;
-    vfloat32m8_t _ax = (elempack == 1) ? __riscv_vfmv_v_f_f32m8(a, __riscv_vsetvl_e32m8(n)) : __riscv_vle32_v_f32m8_f32m1(ptr);
+    vfloat32m8_t _ax = (elempack == 1) ? __riscv_vfmv_v_f_f32m8(a, __riscv_vsetvl_e32m8(n)) : binaryop_bcast(ptr);
     while (n > 0)
     {
         size_t vl = __riscv_vsetvl_e32m8(n);
@@ -178,7 +218,7 @@ static void binary_op_vector_broadcast_pb_a(const float* ptr, const float* ptr1,
     // if (elempack == packn)
     {
         size_t vl = __riscv_vsetvl_e32m8(elempack);
-        vfloat32m8_t _ax = __riscv_vle32_v_f32m8_f32m1(ptr);
+        vfloat32m8_t _ax = binaryop_bcast(ptr);
         for (int i = 0; i < w; i++)
         {
             vfloat32m8_t _outp = op(_ax, *ptr1, vl);

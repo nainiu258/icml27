@@ -1,6 +1,8 @@
 // Copyright 2026 <pchar.cn> futz12
 // SPDX-License-Identifier: BSD-3-Clause
 
+#include "regaware_bf16s.h"
+
 #if NCNN_RUNTIME_CPU && NCNN_ZVFBFMIN && __riscv_vector && !__riscv_zvfbfmin
 void bnll_bf16s_zvfbfmin(Mat& bottom_top_blob, const Option& opt);
 #endif
@@ -28,6 +30,34 @@ static void bnll_bf16s(Mat& bottom_top_blob, const Option& opt)
         old_fxcr = csrrw_fxcr((old_fxcr | (1ul << 31)) & ~(7ul << 24));
 #endif
         int n = size;
+#if NCNN_RVV_BF16S_M8 && NCNN_RVV_BF16S_M8_MATH
+        while (n > 0)
+        {
+            size_t vl = __riscv_vsetvl_e16m4(n);
+            vfloat32m8_t _p = bfloat2float_rvv(__riscv_vle16_v_u16m4(ptr, vl), vl);
+            vbool4_t _mask = __riscv_vmfgt_vf_f32m8_b4(_p, 0.f, vl);
+
+#if __riscv_xtheadvector
+            vfloat32m8_t _comm = __riscv_vfsgnjx_vv_f32m8(_p, _p, vl);
+            _comm = __riscv_vfsgnjn_vv_f32m8(_comm, _comm, vl);
+#else
+            vfloat32m8_t _comm = __riscv_vfsgnjn_vv_f32m8_mu(_mask, _p, _p, _p, vl);
+#endif
+            _comm = exp_ps(_comm, vl);
+            _comm = __riscv_vfadd_vf_f32m8(_comm, 1.f, vl);
+            _comm = log_ps(_comm, vl);
+
+#if __riscv_xtheadvector
+            vfloat32m8_t _res = __riscv_vfadd_vv_f32m8(_comm, _p, vl);
+            _res = __riscv_vmerge_vvm_f32m8(_comm, _res, _mask, vl);
+#else
+            vfloat32m8_t _res = __riscv_vfadd_vv_f32m8_mu(_mask, _comm, _comm, _p, vl);
+#endif
+            __riscv_vse16_v_u16m4(ptr, float2bfloat_rvv(_res, vl), vl);
+            ptr += vl;
+            n -= vl;
+        }
+#else
         while (n > 0)
         {
             size_t vl = __riscv_vsetvl_e16m2(n);
@@ -54,6 +84,7 @@ static void bnll_bf16s(Mat& bottom_top_blob, const Option& opt)
             ptr += vl;
             n -= vl;
         }
+#endif // NCNN_RVV_BF16S_M8
 #if __riscv_xtheadvector && !(NCNN_ZVFBFMIN && __riscv_zvfbfmin)
         csrrw_fxcr(old_fxcr | (csrr_fxcr() & 0x3f));
 #endif
